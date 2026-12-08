@@ -1,5 +1,10 @@
 import { NextResponse } from "next/server";
 import {
+  evaluateUserInputGuardrails,
+  sanitizeAssistantOutput,
+  sanitizeUserText,
+} from "@/lib/ai/guardrails";
+import {
   buildTutorSystemPrompt,
   generateAiTutorReply,
 } from "@/lib/ai/provider";
@@ -78,6 +83,32 @@ export async function POST(req: Request) {
       );
     }
 
+    const cleanMessage = sanitizeUserText(message);
+
+    // Layer 1: Pre-LLM zero-token security & domain guardrail
+    const guard = evaluateUserInputGuardrails(cleanMessage, userCode);
+    if (!guard.allowed) {
+      return NextResponse.json({
+        userMessage: {
+          id: `blocked-u-${Date.now()}`,
+          role: "user",
+          content: cleanMessage,
+          mode,
+          createdAt: new Date().toISOString(),
+        },
+        assistantMessage: {
+          id: `blocked-a-${Date.now()}`,
+          role: "assistant",
+          content:
+            guard.refusalMessage ||
+            "I can only help with this DSA problem and its underlying pattern.",
+          mode,
+          createdAt: new Date().toISOString(),
+        },
+        blockedByGuardrail: guard.reason,
+      });
+    }
+
     const problem = await prisma.problem.findUnique({
       where: { slug: problemSlug },
       include: {
@@ -120,8 +151,11 @@ export async function POST(req: Request) {
         role: m.role as "user" | "assistant",
         content: m.content,
       })),
-      { role: "user", content: message.trim() },
+      { role: "user", content: cleanMessage },
     ]);
+
+    // Layer 3: Post-LLM output secret scrubbing
+    const safeReply = sanitizeAssistantOutput(completion.content);
 
     const [savedUser, savedAssistant] = await prisma.$transaction([
       prisma.aiMessage.create({
@@ -129,7 +163,7 @@ export async function POST(req: Request) {
           userId,
           problemId: problem.id,
           role: "user",
-          content: message.trim(),
+          content: cleanMessage,
           mode,
         },
       }),
@@ -138,7 +172,7 @@ export async function POST(req: Request) {
           userId,
           problemId: problem.id,
           role: "assistant",
-          content: completion.content,
+          content: safeReply,
           provider: completion.provider,
           model: completion.model,
           mode,
