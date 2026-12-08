@@ -1,31 +1,189 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
+  Cpu,
   EyeOff,
+  Loader2,
+  Play,
+  ShieldCheck,
   Sparkles,
   Terminal,
   Trophy,
   XCircle,
 } from "lucide-react";
-import type { AiMode, ExecutionResult } from "@/types/dsa";
+import type { AiMode, ExecutionResult, Language } from "@/types/dsa";
 
 interface TestResultsPanelProps {
   result: ExecutionResult | null;
   running: boolean;
+  language: Language;
   lastMode: "run" | "submit" | null;
   attemptStatus: string | null;
   twinProblem: { slug: string; title: string } | null;
   onAskAi: (prompt: string, mode: AiMode) => void;
 }
 
+function ExecutionProgressView({
+  mode,
+  language,
+}: {
+  mode: "run" | "submit" | null;
+  language: Language;
+}) {
+  const [elapsedMs, setElapsedMs] = useState(0);
+
+  useEffect(() => {
+    const start = Date.now();
+    const id = window.setInterval(() => {
+      setElapsedMs(Date.now() - start);
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [mode, language]);
+
+  const isSubmit = mode === "submit";
+  const langLabel =
+    language === "java"
+      ? "Java"
+      : language === "typescript"
+        ? "TypeScript"
+        : "Python";
+
+  const stages = [
+    {
+      label:
+        language === "java"
+          ? "Compiling Java source"
+          : `Preparing ${langLabel} runtime`,
+      icon: Cpu,
+    },
+    {
+      label: isSubmit
+        ? "Running visible & hidden suite"
+        : "Running visible test cases",
+      icon: Play,
+    },
+    {
+      label: isSubmit
+        ? "Verifying & recording submission"
+        : "Checking outputs & runtime",
+      icon: ShieldCheck,
+    },
+  ];
+
+  const activeStage = elapsedMs < 1100 ? 0 : elapsedMs < 2600 ? 1 : 2;
+  const elapsedSec = (elapsedMs / 1000).toFixed(1);
+
+  return (
+    <div className="flex h-full flex-col justify-center px-5 py-4 text-xs animate-invaria-fade-up">
+      <div className="mx-auto w-full max-w-xl space-y-3.5">
+        {/* Header Row */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <span className="relative flex h-7 w-7 items-center justify-center rounded-lg border border-[#A9DFD8]/30 bg-[#A9DFD8]/10 text-[#A9DFD8]">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#A9DFD8] animate-ping" />
+              <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#A9DFD8]" />
+            </span>
+            <div>
+              <p className="font-semibold text-zinc-100">
+                {isSubmit ? "Evaluating Submission" : "Executing Test Cases"}
+              </p>
+              <p className="text-[11px] text-zinc-400">
+                {stages[activeStage].label}...
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 font-mono text-[11px]">
+            <span className="rounded-md border border-zinc-700 bg-zinc-800/80 px-2 py-0.5 text-[10px] font-semibold uppercase text-zinc-300">
+              {langLabel}
+            </span>
+            <span className="tabular-nums text-[#A9DFD8]">{elapsedSec}s</span>
+          </div>
+        </div>
+
+        {/* Animated Shimmer Progress Track */}
+        <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+          <div
+            className="h-full rounded-full bg-gradient-to-r from-[#A9DFD8] via-[#20AEF3] to-[#A9DFD8] transition-all duration-500 ease-out"
+            style={{
+              width:
+                activeStage === 0 ? "36%" : activeStage === 1 ? "72%" : "92%",
+            }}
+          />
+          <div className="animate-invaria-shimmer pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+        </div>
+
+        {/* 3-Stage Stepper */}
+        <div className="grid grid-cols-3 gap-2">
+          {stages.map((stage, idx) => {
+            const Icon = stage.icon;
+            const isDone = idx < activeStage;
+            const isCurrent = idx === activeStage;
+
+            return (
+              <div
+                key={stage.label}
+                className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 transition-all duration-300 ${
+                  isCurrent
+                    ? "border-[#A9DFD8]/40 bg-[#A9DFD8]/10 text-zinc-100"
+                    : isDone
+                      ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300"
+                      : "border-zinc-800 bg-zinc-900/50 text-zinc-500"
+                }`}
+              >
+                {isDone ? (
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                ) : isCurrent ? (
+                  <Icon className="h-3.5 w-3.5 shrink-0 animate-pulse text-[#A9DFD8]" />
+                ) : (
+                  <Icon className="h-3.5 w-3.5 shrink-0 opacity-60" />
+                )}
+                <span className="truncate text-[11px] font-medium">
+                  {stage.label}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Animated Test Case Pills Skeleton */}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {["Case 1", "Case 2", "Case 3", ...(isSubmit ? ["Hidden Suite"] : [])].map(
+              (label, idx) => (
+                <span
+                  key={label}
+                  style={{ animationDelay: `${idx * 160}ms` }}
+                  className="inline-flex animate-pulse items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900/70 px-2 py-0.5 text-[10px] font-medium text-zinc-400"
+                >
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#20AEF3]" />
+                  {label}
+                </span>
+              )
+            )}
+          </div>
+
+          {elapsedMs >= 7000 && (
+            <span className="text-[10px] text-zinc-400 animate-invaria-fade-up">
+              Warming up execution environment — almost ready...
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function TestResultsPanel({
   result,
   running,
+  language,
   lastMode,
   attemptStatus,
   twinProblem,
@@ -34,12 +192,7 @@ export function TestResultsPanel({
   const [selectedIdx, setSelectedIdx] = useState(0);
 
   if (running) {
-    return (
-      <div className="flex h-full items-center justify-center gap-2 text-xs text-zinc-400">
-        <Terminal className="h-4 w-4 animate-pulse text-emerald-400" />
-        Compiling & executing test cases...
-      </div>
-    );
+    return <ExecutionProgressView mode={lastMode} language={language} />;
   }
 
   if (!result) {
@@ -59,7 +212,7 @@ export function TestResultsPanel({
   const activeCase = result.results[selectedIdx] ?? result.results[0];
 
   return (
-    <div className="flex h-full flex-col overflow-y-auto p-3.5 text-xs">
+    <div className="flex h-full flex-col overflow-y-auto p-3.5 text-xs animate-invaria-fade-up">
       {/* Step 10 Victory Banner */}
       {lastMode === "submit" && result.allPassed && (
         <div

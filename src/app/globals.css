@@ -292,3 +292,33 @@ pre,
 ::-webkit-scrollbar-thumb:hover {
   background: #64748b;
 }
+
+/* ==================== EXECUTION & SUBMISSION ANIMATIONS ==================== */
+
+@keyframes invaria-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes invaria-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-invaria-shimmer {
+  animation: invaria-shimmer 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-invaria-fade-up {
+  animation: invaria-fade-up 220ms ease-out both;
+}
