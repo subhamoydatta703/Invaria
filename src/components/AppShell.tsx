@@ -156,7 +156,7 @@ export function AppShell({
         </nav>
 
         {/* Bottom Curriculum Info & Attribution */}
-        {!collapsed && (
+        {!collapsed ? (
           <div className="border-t border-[#2C2D3A]/70 p-3">
             <div className="rounded-xl border border-[#2C2D3A]/70 bg-[#21222D] px-3.5 py-2.5 text-[11px] text-[#87888C]">
               <p className="font-semibold text-white">16 Patterns · 189 Reps</p>
@@ -180,6 +180,19 @@ export function AppShell({
                 </a>
               </div>
             </div>
+          </div>
+        ) : (
+          <div className="border-t border-[#2C2D3A]/70 p-2.5">
+            <a
+              href="https://subhamoydatta.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Engineered by Subhamoy Datta"
+              aria-label="Engineered by Subhamoy Datta"
+              className="flex h-10 w-full items-center justify-center rounded-xl border border-[#2C2D3A]/70 bg-[#21222D] font-mono text-[11px] font-bold text-[#A9DFD8] transition hover:border-[#A9DFD8]/50"
+            >
+              SD
+            </a>
           </div>
         )}
       </aside>
@@ -264,6 +277,29 @@ export function AppShell({
 
         {/* Page Content */}
         <div className="min-w-0 flex-1">{children}</div>
+
+        {/* Subtle App Footer (visible on mobile & desktop across non-workspace views) */}
+        {!isWorkspacePage && (
+          <footer className="border-t border-[#2C2D3A]/60 px-4 py-3 sm:px-6">
+            <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 text-[11px] text-[#87888C] sm:flex-row">
+              <span>Invaria · Pattern-Wise DSA Mastery</span>
+              <a
+                href="https://subhamoydatta.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center gap-1.5 rounded-lg border border-[#2C2D3A] bg-[#21222D] px-2.5 py-1 text-[11px] text-[#87888C] transition hover:border-[#A9DFD8]/50 hover:text-white"
+              >
+                <span>
+                  Engineered by{" "}
+                  <span className="font-semibold text-[#A9DFD8]">
+                    Subhamoy Datta
+                  </span>
+                </span>
+                <ArrowUpRight className="h-3 w-3 text-[#A9DFD8] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+            </div>
+          </footer>
+        )}
       </div>
 
       {/* Mobile Bottom Navigation */}
