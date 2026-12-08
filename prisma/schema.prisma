@@ -1,0 +1,124 @@
+datasource db {
+  provider = "sqlite"
+}
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+model Pattern {
+  id              String    @id @default(cuid())
+  slug            String    @unique
+  name            String
+  category        String
+  description     String
+  mentalModel     String
+  whenToUse       String
+  templateJava    String
+  templateTs      String
+  templatePython  String
+  orderIndex      Int
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  problems        Problem[]
+}
+
+model Problem {
+  id                String            @id @default(cuid())
+  slug              String            @unique
+  leetcodeNumber    Int?
+  leetcodeUrl       String?
+  title             String
+  difficulty        String            // "Easy" | "Medium" | "Hard"
+  orderInPattern    Int               @default(1)
+  twinProblemSlug   String?           // Recommended Step-10 verification twin on same pattern
+  statementMd       String
+  constraintsJson   String            // JSON string[]
+  examplesJson      String            // JSON ExampleItem[]
+  hintsJson         String            // JSON HintItem[] (3 tiers)
+  starterCodeJson   String            // JSON { java, typescript, python }
+  testCasesJson     String            // JSON TestCase[]
+  driverMetaJson    String            // JSON DriverMeta
+  timeComplexity    String
+  spaceComplexity   String
+  approachSummary   String
+  isCustom          Boolean           @default(false)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  patternId         String
+  pattern           Pattern           @relation(fields: [patternId], references: [id], onDelete: Cascade)
+
+  progress          ProblemProgress?
+  attempts          Attempt[]
+  aiMessages        AiMessage[]
+
+  @@index([patternId, orderInPattern])
+}
+
+model ProblemProgress {
+  id                    String    @id @default(cuid())
+  problemId             String    @unique
+  status                String    @default("not_started") // "not_started" | "in_progress" | "solved_solo" | "solved_with_hints" | "solved_with_ai"
+  bestLanguage          String?   // "java" | "typescript" | "python"
+  savedCodeJson         String    @default("{}") // JSON Partial<Record<Language, string>>
+  scratchpadNotes       String    @default("")
+  struggleSeconds       Int       @default(0)
+  hintsUnlocked         Int       @default(0)
+  aiMessagesCount       Int       @default(0)
+  needsTwinVerification Boolean   @default(false)
+  lastAttemptedAt       DateTime?
+  solvedAt              DateTime?
+  nextReviewAt          DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  problem               Problem   @relation(fields: [problemId], references: [id], onDelete: Cascade)
+}
+
+model Attempt {
+  id              String   @id @default(cuid())
+  problemId       String
+  language        String   // "java" | "typescript" | "python"
+  code            String
+  status          String   // "attempted" | "solved_solo" | "solved_with_hints" | "solved_with_ai"
+  hintsUsedCount  Int      @default(0)
+  aiMessagesCount Int      @default(0)
+  struggleSeconds Int      @default(0)
+  passedTests     Int      @default(0)
+  totalTests      Int      @default(0)
+  runtimeMs       Int      @default(0)
+  errorSummary    String?
+  createdAt       DateTime @default(now())
+
+  problem         Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@index([problemId, createdAt])
+}
+
+model AiMessage {
+  id         String   @id @default(cuid())
+  problemId  String
+  role       String   // "user" | "assistant"
+  content    String
+  provider   String?  // "groq" | "openrouter"
+  model      String?
+  mode       String   @default("free") // "intuition" | "invariant" | "dry_run" | "debug" | "quiz" | "free"
+  createdAt  DateTime @default(now())
+
+  problem    Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+
+  @@index([problemId, createdAt])
+}
+
+model DailyActivity {
+  date                   String   @id // YYYY-MM-DD (local date)
+  problemsAttempted      Int      @default(0)
+  problemsSolvedSolo     Int      @default(0)
+  problemsSolvedAssisted Int      @default(0)
+  studySeconds           Int      @default(0)
+  submissionsCount       Int      @default(0)
+  updatedAt              DateTime @updatedAt
+}

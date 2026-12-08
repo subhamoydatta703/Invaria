@@ -1,0 +1,96 @@
+export type Language = "java" | "typescript" | "python";
+
+export type Difficulty = "Easy" | "Medium" | "Hard";
+
+export type SolveStatus =
+  | "not_started"
+  | "in_progress"
+  | "solved_solo"
+  | "solved_with_hints"
+  | "solved_with_ai";
+
+export type AiMode = "intuition" | "invariant" | "dry_run" | "debug" | "quiz" | "free";
+
+export interface ExampleItem {
+  input: string;
+  output: string;
+  explanation?: string;
+}
+
+export interface HintItem {
+  tier: 1 | 2 | 3;
+  title: string;
+  content: string;
+}
+
+export interface StarterCodeMap {
+  java: string;
+  typescript: string;
+  python: string;
+}
+
+export type DriverParamType =
+  | "int"
+  | "boolean"
+  | "string"
+  | "int[]"
+  | "string[]"
+  | "char[]"
+  | "int[][]"
+  | "char[][]"
+  | "string[][]"
+  | "ListNode"
+  | "ListNodeCycle"
+  | "TreeNode";
+
+export type ResultComparisonMode =
+  | "exact"
+  | "unordered_int_array"
+  | "unordered_string_groups";
+
+export interface DriverParam {
+  name: string;
+  type: DriverParamType;
+}
+
+export interface DriverMeta {
+  functionName: string;
+  pythonFunctionName?: string;
+  params: DriverParam[];
+  returnType: DriverParamType;
+  compareMode?: ResultComparisonMode;
+}
+
+export interface TestCase {
+  id: string;
+  args: unknown[];
+  expected: unknown;
+  isHidden?: boolean;
+  label?: string;
+}
+
+export interface TestCaseResult {
+  id: string;
+  label: string;
+  isHidden: boolean;
+  passed: boolean;
+  inputDisplay: string;
+  expected: unknown;
+  actual: unknown;
+  stdout?: string;
+  error?: string;
+  runtimeMs: number;
+}
+
+export interface ExecutionResult {
+  provider: "local" | "judge0";
+  language: Language;
+  compiled: boolean;
+  compileError?: string;
+  runtimeError?: string;
+  allPassed: boolean;
+  passedCount: number;
+  totalCount: number;
+  totalRuntimeMs: number;
+  results: TestCaseResult[];
+}
