@@ -173,5 +173,5 @@ To serve the UI from Vercel with zero cold starts while delegating Java/TypeScri
 ---
 
 <div align="center">
-  <sub>If Invaria helps you master DSA patterns, consider giving it a ⭐ on GitHub!</sub>
+  <sub>Engineered by <a href="https://subhamoydatta.vercel.app/"><strong>Subhamoy Datta</strong></a> · If Invaria helps you master DSA patterns, consider giving it a ⭐ on GitHub!</sub>
 </div>
