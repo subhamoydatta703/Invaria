@@ -5,6 +5,7 @@ node_modules/
 
 # Next.js build & cache
 .next/
+.vercel/
 out/
 build/
 next-env.d.ts
@@ -16,6 +17,7 @@ bun.lockb
 # Local environment & secrets
 .env
 .env.local
+.env.*.local
 .env.development.local
 .env.test.local
 .env.production.local
