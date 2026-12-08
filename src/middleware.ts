@@ -7,7 +7,11 @@ function isAuthPath(pathname: string): boolean {
 }
 
 function isPublicPath(pathname: string): boolean {
-  return isAuthPath(pathname) || pathname === "/api/system/status";
+  return (
+    isAuthPath(pathname) ||
+    pathname === "/api/system/status" ||
+    pathname === "/api/runner/execute"
+  );
 }
 
 export default clerkMiddleware(

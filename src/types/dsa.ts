@@ -83,7 +83,7 @@ export interface TestCaseResult {
 }
 
 export interface ExecutionResult {
-  provider: "local" | "judge0";
+  provider: "local" | "judge0" | "remote";
   language: Language;
   compiled: boolean;
   compileError?: string;

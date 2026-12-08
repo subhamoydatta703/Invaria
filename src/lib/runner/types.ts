@@ -15,7 +15,7 @@ export interface CodeRunnerRequest {
 }
 
 export interface CodeRunner {
-  readonly provider: "local" | "judge0";
+  readonly provider: "local" | "judge0" | "remote";
   execute(request: CodeRunnerRequest): Promise<ExecutionResult>;
 }
 
