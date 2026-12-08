@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { SignIn, SignUp } from "@clerk/nextjs";
 import {
+  ArrowUpRight,
   BrainCircuit,
   Code2,
   Layers,
@@ -280,19 +281,25 @@ export function AuthLanding({ mode }: { mode: "sign-in" | "sign-up" }) {
       </main>
 
       {/* Minimal Attribution Footer */}
-      <footer className="relative z-10 border-t border-[#2C2D3A]/60 py-4">
-        <div className="mx-auto flex max-w-6xl items-center justify-center px-4 text-xs text-[#87888C] sm:px-6 lg:px-8">
-          <span>
-            Engineered by{" "}
-            <a
-              href="https://subhamoydatta.vercel.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-semibold text-[#A9DFD8] transition hover:underline"
-            >
-              Subhamoy Datta
-            </a>
+      <footer className="relative z-10 border-t border-[#2C2D3A]/60 bg-[#171821]/90 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-3.5 text-xs text-[#87888C] sm:flex-row sm:px-6 lg:px-8">
+          <span className="text-[11px] font-medium text-[#87888C]">
+            Invaria · Pattern-Wise DSA Mastery
           </span>
+          <a
+            href="https://subhamoydatta.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group inline-flex items-center gap-1.5 rounded-lg border border-[#2C2D3A] bg-[#21222D] px-3 py-1.5 text-[11px] text-[#87888C] transition hover:border-[#A9DFD8]/50 hover:text-white"
+          >
+            <span>
+              Engineered by{" "}
+              <span className="font-semibold text-[#A9DFD8]">
+                Subhamoy Datta
+              </span>
+            </span>
+            <ArrowUpRight className="h-3.5 w-3.5 text-[#A9DFD8] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </a>
         </div>
       </footer>
     </div>
