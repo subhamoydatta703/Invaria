@@ -3,9 +3,13 @@ import path from "node:path";
 import dotenv from "dotenv";
 import { PrismaLibSql } from "@prisma/adapter-libsql";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { CATALOG_PART_1 } from "./seed-catalog-1";
+import { CATALOG_PART_2 } from "./seed-catalog-2";
+import { CATALOG_PART_3 } from "./seed-catalog-3";
+import { CATALOG_PART_4 } from "./seed-catalog-4";
+import { CATALOG_PART_5 } from "./seed-catalog-5";
+import { CATALOG_PART_6 } from "./seed-catalog-6";
 import { PATTERNS } from "./seed-patterns";
-import { PROBLEMS_PART_1 } from "./seed-problems-part1";
-import { PROBLEMS_PART_2 } from "./seed-problems-part2";
 
 const envLocalPath = path.resolve(process.cwd(), ".env.local");
 if (fs.existsSync(envLocalPath)) {
@@ -31,7 +35,7 @@ const adapter = new PrismaLibSql({
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
-  console.log("Seeding Invaria DSA patterns and problems...");
+  console.log("Seeding Invaria DSA patterns and progressive curriculum...");
 
   const patternIdBySlug = new Map<string, string>();
 
@@ -65,7 +69,14 @@ async function main() {
     patternIdBySlug.set(p.slug, record.id);
   }
 
-  const allProblems = [...PROBLEMS_PART_1, ...PROBLEMS_PART_2];
+  const allProblems = [
+    ...CATALOG_PART_1,
+    ...CATALOG_PART_2,
+    ...CATALOG_PART_3,
+    ...CATALOG_PART_4,
+    ...CATALOG_PART_5,
+    ...CATALOG_PART_6,
+  ];
 
   for (const prob of allProblems) {
     const patternId = patternIdBySlug.get(prob.patternSlug);
@@ -80,6 +91,7 @@ async function main() {
         leetcodeUrl: prob.leetcodeUrl,
         title: prob.title,
         difficulty: prob.difficulty,
+        subPattern: prob.subPattern,
         orderInPattern: prob.orderInPattern,
         twinProblemSlug: prob.twinProblemSlug,
         statementMd: prob.statementMd,
@@ -100,6 +112,7 @@ async function main() {
         leetcodeUrl: prob.leetcodeUrl,
         title: prob.title,
         difficulty: prob.difficulty,
+        subPattern: prob.subPattern,
         orderInPattern: prob.orderInPattern,
         twinProblemSlug: prob.twinProblemSlug,
         statementMd: prob.statementMd,
@@ -119,7 +132,14 @@ async function main() {
 
   const patternCount = await prisma.pattern.count();
   const problemCount = await prisma.problem.count();
+  const byPattern = await prisma.pattern.findMany({
+    orderBy: { orderIndex: "asc" },
+    select: { name: true, _count: { select: { problems: true } } },
+  });
   console.log(`Seed complete: ${patternCount} patterns, ${problemCount} problems.`);
+  for (const row of byPattern) {
+    console.log(`  - ${row.name}: ${row._count.problems} problems`);
+  }
 }
 
 main()

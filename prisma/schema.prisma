@@ -31,7 +31,8 @@ model Problem {
   leetcodeNumber    Int?
   leetcodeUrl       String?
   title             String
-  difficulty        String            // "Easy" | "Medium" | "Hard"
+  difficulty        String            // "Basic" | "Easy" | "Medium" | "Hard"
+  subPattern        String            @default("Core")
   orderInPattern    Int               @default(1)
   twinProblemSlug   String?           // Recommended Step-10 verification twin on same pattern
   statementMd       String

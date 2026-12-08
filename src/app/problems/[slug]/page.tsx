@@ -97,6 +97,7 @@ export default async function ProblemPage({
         passedTests: a.passedTests,
         totalTests: a.totalTests,
         runtimeMs: a.runtimeMs,
+        struggleSeconds: a.struggleSeconds,
         createdAt: a.createdAt.toISOString(),
       }))}
     />

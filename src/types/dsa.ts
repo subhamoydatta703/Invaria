@@ -1,6 +1,6 @@
 export type Language = "java" | "typescript" | "python";
 
-export type Difficulty = "Easy" | "Medium" | "Hard";
+export type Difficulty = "Basic" | "Easy" | "Medium" | "Hard";
 
 export type SolveStatus =
   | "not_started"

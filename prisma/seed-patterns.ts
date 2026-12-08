@@ -381,4 +381,224 @@ for start, end in intervals:
         merged[-1][1] = max(merged[-1][1], end)`,
     orderIndex: 10,
   },
+  {
+    slug: "heaps-priority-queue",
+    name: "Heaps & Priority Queue",
+    category: "Heaps & Queues",
+    description:
+      "Maintain dynamic top-K elements, merge K sorted streams, or greedily schedule tasks by always popping the current extremum in O(log n).",
+    mentalModel:
+      "Use a min-heap of size K to keep the K largest elements (the root is your eviction threshold), or a max-heap to always greedily pick the highest-priority item.",
+    whenToUse:
+      "Kth largest/smallest element, K closest points, task scheduling with cooldowns, reorganizing strings, or multi-way merging.",
+    templateJava: `PriorityQueue<Integer> minHeap = new PriorityQueue<>();
+for (int num : nums) {
+    minHeap.offer(num);
+    if (minHeap.size() > k) {
+        minHeap.poll();
+    }
+}
+return minHeap.peek();`,
+    templateTs: `// Keep a bounded top-K structure or binary heap
+nums.sort((a, b) => b - a);
+return nums[k - 1];`,
+    templatePython: `import heapq
+min_heap = []
+for num in nums:
+    heapq.heappush(min_heap, num)
+    if len(min_heap) > k:
+        heapq.heappop(min_heap)
+return min_heap[0]`,
+    orderIndex: 11,
+  },
+  {
+    slug: "backtracking-recursion",
+    name: "Backtracking & Decision Trees",
+    category: "Recursion & Search",
+    description:
+      "Systematically explore combinatorial decision trees by choosing a branch, recursing deeper, and undoing the choice cleanly upon return.",
+    mentalModel:
+      "Draw the decision tree first. Every node is a partial state: (1) check base/goal case, (2) iterate valid choices with pruning, (3) choose -> recurse -> unchoose.",
+    whenToUse:
+      "Subsets, permutations, combination sums, generating valid parentheses, grid word search, palindrome partitioning, and N-Queens.",
+    templateJava: `void backtrack(int start, List<Integer> path, List<List<Integer>> res, int[] nums) {
+    res.add(new ArrayList<>(path));
+    for (int i = start; i < nums.length; i++) {
+        path.add(nums[i]);
+        backtrack(i + 1, path, res, nums);
+        path.remove(path.size() - 1);
+    }
+}`,
+    templateTs: `function backtrack(start: number, path: number[], res: number[][], nums: number[]) {
+  res.push([...path]);
+  for (let i = start; i < nums.length; i++) {
+    path.push(nums[i]);
+    backtrack(i + 1, path, res, nums);
+    path.pop();
+  }
+}`,
+    templatePython: `def backtrack(start, path, res, nums):
+    res.append(path[:])
+    for i in range(start, len(nums)):
+        path.append(nums[i])
+        backtrack(i + 1, path, res, nums)
+        path.pop()`,
+    orderIndex: 12,
+  },
+  {
+    slug: "dp-2d-advanced",
+    name: "2D, String & State-Machine DP",
+    category: "Dynamic Programming",
+    description:
+      "Master multi-dimensional DP tables: two-string alignment, grid paths with obstacles, state-machine stock trading, and interval DP.",
+    mentalModel:
+      "Define dp[i][j] precisely in English (e.g. 'best answer for prefix s1[0..i) and s2[0..j)'). Transition from already-computed neighbors and handle row 0 / col 0 base cases.",
+    whenToUse:
+      "Edit distance, LCS, palindromic substrings/subsequences, grid min-cost paths, stock trading with cooldown/fees, and interval partitioning.",
+    templateJava: `int[][] dp = new int[m + 1][n + 1];
+for (int i = 1; i <= m; i++) {
+    for (int j = 1; j <= n; j++) {
+        if (s1.charAt(i - 1) == s2.charAt(j - 1)) {
+            dp[i][j] = dp[i - 1][j - 1] + 1;
+        } else {
+            dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+        }
+    }
+}`,
+    templateTs: `const dp = Array.from({ length: m + 1 }, () => new Array<number>(n + 1).fill(0));
+for (let i = 1; i <= m; i++) {
+  for (let j = 1; j <= n; j++) {
+    dp[i][j] = s1[i - 1] === s2[j - 1]
+      ? dp[i - 1][j - 1] + 1
+      : Math.max(dp[i - 1][j], dp[i][j - 1]);
+  }
+}`,
+    templatePython: `dp = [[0] * (n + 1) for _ in range(m + 1)]
+for i in range(1, m + 1):
+    for j in range(1, n + 1):
+        if s1[i - 1] == s2[j - 1]:
+            dp[i][j] = dp[i - 1][j - 1] + 1
+        else:
+            dp[i][j] = max(dp[i - 1][j], dp[i][j - 1])`,
+    orderIndex: 13,
+  },
+  {
+    slug: "graphs-advanced",
+    name: "Advanced Graphs (DSU, Shortest Path & MST)",
+    category: "Graphs",
+    description:
+      "Tackle weighted shortest paths (Dijkstra, Bellman-Ford), dynamic connectivity (Union-Find / DSU), Minimum Spanning Trees, and state-space BFS.",
+    mentalModel:
+      "Unweighted shortest path -> BFS. Non-negative weighted shortest path -> Dijkstra (min-heap). Dynamic connectivity / cycle merging -> Union-Find with path compression.",
+    whenToUse:
+      "Network delay time, cheapest flights with K stops, redundant connections, word ladder, 01-matrix, and minimum cost to connect all points.",
+    templateJava: `// Union-Find (DSU) with Path Compression
+int find(int[] parent, int x) {
+    if (parent[x] != x) parent[x] = find(parent, parent[x]);
+    return parent[x];
+}
+boolean union(int[] parent, int a, int b) {
+    int ra = find(parent, a), rb = find(parent, b);
+    if (ra == rb) return false;
+    parent[ra] = rb;
+    return true;
+}`,
+    templateTs: `function find(parent: number[], x: number): number {
+  if (parent[x] !== x) parent[x] = find(parent, parent[x]);
+  return parent[x];
+}
+function union(parent: number[], a: number, b: number): boolean {
+  const ra = find(parent, a), rb = find(parent, b);
+  if (ra === rb) return false;
+  parent[ra] = rb;
+  return true;
+}`,
+    templatePython: `def find(parent, x):
+    if parent[x] != x:
+        parent[x] = find(parent, parent[x])
+    return parent[x]
+
+def union(parent, a, b):
+    ra, rb = find(parent, a), find(parent, b)
+    if ra == rb:
+        return False
+    parent[ra] = rb
+    return True`,
+    orderIndex: 14,
+  },
+  {
+    slug: "tries-prefix",
+    name: "Tries & Prefix Trees",
+    category: "Trees & Strings",
+    description:
+      "Index dictionaries character-by-character in a prefix tree to achieve O(L) prefix lookups, autocomplete, and word-boundary DP.",
+    mentalModel:
+      "Each edge represents one character and each node marks `isWord`. Shared prefixes collapse into a single path from the root.",
+    whenToUse:
+      "Longest common prefix, dictionary root replacement, search autocomplete suggestions, longest buildable word, and prefix-indexed DP.",
+    templateJava: `class TrieNode {
+    TrieNode[] children = new TrieNode[26];
+    boolean isWord = false;
+}
+void insert(TrieNode root, String word) {
+    TrieNode curr = root;
+    for (char c : word.toCharArray()) {
+        int idx = c - 'a';
+        if (curr.children[idx] == null) curr.children[idx] = new TrieNode();
+        curr = curr.children[idx];
+    }
+    curr.isWord = true;
+}`,
+    templateTs: `class TrieNode {
+  children = new Map<string, TrieNode>();
+  isWord = false;
+}
+function insert(root: TrieNode, word: string) {
+  let curr = root;
+  for (const c of word) {
+    if (!curr.children.has(c)) curr.children.set(c, new TrieNode());
+    curr = curr.children.get(c)!;
+  }
+  curr.isWord = true;
+}`,
+    templatePython: `class TrieNode:
+    def __init__(self):
+        self.children = {}
+        self.is_word = False
+
+def insert(root, word):
+    curr = root
+    for ch in word:
+        if ch not in curr.children:
+            curr.children[ch] = TrieNode()
+        curr = curr.children[ch]
+    curr.is_word = True`,
+    orderIndex: 15,
+  },
+  {
+    slug: "bit-manipulation",
+    name: "Bit Manipulation & Binary Math",
+    category: "Bitwise & Math",
+    description:
+      "Exploit binary representations—XOR cancellation, bitmasks, Brian Kernighan's `n & (n - 1)` trick, and bit-level arithmetic—for O(1) space solutions.",
+    mentalModel:
+      "Key identities: `x ^ x = 0`, `x ^ 0 = x`, `n & (n - 1)` clears the lowest set bit, and `n & -n` isolates the lowest set bit.",
+    whenToUse:
+      "Finding unique/missing numbers in O(1) space, counting set bits, powers of two, bitmask state compression, and bitwise range queries.",
+    templateJava: `int single = 0;
+for (int num : nums) {
+    single ^= num; // duplicates cancel out via x ^ x == 0
+}
+return single;`,
+    templateTs: `let single = 0;
+for (const num of nums) {
+  single ^= num;
+}
+return single;`,
+    templatePython: `single = 0
+for num in nums:
+    single ^= num
+return single`,
+    orderIndex: 16,
+  },
 ];

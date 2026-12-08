@@ -292,6 +292,24 @@ ${testBlocks}
             }
             return sb.append("]").toString();
         }
+        if (obj instanceof char[]) {
+            char[] arr = (char[]) obj;
+            StringBuilder sb = new StringBuilder("[");
+            for (int i = 0; i < arr.length; i++) {
+                if (i > 0) sb.append(",");
+                sb.append(__quote(String.valueOf(arr[i])));
+            }
+            return sb.append("]").toString();
+        }
+        if (obj instanceof char[][]) {
+            char[][] arr = (char[][]) obj;
+            StringBuilder sb = new StringBuilder("[");
+            for (int i = 0; i < arr.length; i++) {
+                if (i > 0) sb.append(",");
+                sb.append(__toJson(arr[i]));
+            }
+            return sb.append("]").toString();
+        }
         if (obj instanceof List<?>) {
             List<?> list = (List<?>) obj;
             StringBuilder sb = new StringBuilder("[");

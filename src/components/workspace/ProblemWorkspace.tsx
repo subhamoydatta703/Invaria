@@ -48,6 +48,7 @@ export interface WorkspaceAttempt {
   passedTests: number;
   totalTests: number;
   runtimeMs: number;
+  struggleSeconds: number;
   createdAt: string;
 }
 
@@ -124,13 +125,38 @@ export function ProblemWorkspace({
   });
   const [savedNotice, setSavedNotice] = useState(false);
 
-  // Step 3: Struggle Timer (30m or 45m target)
+  // Step 3: Struggle Timer (30m or 45m target) & early hint safeguard
   const [timerTargetMins, setTimerTargetMins] = useState<30 | 45>(30);
+  const [hintGuardMins, setHintGuardMins] = useState<number>(15);
   const [struggleSeconds, setStruggleSeconds] = useState(
     initialProgress.struggleSeconds
   );
   const [timerRunning, setTimerRunning] = useState(false);
   const unsyncedDeltaRef = useRef(0);
+
+  // Load saved browser study preferences (language, timer target, hint safeguard)
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("invaria:study-preferences");
+      if (!raw) return;
+      const prefs = JSON.parse(raw) as {
+        defaultLanguage?: Language;
+        defaultTimerMinutes?: 30 | 45;
+        hintGuardMinutes?: number;
+      };
+      if (prefs.defaultLanguage && ["java", "typescript", "python"].includes(prefs.defaultLanguage)) {
+        setLanguage(prefs.defaultLanguage);
+      }
+      if (prefs.defaultTimerMinutes === 30 || prefs.defaultTimerMinutes === 45) {
+        setTimerTargetMins(prefs.defaultTimerMinutes);
+      }
+      if (typeof prefs.hintGuardMinutes === "number") {
+        setHintGuardMins(prefs.hintGuardMinutes);
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }, []);
 
   // Steps 4–5: Progressive Hints
   const [hintsUnlocked, setHintsUnlocked] = useState(
@@ -220,8 +246,13 @@ export function ProblemWorkspace({
 
   const handleUnlockNextHint = async () => {
     const nextTier = Math.min(hintsUnlocked + 1, problem.hints.length);
-    // Gentle safeguard if < 15 mins into solo struggle
-    if (struggleSeconds < 15 * 60 && !confirmEarlyHint && hintsUnlocked === 0) {
+    // Gentle safeguard if under configured solo struggle minutes
+    if (
+      hintGuardMins > 0 &&
+      struggleSeconds < hintGuardMins * 60 &&
+      !confirmEarlyHint &&
+      hintsUnlocked === 0
+    ) {
       setConfirmEarlyHint(true);
       return;
     }
@@ -276,6 +307,7 @@ export function ProblemWorkspace({
             passedTests: data.execution.passedCount,
             totalTests: data.execution.totalCount,
             runtimeMs: data.execution.totalRuntimeMs,
+            struggleSeconds,
             createdAt: new Date().toISOString(),
           },
           ...prev,
@@ -332,11 +364,13 @@ export function ProblemWorkspace({
 
           <span
             className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium ${
-              problem.difficulty === "Easy"
-                ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
-                : problem.difficulty === "Medium"
-                  ? "border-amber-500/20 bg-amber-500/10 text-amber-400"
-                  : "border-rose-500/20 bg-rose-500/10 text-rose-400"
+              problem.difficulty === "Basic"
+                ? "border-sky-500/25 bg-sky-500/10 text-sky-300"
+                : problem.difficulty === "Easy"
+                  ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-400"
+                  : problem.difficulty === "Medium"
+                    ? "border-amber-500/25 bg-amber-500/10 text-amber-400"
+                    : "border-rose-500/25 bg-rose-500/10 text-rose-400"
             }`}
           >
             {problem.difficulty}
@@ -369,14 +403,17 @@ export function ProblemWorkspace({
           )}
         </div>
 
-        {/* Step 3 Struggle Timer */}
+        {/* Per-Problem Stopwatch */}
         <div className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1">
+          <span className="hidden text-[10px] font-medium tracking-wide text-zinc-500 uppercase sm:inline">
+            Problem
+          </span>
           <Clock
             className={`h-3.5 w-3.5 ${
               timerRunning ? "text-emerald-400" : "text-zinc-500"
             }`}
           />
-          <span className="font-mono text-xs font-semibold text-zinc-100">
+          <span className="font-mono text-xs font-semibold text-zinc-100 tabular-nums">
             {formatClock(struggleSeconds)}
           </span>
           <span className="font-mono text-[10px] text-zinc-500">
@@ -401,15 +438,27 @@ export function ProblemWorkspace({
               </span>
             ) : (
               <span className="inline-flex items-center gap-1">
-                <Play className="h-3 w-3" /> Focus
+                <Play className="h-3 w-3" /> Start
               </span>
             )}
           </button>
 
           <button
             type="button"
+            onClick={() => {
+              setTimerRunning(false);
+              setStruggleSeconds(0);
+            }}
+            title="Reset problem stopwatch"
+            className="rounded border border-zinc-800 p-1 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200"
+          >
+            <RotateCcw className="h-3 w-3" />
+          </button>
+
+          <button
+            type="button"
             onClick={() => setTimerTargetMins((m) => (m === 30 ? 45 : 30))}
-            title="Toggle 30m / 45m struggle goal"
+            title="Toggle 30m / 45m target"
             className="rounded border border-zinc-800 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 hover:text-zinc-200"
           >
             {timerTargetMins === 30 ? "45m" : "30m"}
@@ -703,6 +752,9 @@ export function ProblemWorkspace({
                         <p className="mt-1 font-mono text-[11px] text-zinc-500">
                           {att.passedTests}/{att.totalTests} passed ·{" "}
                           {att.runtimeMs}ms
+                          {att.struggleSeconds > 0 && (
+                            <> · solved in {formatClock(att.struggleSeconds)}</>
+                          )}
                         </p>
                       </div>
 
