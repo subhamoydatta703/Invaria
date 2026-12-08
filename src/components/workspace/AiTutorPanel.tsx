@@ -10,6 +10,7 @@ import {
   User,
 } from "lucide-react";
 import type { AiMode, Language } from "@/types/dsa";
+import { MarkdownMessage } from "./MarkdownMessage";
 
 export interface UiAiMessage {
   id: string;
@@ -306,9 +307,13 @@ export function AiTutorPanel({
                   )}
                 </span>
               </div>
-              <div className="whitespace-pre-wrap break-words font-sans">
-                {msg.content}
-              </div>
+              {msg.role === "assistant" ? (
+                <MarkdownMessage content={msg.content} />
+              ) : (
+                <div className="whitespace-pre-wrap break-words font-sans">
+                  {msg.content}
+                </div>
+              )}
             </div>
           ))
         )}
