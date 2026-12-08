@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { getAuthenticatedUserId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import type { Language } from "@/types/dsa";
 
 function getLocalDateKey(date = new Date()): string {
@@ -11,6 +13,14 @@ function getLocalDateKey(date = new Date()): string {
 
 export async function POST(req: Request) {
   try {
+    const userId = await getAuthenticatedUserId();
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const limited = enforceRateLimit(req, "web", userId);
+    if (limited) return limited;
+
     const body = (await req.json()) as {
       problemSlug?: string;
       scratchpadNotes?: string;
@@ -30,17 +40,19 @@ export async function POST(req: Request) {
 
     const problem = await prisma.problem.findUnique({
       where: { slug: body.problemSlug },
-      include: { progress: true },
+      include: {
+        progress: { where: { userId }, take: 1 },
+      },
     });
 
     if (!problem) {
       return NextResponse.json({ error: "Problem not found." }, { status: 404 });
     }
 
-    const savedCode = problem.progress?.savedCodeJson
-      ? (JSON.parse(problem.progress.savedCodeJson) as Partial<
-          Record<Language, string>
-        >)
+    const prog = problem.progress[0];
+
+    const savedCode = prog?.savedCodeJson
+      ? (JSON.parse(prog.savedCodeJson) as Partial<Record<Language, string>>)
       : {};
 
     if (body.language && typeof body.code === "string") {
@@ -49,31 +61,30 @@ export async function POST(req: Request) {
 
     const nextHints =
       typeof body.hintsUnlocked === "number"
-        ? Math.max(body.hintsUnlocked, problem.progress?.hintsUnlocked ?? 0)
-        : problem.progress?.hintsUnlocked ?? 0;
+        ? Math.max(body.hintsUnlocked, prog?.hintsUnlocked ?? 0)
+        : prog?.hintsUnlocked ?? 0;
 
     const nextStruggle =
       typeof body.struggleSeconds === "number"
-        ? Math.max(body.struggleSeconds, problem.progress?.struggleSeconds ?? 0)
-        : problem.progress?.struggleSeconds ?? 0;
+        ? Math.max(body.struggleSeconds, prog?.struggleSeconds ?? 0)
+        : prog?.struggleSeconds ?? 0;
 
     const progress = await prisma.problemProgress.upsert({
-      where: { problemId: problem.id },
+      where: { userId_problemId: { userId, problemId: problem.id } },
       update: {
         scratchpadNotes:
           typeof body.scratchpadNotes === "string"
             ? body.scratchpadNotes
-            : problem.progress?.scratchpadNotes ?? "",
+            : prog?.scratchpadNotes ?? "",
         hintsUnlocked: nextHints,
         struggleSeconds: nextStruggle,
         savedCodeJson: JSON.stringify(savedCode),
         lastAttemptedAt: new Date(),
         status:
-          !problem.progress || problem.progress.status === "not_started"
-            ? "in_progress"
-            : problem.progress.status,
+          !prog || prog.status === "not_started" ? "in_progress" : prog.status,
       },
       create: {
+        userId,
         problemId: problem.id,
         status: "in_progress",
         scratchpadNotes: body.scratchpadNotes ?? "",
@@ -88,11 +99,12 @@ export async function POST(req: Request) {
       const today = getLocalDateKey();
       const clampedDelta = Math.min(Math.round(body.studySecondsDelta), 3600);
       await prisma.dailyActivity.upsert({
-        where: { date: today },
+        where: { userId_date: { userId, date: today } },
         update: {
           studySeconds: { increment: clampedDelta },
         },
         create: {
+          userId,
           date: today,
           studySeconds: clampedDelta,
         },
@@ -103,7 +115,7 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error("Progress API error:", err);
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to save progress." },
+      { error: "Failed to save progress." },
       { status: 500 }
     );
   }

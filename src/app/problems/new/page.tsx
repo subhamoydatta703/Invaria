@@ -1,9 +1,16 @@
-import { prisma } from "@/lib/prisma";
+import { redirect } from "next/navigation";
 import { NewProblemForm } from "@/components/NewProblemForm";
+import { getAuthContext } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 export default async function NewProblemPage() {
+  const { userId, clerkEnabled } = await getAuthContext();
+  if (clerkEnabled && !userId) {
+    redirect("/sign-in");
+  }
+
   const patterns = await prisma.pattern.findMany({
     orderBy: { orderIndex: "asc" },
     select: { slug: true, name: true },

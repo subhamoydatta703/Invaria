@@ -1,10 +1,17 @@
+import { redirect } from "next/navigation";
 import { PreferencesClient } from "@/components/PreferencesClient";
 import { getAiProviderStatus } from "@/lib/ai/provider";
+import { getAuthContext } from "@/lib/auth";
 import { detectLocalRuntimes } from "@/lib/runner";
 
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
+  const { userId, clerkEnabled } = await getAuthContext();
+  if (clerkEnabled && !userId) {
+    redirect("/sign-in");
+  }
+
   const runnerProvider = (
     process.env.CODE_RUNNER_PROVIDER || "local"
   ).toLowerCase();

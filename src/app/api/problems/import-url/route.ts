@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { generateAiTutorReply } from "@/lib/ai/provider";
+import { getAuthenticatedUserId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import type {
   Difficulty,
   DriverMeta,
@@ -92,6 +94,14 @@ interface GeneratedProblemPayload {
 
 export async function POST(req: Request) {
   try {
+    const userId = await getAuthenticatedUserId();
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const limited = enforceRateLimit(req, "ai_import", userId);
+    if (limited) return limited;
+
     const body = (await req.json()) as {
       url?: string;
       patternSlug?: string; // "auto" or a specific pattern slug
@@ -268,6 +278,7 @@ Return ONLY this exact JSON schema:
         spaceComplexity: generated.spaceComplexity || "O(n)",
         approachSummary: generated.approachSummary || "Imported pattern problem.",
         isCustom: true,
+        createdByUserId: userId,
       },
     });
 

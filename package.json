@@ -13,6 +13,7 @@
     "db:studio": "prisma studio"
   },
   "dependencies": {
+    "@clerk/nextjs": "^7.12.3",
     "@libsql/client": "^0.18.0",
     "@monaco-editor/react": "^4.7.0",
     "@prisma/adapter-libsql": "7",

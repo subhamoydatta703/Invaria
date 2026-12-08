@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, Compass, Lightbulb } from "lucide-react";
 import { PatternLadderClient } from "@/components/PatternLadderClient";
 import { PatternTemplateTabs } from "@/components/PatternTemplateTabs";
+import { getAuthContext } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -13,13 +14,17 @@ export default async function PatternDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const { userId } = await getAuthContext();
+  const activeUserId = userId ?? "local-dev-user";
 
   const pattern = await prisma.pattern.findUnique({
     where: { slug },
     include: {
       problems: {
         orderBy: { orderInPattern: "asc" },
-        include: { progress: true },
+        include: {
+          progress: { where: { userId: activeUserId }, take: 1 },
+        },
       },
     },
   });
@@ -99,7 +104,7 @@ export default async function PatternDetailPage({
           timeComplexity: p.timeComplexity,
           spaceComplexity: p.spaceComplexity,
           orderInPattern: p.orderInPattern,
-          status: p.progress?.status ?? "not_started",
+          status: p.progress[0]?.status ?? "not_started",
         }))}
       />
     </main>
