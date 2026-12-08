@@ -128,11 +128,21 @@ export class LocalCodeRunner implements CodeRunner {
           )
         );
 
+        const compileTimeoutMs = Math.max(timeoutMs, 25_000);
         const compileRes = await runProcess(
           javacBin,
-          ["ListNode.java", "TreeNode.java", "Solution.java", "Main.java"],
+          [
+            "-J-Xms32m",
+            "-J-Xmx192m",
+            "-J-XX:TieredStopAtLevel=1",
+            "-J-XX:+UseSerialGC",
+            "ListNode.java",
+            "TreeNode.java",
+            "Solution.java",
+            "Main.java",
+          ],
           tempDir,
-          timeoutMs
+          compileTimeoutMs
         );
 
         if (compileRes.timedOut || compileRes.code !== 0) {
@@ -151,7 +161,20 @@ export class LocalCodeRunner implements CodeRunner {
           };
         }
 
-        runRes = await runProcess(javaBin, ["-cp", ".", "Main"], tempDir, timeoutMs);
+        runRes = await runProcess(
+          javaBin,
+          [
+            "-Xms16m",
+            "-Xmx160m",
+            "-XX:TieredStopAtLevel=1",
+            "-XX:+UseSerialGC",
+            "-cp",
+            ".",
+            "Main",
+          ],
+          tempDir,
+          timeoutMs
+        );
       } else if (request.language === "typescript") {
         const files = buildTypeScriptFiles(
           request.code,

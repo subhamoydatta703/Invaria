@@ -157,6 +157,11 @@ export function AiTutorPanel({
 
       const data = await res.json();
       if (!res.ok) {
+        if (res.status === 429 && typeof data.error === "string") {
+          setMessages((prev) => prev.filter((m) => m.id !== optimisticUser.id));
+          setError(data.error);
+          return;
+        }
         throw new Error(data.error || "AI tutor request failed.");
       }
 
