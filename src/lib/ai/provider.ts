@@ -189,6 +189,9 @@ export async function generateAiTutorReply(
       if (status.groq.model !== "openai/gpt-oss-120b") {
         plan.push({ provider: "groq", model: "openai/gpt-oss-120b" });
       }
+      if (status.groq.model !== "llama-3.1-8b-instant") {
+        plan.push({ provider: "groq", model: "llama-3.1-8b-instant" });
+      }
     } else if (p === "openrouter" && status.openrouter.configured) {
       const uniqueModels = Array.from(
         new Set([status.openrouter.model, ...status.openrouter.fallbackModels])
@@ -228,7 +231,11 @@ export async function generateAiTutorReply(
           step.model,
           messages,
           {
-            "HTTP-Referer": "http://localhost:3000",
+            "HTTP-Referer":
+              process.env.RENDER_EXTERNAL_URL ||
+              (process.env.VERCEL_URL
+                ? `https://${process.env.VERCEL_URL}`
+                : "http://localhost:3000"),
             "X-Title": "Invaria DSA Mastery",
           }
         );

@@ -13,6 +13,8 @@ import { prisma } from "@/lib/prisma";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import type { AiMode, Language } from "@/types/dsa";
 
+export const maxDuration = 60;
+
 export async function GET(req: Request) {
   const userId = await getAuthenticatedUserId();
   if (!userId) {

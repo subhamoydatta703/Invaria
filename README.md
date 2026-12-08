@@ -37,12 +37,12 @@ Most DSA platforms hand you a giant checklist and let you peek at the solution a
 ## Key Features
 
 - **16 Patterns · 189 Progressive Problems** — Weighted by pattern difficulty (`Basic` → `Easy` → `Medium` → `Hard`) with sub-pattern variety tags, multi-example explanations, and instant search & filtering.
-- **Multi-Language Code Engine (Java, TypeScript, Python)** — Pluggable `CodeRunner` interface supporting zero-cost local execution (`javac`/`java`, `node --experimental-strip-types`, `python`) and one-flag **Judge0** switching for public serverless deployment.
+- **Multi-Language Code Engine (Java, TypeScript, Python)** — Pluggable `CodeRunner` interface supporting zero-cost `local` execution (`javac`/`java`, `node --experimental-strip-types`, `python`), `remote` execution (Vercel serverless frontend → Render Docker runner), and `judge0` adapters.
 - **One-Click LeetCode & NeetCode URL Importer** — Paste any `leetcode.com/problems/...` or `neetcode.io/problems/...` link to automatically generate an original problem statement, 3-tier hints, Java/TS/Python starter templates, and executable test cases.
 - **Hardened AI Deep-Dive Tutor (Groq + OpenRouter Fallback)** — Automatic provider failover protected by **3-layer security guardrails** (zero-token pre-LLM jailbreak/off-topic/codebase-gen blocker, hardened XML-delimited system prompt, and post-LLM secret scrubber) plus tiered rate limiting.
 - **Universal Study Dock & Per-Problem Stopwatch** — Persistent across every page with Stopwatch, customizable Reverse Countdown, Break timer with Web Audio API chimes, and daily session tracking.
 - **365-Day Consistency Heatmap & Analytics** — Track daily streaks, Solo vs. Assisted ratio gauge, 7-day momentum wave chart, Pattern Levels bar chart, and your Step 10 Verification Queue.
-- **Multi-User Auth & Dark/Light Theme** — Zero-latency Clerk JWT authentication (Google OAuth), per-user Prisma 7 database isolation, and a Figma-inspired Dark/Light theme switcher synced with Monaco Editor.
+- **Multi-User Auth & Dark/Light Theme** — Dedicated split-screen authentication landing page with Google OAuth (zero-latency Clerk JWT), per-user Prisma 7 database isolation, and a Figma-inspired Dark/Light theme switcher synced across the app and Monaco Editor.
 
 ---
 
@@ -77,7 +77,7 @@ Most DSA platforms hand you a giant checklist and let you peek at the solution a
 | **Styling & Editor** | Tailwind CSS v4 · Monaco Editor · Lucide Icons |
 | **Database & ORM** | Prisma ORM v7 · `@prisma/adapter-libsql` (SQLite locally, Turso-ready in production) |
 | **Authentication** | Clerk (`@clerk/nextjs`) with local JWT verification (`userId` + `email`) |
-| **Code Execution** | Pluggable `CodeRunner` — Local (`javac`/`java`, `node`, `python`) + `Judge0` adapter |
+| **Code Execution** | Pluggable `CodeRunner` — `local` (`javac`/`java`, `node`, `python`), `remote` (Docker worker), and `judge0` |
 | **AI Tutor** | Groq (`openai/gpt-oss-20b`) + OpenRouter `:free` fallback with 3-layer guardrails |
 | **Package Manager** | Bun |
 
@@ -115,7 +115,7 @@ GROQ_MODEL=openai/gpt-oss-20b
 OPENROUTER_API_KEY=
 OPENROUTER_MODEL=openrouter/free
 
-# Code Execution Engine ("local" or "judge0")
+# Code Execution Engine ("local", "remote", or "judge0")
 CODE_RUNNER_PROVIDER=local
 ```
 
@@ -137,11 +137,30 @@ Open [http://localhost:3000](http://localhost:3000) and start mastering patterns
 
 ---
 
-## Deploying to Production
+## Deploying to Production (Free Tier · No Card Required)
 
-1. **Database:** Create a free [Turso](https://turso.tech/) database and set `DATABASE_URL="libsql://..."` and `TURSO_AUTH_TOKEN="..."` — our Prisma 7 `@prisma/adapter-libsql` setup supports it with zero code changes.
-2. **Code Runner:** On serverless hosts (Vercel), set `CODE_RUNNER_PROVIDER=judge0`, `JUDGE0_API_URL`, and `JUDGE0_API_KEY`. On Docker/VPS hosts with Java, Python, and Node installed, `CODE_RUNNER_PROVIDER=local` works out of the box.
-3. **Auth & AI:** Add your production Clerk, Groq, and OpenRouter keys in your hosting dashboard.
+### 1. Cloud Database (Turso)
+Create a free [Turso](https://turso.tech/) database, set `DATABASE_URL="libsql://..."` and `TURSO_AUTH_TOKEN="..."` in `.env.local`, and push + seed the 16 patterns and 189 problems:
+```bash
+bun run db:push:turso
+bun run db:seed
+```
+
+### 2. Docker Code Execution Backend (Render)
+Deploy this repository on [Render](https://render.com/) as a **Docker** Web Service using the included `Dockerfile` (includes Node 22, Bun, OpenJDK, and Python 3):
+- Set `PORT=10000`, `CODE_RUNNER_PROVIDER=local`, `REMOTE_RUNNER_SECRET=<random-secret>`, plus your Turso, Clerk, Groq, and OpenRouter env vars.
+
+### 3. Fast Serverless Frontend (Vercel) — Optional Hybrid Setup
+To serve the UI from Vercel with zero cold starts while delegating Java/TypeScript/Python execution to your Render Docker container:
+1. Import this same GitHub repository into [Vercel](https://vercel.com/) (keep default Next.js build settings).
+2. Add your Turso, Clerk, Groq, and OpenRouter env vars (skip `PORT` and `NODE_ENV`).
+3. Add the remote runner variables:
+   ```env
+   CODE_RUNNER_PROVIDER=remote
+   REMOTE_RUNNER_URL=https://<your-render-service>.onrender.com
+   REMOTE_RUNNER_SECRET=<same-secret-as-render>
+   ```
+   *(Server-to-server execution is authenticated via a timing-safe `x-runner-secret` header and disabled unless `REMOTE_RUNNER_SECRET` is configured.)*
 
 ---
 
