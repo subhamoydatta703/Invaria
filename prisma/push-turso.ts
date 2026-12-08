@@ -38,7 +38,7 @@ async function main() {
     .replace(/CREATE UNIQUE INDEX "/g, 'CREATE UNIQUE INDEX IF NOT EXISTS "')
     .replace(/CREATE INDEX "/g, 'CREATE INDEX IF NOT EXISTS "');
 
-  const client = createClient({ url, authToken });
+  const client = createClient({ url: url!, authToken });
   console.log("Applying schema & indexes to Turso...");
   await client.executeMultiple(idempotentSql);
   client.close();
