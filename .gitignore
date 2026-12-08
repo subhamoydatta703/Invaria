@@ -27,6 +27,7 @@ data/
 *.db-shm
 *.sqlite
 *.sqlite3
+src/generated/prisma/
 
 # Code runner temp artifacts
 .runner-tmp/
