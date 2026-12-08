@@ -156,13 +156,24 @@ export function AppShell({
 
         {/* Bottom Curriculum Info */}
         {!collapsed && (
-          <div className="border-t border-[#2C2D3A]/70 p-3">
+          <div className="space-y-2 border-t border-[#2C2D3A]/70 p-3">
             <div className="rounded-xl bg-[#21222D] px-3.5 py-2.5 text-[11px] text-[#87888C]">
               <p className="font-semibold text-white">16 Patterns · 189 Reps</p>
               <p className="mt-0.5 font-mono text-[10px] text-[#A9DFD8]">
                 Java · TypeScript · Python
               </p>
             </div>
+            <p className="px-1 text-center text-[10px] text-[#87888C]">
+              Engineered by{" "}
+              <a
+                href="https://subhamoydatta.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#A9DFD8] transition hover:underline"
+              >
+                Subhamoy Datta
+              </a>
+            </p>
           </div>
         )}
       </aside>

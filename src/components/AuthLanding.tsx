@@ -278,6 +278,23 @@ export function AuthLanding({ mode }: { mode: "sign-in" | "sign-up" }) {
           </section>
         </div>
       </main>
+
+      {/* Minimal Attribution Footer */}
+      <footer className="relative z-10 border-t border-[#2C2D3A]/60 py-4">
+        <div className="mx-auto flex max-w-6xl items-center justify-center px-4 text-xs text-[#87888C] sm:px-6 lg:px-8">
+          <span>
+            Engineered by{" "}
+            <a
+              href="https://subhamoydatta.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-[#A9DFD8] transition hover:underline"
+            >
+              Subhamoy Datta
+            </a>
+          </span>
+        </div>
+      </footer>
     </div>
   );
 }
