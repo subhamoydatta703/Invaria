@@ -1,0 +1,648 @@
+import type { DriverMeta, DriverParamType, TestCase } from "@/types/dsa";
+import { RESULT_END_MARKER, RESULT_START_MARKER } from "./types";
+
+// ==================== JAVA HARNESS ====================
+
+function escapeJavaString(str: string): string {
+  return (
+    '"' +
+    str
+      .replace(/\\/g, "\\\\")
+      .replace(/"/g, '\\"')
+      .replace(/\n/g, "\\n")
+      .replace(/\r/g, "\\r")
+      .replace(/\t/g, "\\t") +
+    '"'
+  );
+}
+
+function toJavaLiteral(val: unknown, type: DriverParamType): string {
+  switch (type) {
+    case "int":
+      return String(Math.trunc(Number(val)));
+    case "boolean":
+      return val ? "true" : "false";
+    case "string":
+      return escapeJavaString(String(val ?? ""));
+    case "int[]": {
+      const arr = Array.isArray(val) ? val : [];
+      return `new int[]{${arr.map((n) => Math.trunc(Number(n))).join(", ")}}`;
+    }
+    case "string[]": {
+      const arr = Array.isArray(val) ? val : [];
+      return `new String[]{${arr.map((s) => escapeJavaString(String(s))).join(", ")}}`;
+    }
+    case "char[]": {
+      const arr = Array.isArray(val) ? val : [];
+      return `new char[]{${arr
+        .map((c) => `'${String(c).replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`)
+        .join(", ")}}`;
+    }
+    case "int[][]": {
+      const rows = Array.isArray(val) ? val : [];
+      return `new int[][]{${rows.map((r) => toJavaLiteral(r, "int[]")).join(", ")}}`;
+    }
+    case "char[][]": {
+      const rows = Array.isArray(val) ? val : [];
+      return `new char[][]{${rows.map((r) => toJavaLiteral(r, "char[]")).join(", ")}}`;
+    }
+    case "string[][]": {
+      const rows = Array.isArray(val) ? val : [];
+      return `new String[][]{${rows.map((r) => toJavaLiteral(r, "string[]")).join(", ")}}`;
+    }
+    case "ListNode": {
+      const arr = Array.isArray(val) ? val : [];
+      return `__buildList(new int[]{${arr.map((n) => Math.trunc(Number(n))).join(", ")}})`;
+    }
+    case "ListNodeCycle": {
+      const obj = (val ?? { values: [], pos: -1 }) as { values?: number[]; pos?: number };
+      const arr = Array.isArray(obj.values) ? obj.values : [];
+      const pos = typeof obj.pos === "number" ? Math.trunc(obj.pos) : -1;
+      return `__buildCycleList(new int[]{${arr.map((n) => Math.trunc(Number(n))).join(", ")}}, ${pos})`;
+    }
+    case "TreeNode": {
+      const arr = Array.isArray(val) ? val : [];
+      const items = arr.map((v) =>
+        v === null || v === undefined ? "null" : `Integer.valueOf(${Math.trunc(Number(v))})`
+      );
+      return `__buildTree(new Integer[]{${items.join(", ")}})`;
+    }
+  }
+}
+
+export function buildJavaFiles(
+  userCode: string,
+  testCases: TestCase[],
+  driverMeta: DriverMeta
+): Record<string, string> {
+  const listNodeJava = `public class ListNode {
+    public int val;
+    public ListNode next;
+    public ListNode() {}
+    public ListNode(int val) { this.val = val; }
+    public ListNode(int val, ListNode next) { this.val = val; this.next = next; }
+}
+`;
+
+  const treeNodeJava = `public class TreeNode {
+    public int val;
+    public TreeNode left;
+    public TreeNode right;
+    public TreeNode() {}
+    public TreeNode(int val) { this.val = val; }
+    public TreeNode(int val, TreeNode left, TreeNode right) {
+        this.val = val;
+        this.left = left;
+        this.right = right;
+    }
+}
+`;
+
+  // Ensure Solution class doesn't declare a package
+  const sanitizedSolution = userCode.replace(/^\s*package\s+[\w.]+;\s*$/gm, "");
+
+  const testBlocks = testCases
+    .map((tc, idx) => {
+      const argExprs = driverMeta.params.map((p, pIdx) =>
+        toJavaLiteral(tc.args[pIdx], p.type)
+      );
+      const callExpr = `sol.${driverMeta.functionName}(${argExprs.join(", ")})`;
+      const resultSerialize =
+        driverMeta.returnType === "ListNode"
+          ? `__listToJson(res)`
+          : driverMeta.returnType === "TreeNode"
+            ? `__treeToJson(res)`
+            : `__toJson(res)`;
+
+      return `        {
+            java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+            java.io.PrintStream oldOut = System.out;
+            System.setOut(new java.io.PrintStream(baos));
+            long startNs = System.nanoTime();
+            String actualJson = "null";
+            String errorMsg = null;
+            try {
+                Solution sol = new Solution();
+                Object res = ${callExpr};
+                actualJson = ${resultSerialize};
+            } catch (Throwable t) {
+                errorMsg = t.getClass().getSimpleName() + (t.getMessage() != null ? ": " + t.getMessage() : "");
+            } finally {
+                System.out.flush();
+                System.setOut(oldOut);
+            }
+            long elapsedMs = Math.max(0, (System.nanoTime() - startNs) / 1_000_000);
+            String captured = baos.toString();
+            if (${idx} > 0) out.append(",");
+            out.append("{");
+            out.append("\\"id\\":").append(__quote(${escapeJavaString(tc.id)})).append(",");
+            out.append("\\"actual\\":").append(actualJson).append(",");
+            out.append("\\"stdout\\":").append(__quote(captured)).append(",");
+            out.append("\\"error\\":").append(errorMsg == null ? "null" : __quote(errorMsg)).append(",");
+            out.append("\\"runtimeMs\\":").append(elapsedMs);
+            out.append("}");
+        }`;
+    })
+    .join("\n");
+
+  const mainJava = `import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        StringBuilder out = new StringBuilder();
+        out.append("[");
+${testBlocks}
+        out.append("]");
+        System.out.println("${RESULT_START_MARKER}");
+        System.out.println(out.toString());
+        System.out.println("${RESULT_END_MARKER}");
+    }
+
+    static ListNode __buildList(int[] vals) {
+        ListNode dummy = new ListNode(0);
+        ListNode cur = dummy;
+        for (int v : vals) {
+            cur.next = new ListNode(v);
+            cur = cur.next;
+        }
+        return dummy.next;
+    }
+
+    static ListNode __buildCycleList(int[] vals, int pos) {
+        if (vals.length == 0) return null;
+        ListNode[] nodes = new ListNode[vals.length];
+        for (int i = 0; i < vals.length; i++) nodes[i] = new ListNode(vals[i]);
+        for (int i = 0; i < vals.length - 1; i++) nodes[i].next = nodes[i + 1];
+        if (pos >= 0 && pos < vals.length) nodes[vals.length - 1].next = nodes[pos];
+        return nodes[0];
+    }
+
+    static TreeNode __buildTree(Integer[] vals) {
+        if (vals.length == 0 || vals[0] == null) return null;
+        TreeNode root = new TreeNode(vals[0]);
+        Queue<TreeNode> q = new ArrayDeque<>();
+        q.offer(root);
+        int i = 1;
+        while (!q.isEmpty() && i < vals.length) {
+            TreeNode node = q.poll();
+            if (i < vals.length && vals[i] != null) {
+                node.left = new TreeNode(vals[i]);
+                q.offer(node.left);
+            }
+            i++;
+            if (i < vals.length && vals[i] != null) {
+                node.right = new TreeNode(vals[i]);
+                q.offer(node.right);
+            }
+            i++;
+        }
+        return root;
+    }
+
+    static String __listToJson(Object obj) {
+        ListNode head = (ListNode) obj;
+        StringBuilder sb = new StringBuilder("[");
+        int guard = 0;
+        while (head != null && guard < 10000) {
+            if (guard > 0) sb.append(",");
+            sb.append(head.val);
+            head = head.next;
+            guard++;
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    static String __treeToJson(Object obj) {
+        TreeNode root = (TreeNode) obj;
+        if (root == null) return "[]";
+        List<Integer> res = new ArrayList<>();
+        Queue<TreeNode> q = new LinkedList<>();
+        q.offer(root);
+        while (!q.isEmpty()) {
+            TreeNode node = q.poll();
+            if (node == null) {
+                res.add(null);
+            } else {
+                res.add(node.val);
+                q.offer(node.left);
+                q.offer(node.right);
+            }
+        }
+        while (!res.isEmpty() && res.get(res.size() - 1) == null) {
+            res.remove(res.size() - 1);
+        }
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < res.size(); i++) {
+            if (i > 0) sb.append(",");
+            sb.append(res.get(i) == null ? "null" : res.get(i));
+        }
+        sb.append("]");
+        return sb.toString();
+    }
+
+    static String __quote(String s) {
+        if (s == null) return "null";
+        StringBuilder sb = new StringBuilder("\\"");
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            switch (c) {
+                case '\\\\': sb.append("\\\\\\\\"); break;
+                case '"': sb.append("\\\\\\""); break;
+                case '\\n': sb.append("\\\\n"); break;
+                case '\\r': sb.append("\\\\r"); break;
+                case '\\t': sb.append("\\\\t"); break;
+                default:
+                    if (c < 0x20) sb.append(String.format("\\\\u%04x", (int) c));
+                    else sb.append(c);
+            }
+        }
+        sb.append("\\"");
+        return sb.toString();
+    }
+
+    static String __toJson(Object obj) {
+        if (obj == null) return "null";
+        if (obj instanceof Boolean || obj instanceof Number) return obj.toString();
+        if (obj instanceof String) return __quote((String) obj);
+        if (obj instanceof int[]) {
+            int[] arr = (int[]) obj;
+            StringBuilder sb = new StringBuilder("[");
+            for (int i = 0; i < arr.length; i++) {
+                if (i > 0) sb.append(",");
+                sb.append(arr[i]);
+            }
+            return sb.append("]").toString();
+        }
+        if (obj instanceof int[][]) {
+            int[][] arr = (int[][]) obj;
+            StringBuilder sb = new StringBuilder("[");
+            for (int i = 0; i < arr.length; i++) {
+                if (i > 0) sb.append(",");
+                sb.append(__toJson(arr[i]));
+            }
+            return sb.append("]").toString();
+        }
+        if (obj instanceof String[]) {
+            String[] arr = (String[]) obj;
+            StringBuilder sb = new StringBuilder("[");
+            for (int i = 0; i < arr.length; i++) {
+                if (i > 0) sb.append(",");
+                sb.append(__quote(arr[i]));
+            }
+            return sb.append("]").toString();
+        }
+        if (obj instanceof List<?>) {
+            List<?> list = (List<?>) obj;
+            StringBuilder sb = new StringBuilder("[");
+            for (int i = 0; i < list.size(); i++) {
+                if (i > 0) sb.append(",");
+                sb.append(__toJson(list.get(i)));
+            }
+            return sb.append("]").toString();
+        }
+        return __quote(obj.toString());
+    }
+}
+`;
+
+  return {
+    "ListNode.java": listNodeJava,
+    "TreeNode.java": treeNodeJava,
+    "Solution.java": sanitizedSolution,
+    "Main.java": mainJava,
+  };
+}
+
+// ==================== TYPESCRIPT HARNESS ====================
+
+export function buildTypeScriptFiles(
+  userCode: string,
+  testCases: TestCase[],
+  driverMeta: DriverMeta
+): Record<string, string> {
+  const helpersTs = `export class ListNode {
+  val: number;
+  next: ListNode | null;
+  constructor(val?: number, next?: ListNode | null) {
+    this.val = val === undefined ? 0 : val;
+    this.next = next === undefined ? null : next;
+  }
+}
+
+export class TreeNode {
+  val: number;
+  left: TreeNode | null;
+  right: TreeNode | null;
+  constructor(val?: number, left?: TreeNode | null, right?: TreeNode | null) {
+    this.val = val === undefined ? 0 : val;
+    this.left = left === undefined ? null : left;
+    this.right = right === undefined ? null : right;
+  }
+}
+`;
+
+  const solutionTs = `import { ListNode, TreeNode } from "./helpers.ts";
+export { ListNode, TreeNode };
+
+${userCode}
+`;
+
+  const runnerTs = `import fs from "node:fs";
+import { ListNode, TreeNode } from "./helpers.ts";
+import * as sol from "./solution.ts";
+
+const payload = JSON.parse(fs.readFileSync("./tests.json", "utf8"));
+const { testCases, driverMeta } = payload;
+
+function buildList(vals: number[]): ListNode | null {
+  const dummy = new ListNode(0);
+  let cur = dummy;
+  for (const v of vals) {
+    cur.next = new ListNode(v);
+    cur = cur.next;
+  }
+  return dummy.next;
+}
+
+function buildCycleList(obj: { values: number[]; pos: number }): ListNode | null {
+  const vals = obj?.values ?? [];
+  const pos = typeof obj?.pos === "number" ? obj.pos : -1;
+  if (vals.length === 0) return null;
+  const nodes = vals.map((v) => new ListNode(v));
+  for (let i = 0; i < nodes.length - 1; i++) nodes[i].next = nodes[i + 1];
+  if (pos >= 0 && pos < nodes.length) nodes[nodes.length - 1].next = nodes[pos];
+  return nodes[0];
+}
+
+function buildTree(vals: (number | null)[]): TreeNode | null {
+  if (!vals || vals.length === 0 || vals[0] === null) return null;
+  const root = new TreeNode(vals[0]);
+  const q: TreeNode[] = [root];
+  let i = 1;
+  while (q.length > 0 && i < vals.length) {
+    const node = q.shift()!;
+    if (i < vals.length && vals[i] !== null) {
+      node.left = new TreeNode(vals[i]!);
+      q.push(node.left);
+    }
+    i++;
+    if (i < vals.length && vals[i] !== null) {
+      node.right = new TreeNode(vals[i]!);
+      q.push(node.right);
+    }
+    i++;
+  }
+  return root;
+}
+
+function listToArray(head: ListNode | null): number[] {
+  const res: number[] = [];
+  let guard = 0;
+  while (head && guard < 10000) {
+    res.push(head.val);
+    head = head.next;
+    guard++;
+  }
+  return res;
+}
+
+function treeToArray(root: TreeNode | null): (number | null)[] {
+  if (!root) return [];
+  const res: (number | null)[] = [];
+  const q: (TreeNode | null)[] = [root];
+  while (q.length > 0) {
+    const node = q.shift()!;
+    if (!node) {
+      res.push(null);
+    } else {
+      res.push(node.val);
+      q.push(node.left);
+      q.push(node.right);
+    }
+  }
+  while (res.length > 0 && res[res.length - 1] === null) res.pop();
+  return res;
+}
+
+function deserializeArg(val: unknown, type: string): unknown {
+  if (type === "ListNode") return buildList(val as number[]);
+  if (type === "ListNodeCycle") return buildCycleList(val as { values: number[]; pos: number });
+  if (type === "TreeNode") return buildTree(val as (number | null)[]);
+  return structuredClone(val);
+}
+
+function serializeResult(val: unknown, type: string): unknown {
+  if (type === "ListNode") return listToArray(val as ListNode | null);
+  if (type === "TreeNode") return treeToArray(val as TreeNode | null);
+  return val;
+}
+
+const fn = (sol as Record<string, unknown>)[driverMeta.functionName];
+if (typeof fn !== "function") {
+  throw new Error(\`Exported function "\${driverMeta.functionName}" not found.\`);
+}
+
+const results = [];
+for (const tc of testCases) {
+  const logs: string[] = [];
+  const origLog = console.log;
+  console.log = (...a: unknown[]) => {
+    logs.push(a.map((x) => (typeof x === "string" ? x : JSON.stringify(x))).join(" "));
+  };
+
+  const args = driverMeta.params.map((p: { type: string }, idx: number) =>
+    deserializeArg(tc.args[idx], p.type)
+  );
+  const start = performance.now();
+  let actual: unknown = null;
+  let error: string | null = null;
+  try {
+    const raw = (fn as (...a: unknown[]) => unknown)(...args);
+    actual = serializeResult(raw, driverMeta.returnType);
+  } catch (err) {
+    error = err instanceof Error ? \`\${err.name}: \${err.message}\` : String(err);
+  } finally {
+    console.log = origLog;
+  }
+  const runtimeMs = Math.max(0, Math.round(performance.now() - start));
+  results.push({
+    id: tc.id,
+    actual,
+    stdout: logs.join("\\n"),
+    error,
+    runtimeMs,
+  });
+}
+
+process.stdout.write("${RESULT_START_MARKER}\\n");
+process.stdout.write(JSON.stringify(results));
+process.stdout.write("\\n${RESULT_END_MARKER}\\n");
+`;
+
+  return {
+    "helpers.ts": helpersTs,
+    "solution.ts": solutionTs,
+    "tests.json": JSON.stringify({ testCases, driverMeta }),
+    "runner.ts": runnerTs,
+  };
+}
+
+// ==================== PYTHON HARNESS ====================
+
+export function buildPythonFiles(
+  userCode: string,
+  testCases: TestCase[],
+  driverMeta: DriverMeta
+): Record<string, string> {
+  const solutionPy = `from typing import List, Optional, Dict, Set, Tuple
+from collections import deque, defaultdict, Counter
+import math
+import heapq
+
+class ListNode:
+    def __init__(self, val: int = 0, next: Optional["ListNode"] = None):
+        self.val = val
+        self.next = next
+
+class TreeNode:
+    def __init__(self, val: int = 0, left: Optional["TreeNode"] = None, right: Optional["TreeNode"] = None):
+        self.val = val
+        self.left = left
+        self.right = right
+
+${userCode}
+`;
+
+  const runnerPy = `import json
+import io
+import time
+import copy
+import contextlib
+from collections import deque
+import solution
+from solution import ListNode, TreeNode
+
+with open("tests.json", "r", encoding="utf-8") as f:
+    payload = json.load(f)
+
+test_cases = payload["testCases"]
+driver_meta = payload["driverMeta"]
+fn_name = driver_meta.get("pythonFunctionName") or driver_meta["functionName"]
+fn = getattr(solution, fn_name, None)
+if fn is None:
+    raise RuntimeError(f'Function "{fn_name}" not found in solution.py')
+
+def build_list(vals):
+    dummy = ListNode(0)
+    cur = dummy
+    for v in vals:
+        cur.next = ListNode(v)
+        cur = cur.next
+    return dummy.next
+
+def build_cycle_list(obj):
+    vals = obj.get("values", [])
+    pos = obj.get("pos", -1)
+    if not vals:
+        return None
+    nodes = [ListNode(v) for v in vals]
+    for i in range(len(nodes) - 1):
+        nodes[i].next = nodes[i + 1]
+    if 0 <= pos < len(nodes):
+        nodes[-1].next = nodes[pos]
+    return nodes[0]
+
+def build_tree(vals):
+    if not vals or vals[0] is None:
+        return None
+    root = TreeNode(vals[0])
+    q = deque([root])
+    i = 1
+    while q and i < len(vals):
+        node = q.popleft()
+        if i < len(vals) and vals[i] is not None:
+            node.left = TreeNode(vals[i])
+            q.append(node.left)
+        i += 1
+        if i < len(vals) and vals[i] is not None:
+            node.right = TreeNode(vals[i])
+            q.append(node.right)
+        i += 1
+    return root
+
+def list_to_array(head):
+    res = []
+    guard = 0
+    while head is not None and guard < 10000:
+        res.append(head.val)
+        head = head.next
+        guard += 1
+    return res
+
+def tree_to_array(root):
+    if root is None:
+        return []
+    res = []
+    q = deque([root])
+    while q:
+        node = q.popleft()
+        if node is None:
+            res.append(None)
+        else:
+            res.append(node.val)
+            q.append(node.left)
+            q.append(node.right)
+    while res and res[-1] is None:
+        res.pop()
+    return res
+
+def deserialize_arg(val, ptype):
+    if ptype == "ListNode":
+        return build_list(val)
+    if ptype == "ListNodeCycle":
+        return build_cycle_list(val)
+    if ptype == "TreeNode":
+        return build_tree(val)
+    return copy.deepcopy(val)
+
+def serialize_result(val, rtype):
+    if rtype == "ListNode":
+        return list_to_array(val)
+    if rtype == "TreeNode":
+        return tree_to_array(val)
+    return val
+
+results = []
+for tc in test_cases:
+    args = [deserialize_arg(tc["args"][i], p["type"]) for i, p in enumerate(driver_meta["params"])]
+    buf = io.StringIO()
+    start = time.perf_counter()
+    actual = None
+    error = None
+    try:
+        with contextlib.redirect_stdout(buf):
+            raw = fn(*args)
+            actual = serialize_result(raw, driver_meta["returnType"])
+    except Exception as e:
+        error = f"{type(e).__name__}: {e}"
+    elapsed_ms = max(0, int((time.perf_counter() - start) * 1000))
+    results.append({
+        "id": tc["id"],
+        "actual": actual,
+        "stdout": buf.getvalue(),
+        "error": error,
+        "runtimeMs": elapsed_ms,
+    })
+
+print("${RESULT_START_MARKER}")
+print(json.dumps(results))
+print("${RESULT_END_MARKER}")
+`;
+
+  return {
+    "solution.py": solutionPy,
+    "tests.json": JSON.stringify({ testCases, driverMeta }),
+    "runner.py": runnerPy,
+  };
+}

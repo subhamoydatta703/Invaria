@@ -1,0 +1,294 @@
+import { spawn } from "node:child_process";
+import crypto from "node:crypto";
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import type { ExecutionResult, TestCaseResult } from "@/types/dsa";
+import {
+  buildJavaFiles,
+  buildPythonFiles,
+  buildTypeScriptFiles,
+} from "./harnesses";
+import {
+  type CodeRunner,
+  type CodeRunnerRequest,
+  RESULT_END_MARKER,
+  RESULT_START_MARKER,
+  compareOutputs,
+  formatInputDisplay,
+} from "./types";
+
+interface SpawnOutput {
+  code: number | null;
+  stdout: string;
+  stderr: string;
+  timedOut: boolean;
+}
+
+function runProcess(
+  command: string,
+  args: string[],
+  cwd: string,
+  timeoutMs: number
+): Promise<SpawnOutput> {
+  return new Promise((resolve) => {
+    const child = spawn(command, args, {
+      cwd,
+      windowsHide: true,
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+
+    let stdout = "";
+    let stderr = "";
+    let timedOut = false;
+
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill("SIGKILL");
+    }, timeoutMs);
+
+    child.stdout.on("data", (chunk: Buffer) => {
+      stdout += chunk.toString("utf8");
+    });
+
+    child.stderr.on("data", (chunk: Buffer) => {
+      stderr += chunk.toString("utf8");
+    });
+
+    child.on("error", (err) => {
+      clearTimeout(timer);
+      resolve({
+        code: -1,
+        stdout,
+        stderr: stderr ? `${stderr}\n${err.message}` : err.message,
+        timedOut: false,
+      });
+    });
+
+    child.on("close", (code) => {
+      clearTimeout(timer);
+      resolve({ code, stdout, stderr, timedOut });
+    });
+  });
+}
+
+interface RawHarnessRow {
+  id: string;
+  actual: unknown;
+  stdout?: string;
+  error?: string | null;
+  runtimeMs: number;
+}
+
+function parseHarnessOutput(stdout: string): RawHarnessRow[] | null {
+  const startIdx = stdout.indexOf(RESULT_START_MARKER);
+  const endIdx = stdout.indexOf(RESULT_END_MARKER);
+  if (startIdx === -1 || endIdx === -1 || endIdx <= startIdx) {
+    return null;
+  }
+  const jsonText = stdout
+    .slice(startIdx + RESULT_START_MARKER.length, endIdx)
+    .trim();
+  try {
+    return JSON.parse(jsonText) as RawHarnessRow[];
+  } catch {
+    return null;
+  }
+}
+
+export class LocalCodeRunner implements CodeRunner {
+  readonly provider = "local" as const;
+
+  async execute(request: CodeRunnerRequest): Promise<ExecutionResult> {
+    const timeoutMs = request.timeoutMs ?? 8000;
+    const tempDir = path.join(
+      os.tmpdir(),
+      `invaria-run-${crypto.randomUUID()}`
+    );
+
+    try {
+      await fs.mkdir(tempDir, { recursive: true });
+
+      const javaBin = process.env.JAVA_BIN || "java";
+      const javacBin = process.env.JAVAC_BIN || "javac";
+      const pythonBin = process.env.PYTHON_BIN || "python";
+      const nodeBin = process.env.NODE_BIN || "node";
+
+      let runRes: SpawnOutput;
+
+      if (request.language === "java") {
+        const files = buildJavaFiles(
+          request.code,
+          request.testCases,
+          request.driverMeta
+        );
+        await Promise.all(
+          Object.entries(files).map(([name, content]) =>
+            fs.writeFile(path.join(tempDir, name), content, "utf8")
+          )
+        );
+
+        const compileRes = await runProcess(
+          javacBin,
+          ["ListNode.java", "TreeNode.java", "Solution.java", "Main.java"],
+          tempDir,
+          timeoutMs
+        );
+
+        if (compileRes.timedOut || compileRes.code !== 0) {
+          return {
+            provider: "local",
+            language: "java",
+            compiled: false,
+            compileError: compileRes.timedOut
+              ? "Java compilation timed out."
+              : compileRes.stderr.trim() || "Java compilation failed.",
+            allPassed: false,
+            passedCount: 0,
+            totalCount: request.testCases.length,
+            totalRuntimeMs: 0,
+            results: [],
+          };
+        }
+
+        runRes = await runProcess(javaBin, ["-cp", ".", "Main"], tempDir, timeoutMs);
+      } else if (request.language === "typescript") {
+        const files = buildTypeScriptFiles(
+          request.code,
+          request.testCases,
+          request.driverMeta
+        );
+        await Promise.all(
+          Object.entries(files).map(([name, content]) =>
+            fs.writeFile(path.join(tempDir, name), content, "utf8")
+          )
+        );
+
+        runRes = await runProcess(
+          nodeBin,
+          ["--experimental-strip-types", "--no-warnings", "runner.ts"],
+          tempDir,
+          timeoutMs
+        );
+      } else {
+        const files = buildPythonFiles(
+          request.code,
+          request.testCases,
+          request.driverMeta
+        );
+        await Promise.all(
+          Object.entries(files).map(([name, content]) =>
+            fs.writeFile(path.join(tempDir, name), content, "utf8")
+          )
+        );
+
+        runRes = await runProcess(pythonBin, ["runner.py"], tempDir, timeoutMs);
+      }
+
+      if (runRes.timedOut) {
+        return {
+          provider: "local",
+          language: request.language,
+          compiled: true,
+          runtimeError: `Execution timed out after ${timeoutMs}ms (possible infinite loop).`,
+          allPassed: false,
+          passedCount: 0,
+          totalCount: request.testCases.length,
+          totalRuntimeMs: timeoutMs,
+          results: [],
+        };
+      }
+
+      const rawRows = parseHarnessOutput(runRes.stdout);
+      if (!rawRows) {
+        return {
+          provider: "local",
+          language: request.language,
+          compiled: request.language === "java",
+          compileError:
+            request.language !== "java"
+              ? runRes.stderr.trim() || runRes.stdout.trim() || "Execution failed."
+              : undefined,
+          runtimeError:
+            request.language === "java"
+              ? runRes.stderr.trim() || runRes.stdout.trim() || "Runtime failure."
+              : undefined,
+          allPassed: false,
+          passedCount: 0,
+          totalCount: request.testCases.length,
+          totalRuntimeMs: 0,
+          results: [],
+        };
+      }
+
+      const rowById = new Map(rawRows.map((r) => [r.id, r]));
+      let totalRuntimeMs = 0;
+      const results: TestCaseResult[] = request.testCases.map((tc, idx) => {
+        const row = rowById.get(tc.id);
+        const runtimeMs = row?.runtimeMs ?? 0;
+        totalRuntimeMs += runtimeMs;
+        const hasError = Boolean(row?.error);
+        const passed =
+          !hasError &&
+          row !== undefined &&
+          compareOutputs(row.actual, tc.expected, request.driverMeta.compareMode);
+
+        return {
+          id: tc.id,
+          label: tc.label || `Case ${idx + 1}`,
+          isHidden: Boolean(tc.isHidden),
+          passed,
+          inputDisplay: formatInputDisplay(tc.args, request.driverMeta),
+          expected: tc.expected,
+          actual: row?.actual ?? null,
+          stdout: row?.stdout?.trim() || undefined,
+          error: row?.error || undefined,
+          runtimeMs,
+        };
+      });
+
+      const passedCount = results.filter((r) => r.passed).length;
+
+      return {
+        provider: "local",
+        language: request.language,
+        compiled: true,
+        allPassed: passedCount === results.length && results.length > 0,
+        passedCount,
+        totalCount: results.length,
+        totalRuntimeMs,
+        results,
+      };
+    } finally {
+      await fs.rm(tempDir, { recursive: true, force: true }).catch(() => {});
+    }
+  }
+}
+
+export interface RuntimeStatus {
+  name: string;
+  available: boolean;
+  version: string;
+}
+
+export async function detectLocalRuntimes(): Promise<RuntimeStatus[]> {
+  const checks: Array<{ name: string; cmd: string; args: string[] }> = [
+    { name: "Java (javac)", cmd: process.env.JAVAC_BIN || "javac", args: ["-version"] },
+    { name: "Java (java)", cmd: process.env.JAVA_BIN || "java", args: ["-version"] },
+    { name: "Python", cmd: process.env.PYTHON_BIN || "python", args: ["--version"] },
+    { name: "Node.js (TS)", cmd: process.env.NODE_BIN || "node", args: ["-v"] },
+  ];
+
+  const cwd = os.tmpdir();
+  return Promise.all(
+    checks.map(async (c) => {
+      const res = await runProcess(c.cmd, c.args, cwd, 3000);
+      const raw = (res.stdout || res.stderr).trim().split(/\r?\n/)[0] || "";
+      return {
+        name: c.name,
+        available: res.code === 0,
+        version: res.code === 0 ? raw : "Not detected",
+      };
+    })
+  );
+}
