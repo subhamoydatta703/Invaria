@@ -1,0 +1,51 @@
+import { execSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { createClient } from "@libsql/client";
+import dotenv from "dotenv";
+
+const envLocalPath = path.resolve(process.cwd(), ".env.local");
+if (fs.existsSync(envLocalPath)) {
+  dotenv.config({ path: envLocalPath });
+}
+dotenv.config();
+
+const url = process.env.DATABASE_URL?.trim();
+const authToken = process.env.TURSO_AUTH_TOKEN?.trim();
+
+if (!url || (!url.startsWith("libsql://") && !url.startsWith("https://"))) {
+  console.error(
+    "DATABASE_URL must be a Turso libsql:// or https:// URL to run db:push:turso."
+  );
+  process.exit(1);
+}
+
+if (!authToken) {
+  console.error("TURSO_AUTH_TOKEN is missing in .env.local.");
+  process.exit(1);
+}
+
+async function main() {
+  console.log("Generating SQLite schema DDL from prisma/schema.prisma...");
+  const rawSql = execSync(
+    "bunx prisma migrate diff --from-empty --to-schema prisma/schema.prisma --script",
+    { encoding: "utf8" }
+  );
+
+  // Make DDL idempotent so re-running never fails on existing tables/indexes
+  const idempotentSql = rawSql
+    .replace(/CREATE TABLE "/g, 'CREATE TABLE IF NOT EXISTS "')
+    .replace(/CREATE UNIQUE INDEX "/g, 'CREATE UNIQUE INDEX IF NOT EXISTS "')
+    .replace(/CREATE INDEX "/g, 'CREATE INDEX IF NOT EXISTS "');
+
+  const client = createClient({ url, authToken });
+  console.log("Applying schema & indexes to Turso...");
+  await client.executeMultiple(idempotentSql);
+  client.close();
+  console.log("Turso schema & indexes are now in sync!");
+}
+
+main().catch((err) => {
+  console.error("Turso schema push failed:", err);
+  process.exit(1);
+});

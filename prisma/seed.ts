@@ -18,18 +18,23 @@ if (fs.existsSync(envLocalPath)) {
 dotenv.config();
 
 const rawUrl = process.env.DATABASE_URL ?? "file:./data/invaria.db";
-const filePath = rawUrl.replace(/^file:/, "");
-const resolvedPath = path.isAbsolute(filePath)
-  ? filePath
-  : path.resolve(process.cwd(), filePath);
+let adapterUrl = rawUrl;
+if (!rawUrl.startsWith("libsql://") && !rawUrl.startsWith("https://")) {
+  const filePath = rawUrl.replace(/^file:/, "");
+  const resolvedPath = path.isAbsolute(filePath)
+    ? filePath
+    : path.resolve(process.cwd(), filePath);
 
-const dir = path.dirname(resolvedPath);
-if (!fs.existsSync(dir)) {
-  fs.mkdirSync(dir, { recursive: true });
+  const dir = path.dirname(resolvedPath);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+  adapterUrl = `file:${resolvedPath}`;
 }
 
 const adapter = new PrismaLibSql({
-  url: `file:${resolvedPath}`,
+  url: adapterUrl,
+  authToken: process.env.TURSO_AUTH_TOKEN || undefined,
 });
 
 const prisma = new PrismaClient({ adapter });

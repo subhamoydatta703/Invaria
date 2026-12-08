@@ -16,12 +16,20 @@ if (!fs.existsSync(dataDir)) {
   fs.mkdirSync(dataDir, { recursive: true });
 }
 
+// Prisma CLI only accepts file: URLs for provider="sqlite";
+// Runtime PrismaClient + @prisma/adapter-libsql uses libsql:// directly.
+const rawUrl = process.env.DATABASE_URL ?? "file:./data/invaria.db";
+const cliDatasourceUrl =
+  rawUrl.startsWith("libsql://") || rawUrl.startsWith("https://")
+    ? "file:./data/invaria.db"
+    : rawUrl;
+
 export default defineConfig({
   schema: "prisma/schema.prisma",
   migrations: {
     path: "prisma/migrations",
   },
   datasource: {
-    url: process.env.DATABASE_URL ?? "file:./data/invaria.db",
+    url: cliDatasourceUrl,
   },
 });
