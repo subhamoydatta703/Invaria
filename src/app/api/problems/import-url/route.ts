@@ -34,6 +34,7 @@ function parseProblemUrl(rawUrl: string): ParsedUrlInfo | null {
     const slug = idx >= 0 ? segments[idx + 1] : null;
     if (!slug) return null;
     const cleanSlug = slug.toLowerCase().replace(/[^a-z0-9-]/g, "");
+    if (!/^[a-z0-9-]{2,100}$/.test(cleanSlug)) return null;
     return {
       source: "leetcode",
       slug: cleanSlug,
@@ -46,6 +47,7 @@ function parseProblemUrl(rawUrl: string): ParsedUrlInfo | null {
     const slug = idx >= 0 ? segments[idx + 1] : null;
     if (!slug) return null;
     const cleanSlug = slug.toLowerCase().replace(/[^a-z0-9-]/g, "");
+    if (!/^[a-z0-9-]{2,100}$/.test(cleanSlug)) return null;
     return {
       source: "neetcode",
       slug: cleanSlug,
