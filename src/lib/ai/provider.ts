@@ -115,7 +115,10 @@ Active Mode: ${ctx.mode.toUpperCase()}
 Mode Instructions: ${modeGuidance[ctx.mode]}
 
 Style Guidelines:
-- Be concise, structured, and crystal clear. Use bullet points, small trace tables, and short DSA code snippets in ${ctx.language} when helpful.
+- Be concise, well-structured, and crystal clear for a narrow side-panel reader.
+- Use short headings (###), crisp bullet points, and compact trace tables (keep every table cell on a single short line — never put multi-line lists inside table cells).
+- Use standard ASCII hyphens (-), apostrophes ('), and arrows (->) so text always renders cleanly.
+- Use fenced code blocks with the language tag (${ctx.language}) for any short code snippets.
 - Never be condescending; celebrate deep "why" questions.
 - Avoid giving away the full copy-paste solution unless the user explicitly asks to see the complete code.`;
 }
