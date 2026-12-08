@@ -2,15 +2,17 @@ import Link from "next/link";
 import {
   ArrowRight,
   Brain,
-  CheckCircle2,
   Clock,
   Flame,
-  Layers,
   ShieldCheck,
-  Sparkles,
   Trophy,
 } from "lucide-react";
 import { ActivityHeatmap } from "@/components/ActivityHeatmap";
+import {
+  ActivityWaveChart,
+  PatternLevelBars,
+  SoloMasteryGauge,
+} from "@/components/dashboard/DashboardCharts";
 import { getAuthContext } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
@@ -23,11 +25,30 @@ function getLocalDateKey(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+const ROW_ACCENTS = [
+  {
+    bar: "#FEB95A",
+    badge: "border-[#FEB95A]/40 bg-[#FEB95A]/10 text-[#FEB95A]",
+  },
+  {
+    bar: "#A9DFD8",
+    badge: "border-[#A9DFD8]/40 bg-[#A9DFD8]/10 text-[#A9DFD8]",
+  },
+  {
+    bar: "#20AEF3",
+    badge: "border-[#20AEF3]/40 bg-[#20AEF3]/10 text-[#20AEF3]",
+  },
+  {
+    bar: "#F2C8ED",
+    badge: "border-[#F2C8ED]/40 bg-[#F2C8ED]/10 text-[#F2C8ED]",
+  },
+];
+
 export default async function DashboardPage() {
   const { userId, email } = await getAuthContext();
   const activeUserId = userId ?? "local-dev-user";
 
-  const [patterns, activities, recentAttempts] = await Promise.all([
+  const [patterns, activities] = await Promise.all([
     prisma.pattern.findMany({
       orderBy: { orderIndex: "asc" },
       include: {
@@ -42,14 +63,6 @@ export default async function DashboardPage() {
     prisma.dailyActivity.findMany({
       where: { userId: activeUserId },
       orderBy: { date: "asc" },
-    }),
-    prisma.attempt.findMany({
-      where: { userId: activeUserId },
-      orderBy: { createdAt: "desc" },
-      take: 6,
-      include: {
-        problem: { select: { slug: true, title: true, difficulty: true } },
-      },
     }),
   ]);
 
@@ -86,7 +99,8 @@ export default async function DashboardPage() {
   );
   const totalStudyMinutes = Math.round(totalStudySeconds / 60);
 
-  // Compute current streak
+  // Streak calculation
+  const activityByDate = new Map(activities.map((a) => [a.date, a]));
   const activeDates = new Set(
     activities
       .filter(
@@ -107,14 +121,23 @@ export default async function DashboardPage() {
     cursor.setDate(cursor.getDate() - 1);
   }
 
+  // Last 7 days series for dual wave chart
+  const soloSeries: number[] = [];
+  const assistedSeries: number[] = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const row = activityByDate.get(getLocalDateKey(d));
+    soloSeries.push(row?.problemsSolvedSolo ?? 0);
+    assistedSeries.push(row?.problemsSolvedAssisted ?? 0);
+  }
+
   // Step 10 Verification Queue
   const verificationQueue: Array<{
     sourceTitle: string;
-    sourceStatus: string;
     patternName: string;
     twinSlug: string;
     twinTitle: string;
-    twinDifficulty: string;
   }> = [];
 
   for (const pat of patterns) {
@@ -125,11 +148,9 @@ export default async function DashboardPage() {
         if (twin && twin.status !== "solved_solo") {
           verificationQueue.push({
             sourceTitle: prob.title,
-            sourceStatus: prog.status,
             patternName: pat.name,
             twinSlug: twin.slug,
             twinTitle: twin.title,
-            twinDifficulty: twin.difficulty,
           });
         }
       }
@@ -140,314 +161,265 @@ export default async function DashboardPage() {
   const soloRate =
     totalSolved > 0 ? Math.round((solvedSolo / totalSolved) * 100) : 0;
 
+  const levelBars = patterns.slice(0, 6).map((pat) => ({
+    label: pat.name.split(" ")[0],
+    solved: pat.problems.filter((p) => p.progress[0]?.status === "solved_solo")
+      .length,
+    total: pat.problems.length,
+  }));
+
+  const topPatterns = patterns.slice(0, 6);
+
   return (
-    <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
-      {/* Header */}
-      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <p className="font-mono text-xs font-medium tracking-wider text-emerald-400 uppercase">
-              10-Step Deliberate Practice
-            </p>
-            {email && (
-              <span className="rounded-full border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-zinc-400">
-                {email}
-              </span>
-            )}
+    <main className="mx-auto max-w-[1400px] space-y-5 p-4 sm:p-6">
+      {/* Row 1: Today's Mastery (8 cols) + Pattern Levels Bar Chart (4 cols) */}
+      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="rounded-2xl bg-[#21222D] p-5 lg:col-span-8">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 className="text-base font-bold text-white">
+                Today&apos;s Mastery
+              </h1>
+              <p className="mt-0.5 text-xs text-[#87888C]">
+                10-Step Deliberate Practice Summary
+                {email && (
+                  <span className="ml-2 font-mono text-[11px] text-[#A9DFD8]">
+                    · {email}
+                  </span>
+                )}
+              </p>
+            </div>
+            <Link
+              href="/patterns"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#A9DFD8] px-3.5 py-1.5 text-xs font-semibold text-[#171821] transition hover:opacity-90"
+            >
+              Start Practice
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
-          <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-50 sm:text-3xl">
-            Pattern Mastery Command Center
-          </h1>
-          <p className="mt-1 text-sm text-zinc-400">
-            Struggle solo for 30–45 min, unlock hints sparingly, interrogate the
-            invariant with AI, then prove mastery on a pattern twin.
-          </p>
+
+          {/* 4 Recessed KPI Cards matching Figma's 4 semantic accents */}
+          <div className="mt-5 grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+            <div className="flex flex-col justify-between rounded-xl bg-[#171821] p-4">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#FEB95A]/15 text-[#FEB95A]">
+                <Flame className="h-5 w-5" />
+              </span>
+              <div className="mt-3.5">
+                <p className="text-xl font-bold text-white tabular-nums">
+                  {currentStreak}d
+                </p>
+                <p className="mt-0.5 text-xs font-medium text-[#D2D2D6]">
+                  Current Streak
+                </p>
+                <p className="mt-1.5 text-[11px] font-medium text-[#FEB95A]">
+                  Consistency active
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-xl bg-[#171821] p-4">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#A9DFD8]/15 text-[#A9DFD8]">
+                <Trophy className="h-5 w-5" />
+              </span>
+              <div className="mt-3.5">
+                <p className="text-xl font-bold text-white tabular-nums">
+                  {solvedSolo}
+                </p>
+                <p className="mt-0.5 text-xs font-medium text-[#D2D2D6]">
+                  Solved Solo
+                </p>
+                <p className="mt-1.5 text-[11px] font-medium text-[#A9DFD8]">
+                  {soloRate}% solo rate
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-xl bg-[#171821] p-4">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F2C8ED]/15 text-[#F2C8ED]">
+                <Brain className="h-5 w-5" />
+              </span>
+              <div className="mt-3.5">
+                <p className="text-xl font-bold text-white tabular-nums">
+                  {solvedAssisted}
+                </p>
+                <p className="mt-0.5 text-xs font-medium text-[#D2D2D6]">
+                  Hints / AI Assisted
+                </p>
+                <p className="mt-1.5 text-[11px] font-medium text-[#F2C8ED]">
+                  {verificationQueue.length} twin pending
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between rounded-xl bg-[#171821] p-4">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#20AEF3]/15 text-[#20AEF3]">
+                <Clock className="h-5 w-5" />
+              </span>
+              <div className="mt-3.5">
+                <p className="text-xl font-bold text-white tabular-nums">
+                  {totalStudyMinutes}m
+                </p>
+                <p className="mt-0.5 text-xs font-medium text-[#D2D2D6]">
+                  Deep Focus Time
+                </p>
+                <p className="mt-1.5 text-[11px] font-medium text-[#20AEF3]">
+                  {totalProblems} total reps
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
 
-        <Link
-          href="/patterns"
-          className="inline-flex items-center gap-2 self-start rounded-lg bg-emerald-500 px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400 sm:self-auto"
-        >
-          Explore All Patterns
-          <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
+        <div className="lg:col-span-4">
+          <PatternLevelBars items={levelBars} />
+        </div>
       </section>
 
-      {/* Stats Strip */}
-      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span>Current Streak</span>
-            <Flame className="h-4 w-4 text-orange-400" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="text-2xl font-bold text-zinc-50">
-              {currentStreak}
-            </span>
-            <span className="text-xs text-zinc-500">
-              {currentStreak === 1 ? "day" : "days"}
-            </span>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span>Solved Solo</span>
-            <Trophy className="h-4 w-4 text-emerald-400" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-zinc-50">
-              {solvedSolo}
-              <span className="text-sm font-normal text-zinc-500">
-                /{totalProblems}
-              </span>
-            </span>
-            {totalSolved > 0 && (
-              <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 font-mono text-[10px] text-emerald-300">
-                {soloRate}% solo
-              </span>
-            )}
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span>Assisted (Hints/AI)</span>
-            <Brain className="h-4 w-4 text-amber-400" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold text-zinc-50">
-              {solvedAssisted}
-            </span>
-            <span className="text-xs text-zinc-500">
-              {verificationQueue.length} awaiting twin
-            </span>
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
-          <div className="flex items-center justify-between text-xs text-zinc-400">
-            <span>Deep Focus Time</span>
-            <Clock className="h-4 w-4 text-sky-400" />
-          </div>
-          <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="text-2xl font-bold text-zinc-50">
-              {totalStudyMinutes}
-            </span>
-            <span className="text-xs text-zinc-500">mins logged</span>
-          </div>
-        </div>
-      </section>
-
-      {/* Consistency Heatmap */}
-      <ActivityHeatmap activities={activities} />
-
-      {/* Step 10 Verification Queue */}
-      <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
-        <div className="mb-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-amber-400" />
-            <h2 className="text-sm font-semibold text-zinc-100">
-              Step 10 Verification Queue
+      {/* Row 2: Top Patterns Table (8 cols) + 7-Day Momentum Dual Wave Chart (4 cols) */}
+      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="rounded-2xl bg-[#21222D] p-5 lg:col-span-8">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-sm font-semibold text-white">
+              Core Patterns Roadmap
             </h2>
+            <Link
+              href="/patterns"
+              className="text-xs font-medium text-[#A9DFD8] hover:underline"
+            >
+              View all {patterns.length} patterns →
+            </Link>
           </div>
-          <span className="rounded-full bg-zinc-800 px-2.5 py-0.5 font-mono text-[11px] text-zinc-400">
-            {verificationQueue.length} pending
-          </span>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-[#2C2D3A] text-[11px] font-medium text-[#87888C]">
+                  <th className="w-10 pb-3 pr-3 font-medium">#</th>
+                  <th className="pb-3 pr-4 font-medium">Pattern</th>
+                  <th className="w-44 pb-3 pr-4 font-medium">Mastery</th>
+                  <th className="hidden pb-3 pr-4 text-right font-medium sm:table-cell">
+                    Reps
+                  </th>
+                  <th className="w-20 pb-3 text-right font-medium">Progress</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#2C2D3A]/60">
+                {topPatterns.map((pat, idx) => {
+                  const accent = ROW_ACCENTS[idx % ROW_ACCENTS.length];
+                  const total = pat.problems.length;
+                  const solved = pat.problems.filter(
+                    (p) =>
+                      p.progress[0]?.status === "solved_solo" ||
+                      p.progress[0]?.status === "solved_with_hints" ||
+                      p.progress[0]?.status === "solved_with_ai"
+                  ).length;
+                  const pct =
+                    total > 0 ? Math.round((solved / total) * 100) : 0;
+
+                  return (
+                    <tr
+                      key={pat.id}
+                      className="group transition hover:bg-[#171821]/50"
+                    >
+                      <td className="py-3.5 pr-3 font-mono text-[#87888C] tabular-nums">
+                        {String(idx + 1).padStart(2, "0")}
+                      </td>
+                      <td className="py-3.5 pr-4">
+                        <Link
+                          href={`/patterns/${pat.slug}`}
+                          className="font-medium text-white transition group-hover:text-[#A9DFD8]"
+                        >
+                          {pat.name}
+                        </Link>
+                      </td>
+                      <td className="w-44 py-3.5 pr-4">
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#2B2B36]">
+                          <div
+                            className="h-full rounded-full transition-all"
+                            style={{
+                              width: `${Math.max(pct, solved > 0 ? 8 : 0)}%`,
+                              backgroundColor: accent.bar,
+                            }}
+                          />
+                        </div>
+                      </td>
+                      <td className="hidden py-3.5 pr-4 text-right font-mono text-[11px] text-[#87888C] tabular-nums sm:table-cell">
+                        {solved}/{total}
+                      </td>
+                      <td className="py-3.5 text-right">
+                        <span
+                          className={`inline-block min-w-[44px] rounded-md border px-2 py-0.5 text-center font-mono text-[11px] font-medium tabular-nums ${accent.badge}`}
+                        >
+                          {pct}%
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        {verificationQueue.length === 0 ? (
-          <p className="text-xs leading-relaxed text-zinc-400">
-            No pending pattern twins right now. Whenever you solve a problem
-            using hints or the AI Deep-Dive Tutor, Invaria automatically queues
-            a sibling problem from the exact same pattern here so you can prove
-            you mastered it solo.
-          </p>
-        ) : (
+        <div className="lg:col-span-4">
+          <ActivityWaveChart
+            soloSeries={soloSeries}
+            assistedSeries={assistedSeries}
+            totalSolo={solvedSolo}
+            totalAssisted={solvedAssisted}
+          />
+        </div>
+      </section>
+
+      {/* Row 3: Solo Mastery Gauge (4 cols) + Consistency Heatmap (8 cols) */}
+      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="lg:col-span-4">
+          <SoloMasteryGauge
+            soloRate={soloRate}
+            totalSolved={totalSolved}
+            totalProblems={totalProblems}
+          />
+        </div>
+
+        <div className="lg:col-span-8">
+          <ActivityHeatmap activities={activities} />
+        </div>
+      </section>
+
+      {/* Step 10 Verification Queue Banner */}
+      {verificationQueue.length > 0 && (
+        <section className="rounded-2xl border border-[#FEB95A]/30 bg-[#21222D] p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-[#FEB95A]" />
+              <h2 className="text-sm font-semibold text-white">
+                Step 10 Verification Queue ({verificationQueue.length} pending)
+              </h2>
+            </div>
+            <span className="text-xs text-[#87888C]">
+              Solve solo to confirm mastery
+            </span>
+          </div>
           <div className="grid gap-3 md:grid-cols-2">
             {verificationQueue.map((item) => (
               <div
                 key={`${item.sourceTitle}-${item.twinSlug}`}
-                className="flex items-center justify-between gap-4 rounded-lg border border-amber-500/20 bg-amber-500/5 p-3.5"
+                className="flex items-center justify-between gap-3 rounded-xl bg-[#171821] p-3.5"
               >
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2 text-[11px] text-amber-300">
-                    <span>{item.patternName}</span>
-                    <span>·</span>
-                    <span>After {item.sourceTitle}</span>
-                  </div>
-                  <p className="mt-0.5 truncate text-sm font-semibold text-zinc-100">
+                  <p className="text-[11px] text-[#FEB95A]">
+                    {item.patternName} · After {item.sourceTitle}
+                  </p>
+                  <p className="mt-0.5 truncate text-sm font-semibold text-white">
                     {item.twinTitle}
                   </p>
-                  <span className="text-[11px] text-zinc-400">
-                    Solve without hints or AI to clear verification
-                  </span>
                 </div>
                 <Link
                   href={`/problems/${item.twinSlug}`}
-                  className="shrink-0 rounded-md bg-amber-400 px-3 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-amber-300"
+                  className="shrink-0 rounded-lg bg-[#FEB95A] px-3 py-1.5 text-xs font-semibold text-[#171821] transition hover:opacity-90"
                 >
                   Prove Solo →
                 </Link>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Pattern Mastery Grid */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Layers className="h-4 w-4 text-emerald-400" />
-            <h2 className="text-base font-semibold text-zinc-100">
-              Pattern Mastery Roadmap
-            </h2>
-          </div>
-          <span className="text-xs text-zinc-500">
-            {patterns.length} core patterns · {totalProblems} curated problems
-          </span>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {patterns.map((pat) => {
-            const total = pat.problems.length;
-            const solo = pat.problems.filter(
-              (p) => p.progress[0]?.status === "solved_solo"
-            ).length;
-            const assisted = pat.problems.filter(
-              (p) =>
-                p.progress[0]?.status === "solved_with_hints" ||
-                p.progress[0]?.status === "solved_with_ai"
-            ).length;
-            const soloPct = total > 0 ? (solo / total) * 100 : 0;
-            const assistedPct = total > 0 ? (assisted / total) * 100 : 0;
-            const nextProb =
-              pat.problems.find(
-                (p) => !p.progress[0] || p.progress[0].status !== "solved_solo"
-              ) ?? pat.problems[0];
-
-            return (
-              <div
-                key={pat.id}
-                className="flex flex-col justify-between rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 transition hover:border-zinc-700"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="rounded bg-zinc-800 px-2 py-0.5 text-[10px] font-medium tracking-wide text-zinc-400 uppercase">
-                      {pat.category}
-                    </span>
-                    <span className="font-mono text-xs text-zinc-400">
-                      <span className="text-emerald-400">{solo}</span>
-                      {assisted > 0 && (
-                        <span className="text-amber-400">+{assisted}</span>
-                      )}
-                      /{total}
-                    </span>
-                  </div>
-
-                  <Link
-                    href={`/patterns/${pat.slug}`}
-                    className="mt-2.5 block text-base font-semibold text-zinc-100 transition hover:text-emerald-400"
-                  >
-                    {pat.name}
-                  </Link>
-
-                  <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-zinc-400">
-                    {pat.mentalModel}
-                  </p>
-
-                  {/* Split progress bar: Emerald = Solo, Amber = Assisted */}
-                  <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
-                    <div className="flex h-full">
-                      <div
-                        className="bg-emerald-500 transition-all"
-                        style={{ width: `${soloPct}%` }}
-                      />
-                      <div
-                        className="bg-amber-400 transition-all"
-                        style={{ width: `${assistedPct}%` }}
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-4 flex items-center justify-between border-t border-zinc-800/80 pt-3 text-xs">
-                  <Link
-                    href={`/patterns/${pat.slug}`}
-                    className="text-zinc-400 transition hover:text-zinc-200"
-                  >
-                    Blueprint & Templates
-                  </Link>
-                  {nextProb && (
-                    <Link
-                      href={`/problems/${nextProb.slug}`}
-                      className="inline-flex items-center gap-1 font-medium text-emerald-400 transition hover:text-emerald-300"
-                    >
-                      Practice
-                      <ArrowRight className="h-3 w-3" />
-                    </Link>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Recent Submissions */}
-      {recentAttempts.length > 0 && (
-        <section className="rounded-xl border border-zinc-800 bg-zinc-900/40 p-5">
-          <div className="mb-3 flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-emerald-400" />
-            <h2 className="text-sm font-semibold text-zinc-100">
-              Recent Submissions
-            </h2>
-          </div>
-          <div className="divide-y divide-zinc-800/80">
-            {recentAttempts.map((att) => (
-              <div
-                key={att.id}
-                className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
-              >
-                <div className="flex items-center gap-2.5">
-                  <CheckCircle2
-                    className={`h-4 w-4 ${
-                      att.status === "solved_solo"
-                        ? "text-emerald-400"
-                        : att.status.startsWith("solved")
-                          ? "text-amber-400"
-                          : "text-zinc-600"
-                    }`}
-                  />
-                  <Link
-                    href={`/problems/${att.problem.slug}`}
-                    className="font-medium text-zinc-200 hover:text-emerald-400"
-                  >
-                    {att.problem.title}
-                  </Link>
-                  <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 uppercase">
-                    {att.language}
-                  </span>
-                </div>
-
-                <div className="flex items-center gap-3 font-mono text-[11px] text-zinc-400">
-                  <span>
-                    {att.passedTests}/{att.totalTests} passed
-                  </span>
-                  <span>{att.runtimeMs}ms</span>
-                  <span
-                    className={
-                      att.status === "solved_solo"
-                        ? "text-emerald-400"
-                        : att.status.startsWith("solved")
-                          ? "text-amber-400"
-                          : "text-zinc-500"
-                    }
-                  >
-                    {att.status.replaceAll("_", " ")}
-                  </span>
-                </div>
               </div>
             ))}
           </div>

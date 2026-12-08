@@ -21,6 +21,7 @@ import {
   Unlock,
 } from "lucide-react";
 import type {
+  AiMode,
   ExampleItem,
   ExecutionResult,
   HintItem,
@@ -28,7 +29,11 @@ import type {
   SolveStatus,
   StarterCodeMap,
 } from "@/types/dsa";
-import { AiTutorPanel, type UiAiMessage } from "./AiTutorPanel";
+import {
+  AiTutorPanel,
+  type PendingAiPrompt,
+  type UiAiMessage,
+} from "./AiTutorPanel";
 import { TestResultsPanel } from "./TestResultsPanel";
 
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
@@ -57,6 +62,7 @@ export interface ProblemWorkspaceProps {
     slug: string;
     title: string;
     difficulty: string;
+    subPattern: string;
     leetcodeNumber: number | null;
     leetcodeUrl: string | null;
     statementMd: string;
@@ -66,6 +72,7 @@ export interface ProblemWorkspaceProps {
     starterCode: StarterCodeMap;
     timeComplexity: string;
     spaceComplexity: string;
+    approachSummary: string;
     pattern: {
       slug: string;
       name: string;
@@ -97,6 +104,30 @@ function formatClock(totalSeconds: number): string {
   const mins = Math.floor(totalSeconds / 60);
   const secs = totalSeconds % 60;
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+function renderInlineMarkdown(text: string) {
+  const tokens = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
+  return tokens.map((tok, i) => {
+    if (tok.startsWith("`") && tok.endsWith("`")) {
+      return (
+        <code
+          key={i}
+          className="rounded bg-[#2B2B36] px-1.5 py-0.5 font-mono text-[12px] text-[#A9DFD8]"
+        >
+          {tok.slice(1, -1)}
+        </code>
+      );
+    }
+    if (tok.startsWith("**") && tok.endsWith("**")) {
+      return (
+        <strong key={i} className="font-semibold text-white">
+          {tok.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <span key={i}>{tok}</span>;
+  });
 }
 
 export function ProblemWorkspace({
@@ -176,6 +207,28 @@ export function ProblemWorkspace({
   );
   const [execResult, setExecResult] = useState<ExecutionResult | null>(null);
   const [attempts, setAttempts] = useState<WorkspaceAttempt[]>(initialAttempts);
+  const [showApproach, setShowApproach] = useState(false);
+  const [pendingAiPrompt, setPendingAiPrompt] =
+    useState<PendingAiPrompt | null>(null);
+
+  const hasTriedCode = execResult !== null || attempts.length > 0;
+
+  const triggerAskAi = (prompt: string, mode: AiMode) => {
+    setLeftTab("ai");
+    if (!hasTriedCode) return;
+    setPendingAiPrompt({ id: Date.now(), prompt, mode });
+  };
+  const [editorTheme, setEditorTheme] = useState<"vs-dark" | "light">("vs-dark");
+
+  useEffect(() => {
+    const syncTheme = () => {
+      const isLight = document.documentElement.classList.contains("light");
+      setEditorTheme(isLight ? "light" : "vs-dark");
+    };
+    syncTheme();
+    window.addEventListener("invaria-theme-change", syncTheme);
+    return () => window.removeEventListener("invaria-theme-change", syncTheme);
+  }, []);
 
   const currentCode = codeByLang[language];
 
@@ -345,7 +398,7 @@ export function ProblemWorkspace({
   const timerProgressPct = Math.min(100, (struggleSeconds / targetSeconds) * 100);
 
   return (
-    <div className="flex h-[calc(100vh-3.5rem)] flex-col overflow-hidden bg-zinc-950">
+    <div className="flex h-[calc(100vh-4rem)] flex-col overflow-hidden bg-[#171821]">
       {/* Top Workspace Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 bg-zinc-900/50 px-4 py-2">
         <div className="flex flex-wrap items-center gap-2.5">
@@ -514,31 +567,58 @@ export function ProblemWorkspace({
           <div className="min-h-0 flex-1 overflow-y-auto p-4">
             {leftTab === "problem" && (
               <div className="space-y-5 text-sm leading-relaxed text-zinc-300">
-                <div className="whitespace-pre-wrap">{problem.statementMd}</div>
+                {/* Variety & Pattern Pill */}
+                <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                  <span className="rounded-md bg-[#21222D] px-2.5 py-1 font-medium text-[#A9DFD8] ring-1 ring-[#2C2D3A]">
+                    {problem.pattern.name}
+                  </span>
+                  <span className="rounded-md bg-[#21222D] px-2.5 py-1 text-[#87888C] ring-1 ring-[#2C2D3A]">
+                    Variety: {problem.subPattern}
+                  </span>
+                </div>
 
+                {/* Formatted Problem Statement */}
+                <div className="space-y-2.5 text-[13.5px] leading-relaxed">
+                  {problem.statementMd.split(/\n\n+/).map((para, idx) => (
+                    <p key={idx}>{renderInlineMarkdown(para)}</p>
+                  ))}
+                </div>
+
+                {/* LeetCode / NeetCode-style Numbered Examples with Explanations */}
                 {problem.examples.length > 0 && (
                   <div className="space-y-3">
-                    <h3 className="text-xs font-semibold tracking-wider text-zinc-400 uppercase">
-                      Examples
-                    </h3>
                     {problem.examples.map((ex, i) => (
                       <div
                         key={i}
-                        className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-3 font-mono text-xs"
+                        className="rounded-xl border border-[#2C2D3A] bg-[#21222D] p-3.5"
                       >
-                        <div>
-                          <span className="text-zinc-500">Input: </span>
-                          <span className="text-zinc-200">{ex.input}</span>
-                        </div>
-                        <div className="mt-1">
-                          <span className="text-zinc-500">Output: </span>
-                          <span className="text-emerald-300">{ex.output}</span>
-                        </div>
-                        {ex.explanation && (
-                          <div className="mt-1.5 font-sans text-zinc-400">
-                            {ex.explanation}
+                        <p className="mb-2 text-xs font-semibold text-white">
+                          Example {i + 1}:
+                        </p>
+                        <div className="space-y-1.5 border-l-2 border-[#A9DFD8]/50 pl-3 font-mono text-xs">
+                          <div>
+                            <span className="font-semibold text-[#87888C]">
+                              Input:{" "}
+                            </span>
+                            <span className="text-white">{ex.input}</span>
                           </div>
-                        )}
+                          <div>
+                            <span className="font-semibold text-[#87888C]">
+                              Output:{" "}
+                            </span>
+                            <span className="font-semibold text-[#A9DFD8]">
+                              {ex.output}
+                            </span>
+                          </div>
+                          {ex.explanation && (
+                            <div className="pt-1 font-sans text-xs leading-relaxed text-zinc-300">
+                              <span className="font-semibold text-[#87888C]">
+                                Explanation:{" "}
+                              </span>
+                              {renderInlineMarkdown(ex.explanation)}
+                            </div>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -546,10 +626,10 @@ export function ProblemWorkspace({
 
                 {problem.constraints.length > 0 && (
                   <div className="space-y-2">
-                    <h3 className="text-xs font-semibold tracking-wider text-zinc-400 uppercase">
+                    <h3 className="text-xs font-semibold tracking-wider text-[#87888C] uppercase">
                       Constraints
                     </h3>
-                    <ul className="list-disc space-y-1 pl-5 font-mono text-xs text-zinc-400">
+                    <ul className="list-disc space-y-1.5 pl-5 font-mono text-xs text-zinc-400">
                       {problem.constraints.map((c, i) => (
                         <li key={i}>{c}</li>
                       ))}
@@ -557,14 +637,43 @@ export function ProblemWorkspace({
                   </div>
                 )}
 
-                <div className="rounded-lg border border-zinc-800/80 bg-zinc-900/40 p-3 text-xs">
-                  <div className="flex items-center justify-between text-zinc-400">
-                    <span>Target Complexity</span>
-                    <span className="font-mono text-zinc-200">
-                      Time {problem.timeComplexity} · Space{" "}
-                      {problem.spaceComplexity}
-                    </span>
+                {/* Collapsible Solution Intuition & Complexity (hidden by default to protect solo struggle) */}
+                <div className="rounded-xl border border-[#2C2D3A] bg-[#21222D] p-3.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <span className="font-semibold text-white">
+                        Target Complexity &amp; Pattern Walkthrough
+                      </span>
+                      <p className="mt-0.5 font-mono text-[11px] text-[#87888C]">
+                        Time {problem.timeComplexity} · Space{" "}
+                        {problem.spaceComplexity}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowApproach((v) => !v)}
+                      className="rounded-lg border border-[#2C2D3A] bg-[#171821] px-2.5 py-1 text-[11px] font-medium text-[#A9DFD8] transition hover:border-[#A9DFD8]/50"
+                    >
+                      {showApproach ? "Hide Intuition" : "Reveal Intuition"}
+                    </button>
                   </div>
+
+                  {showApproach && (
+                    <div className="mt-3 space-y-2 border-t border-[#2C2D3A] pt-3 leading-relaxed text-zinc-300">
+                      <p>
+                        <span className="font-semibold text-white">
+                          Why this pattern works:{" "}
+                        </span>
+                        {renderInlineMarkdown(problem.approachSummary)}
+                      </p>
+                      <p>
+                        <span className="font-semibold text-white">
+                          Pattern Mental Model:{" "}
+                        </span>
+                        {problem.pattern.mentalModel}
+                      </p>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
@@ -713,8 +822,12 @@ export function ProblemWorkspace({
                 language={language}
                 userCode={currentCode}
                 hintsUnlocked={hintsUnlocked}
+                hasTriedCode={hasTriedCode}
                 lastErrorOrFailure={lastErrorOrFailure}
                 initialMessages={initialMessages}
+                pendingPrompt={pendingAiPrompt}
+                onPendingPromptConsumed={() => setPendingAiPrompt(null)}
+                onRunCodeClick={() => handleExecute("run")}
                 onAiUsed={() => setAiUsedCount((c) => c + 1)}
               />
             )}
@@ -808,6 +921,32 @@ export function ProblemWorkspace({
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                disabled={!hasTriedCode}
+                onClick={() =>
+                  triggerAskAi(
+                    execResult && !execResult.allPassed
+                      ? "Explain why my current code failed on the test cases and how to fix it."
+                      : "Explain the optimal solution approach and how my current code works step by step.",
+                    execResult && !execResult.allPassed ? "debug" : "intuition"
+                  )
+                }
+                title={
+                  hasTriedCode
+                    ? "Ask AI to explain or debug your solution"
+                    : "Run your code at least once to unlock Ask AI"
+                }
+                className="inline-flex items-center gap-1 rounded-md border border-[#FEB95A]/40 bg-[#FEB95A]/15 px-2.5 py-1 text-xs font-medium text-[#FEB95A] transition hover:bg-[#FEB95A]/25 disabled:cursor-not-allowed disabled:opacity-45"
+              >
+                {hasTriedCode ? (
+                  <Sparkles className="h-3 w-3" />
+                ) : (
+                  <Lock className="h-3 w-3" />
+                )}
+                Ask AI
+              </button>
+
+              <button
+                type="button"
                 onClick={() =>
                   setCodeByLang((prev) => ({
                     ...prev,
@@ -848,7 +987,7 @@ export function ProblemWorkspace({
             <MonacoEditor
               height="100%"
               language={MONACO_LANG[language]}
-              theme="vs-dark"
+              theme={editorTheme}
               value={currentCode}
               onChange={(val) =>
                 setCodeByLang((prev) => ({
@@ -876,6 +1015,7 @@ export function ProblemWorkspace({
               lastMode={lastMode}
               attemptStatus={lastAttemptStatus}
               twinProblem={twinProblem}
+              onAskAi={triggerAskAi}
             />
           </div>
         </div>

@@ -52,7 +52,7 @@ export function PreferencesClient({
   return (
     <div className="space-y-6">
       {/* Study Preferences */}
-      <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5 space-y-5">
+      <section className="space-y-5 rounded-2xl bg-[#21222D] p-6">
         <div className="flex items-center gap-2">
           <Code2 className="h-4 w-4 text-emerald-400" />
           <h2 className="text-sm font-semibold text-zinc-100">
@@ -145,7 +145,7 @@ export function PreferencesClient({
       </section>
 
       {/* High-level Platform Health (no secrets, no internal env/versions) */}
-      <section className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5">
+      <section className="rounded-2xl bg-[#21222D] p-6">
         <div className="flex items-center gap-2">
           <Shield className="h-4 w-4 text-sky-400" />
           <h2 className="text-sm font-semibold text-zinc-100">

@@ -38,12 +38,12 @@ function getLevel(score: number): 0 | 1 | 2 | 3 | 4 {
   return 4;
 }
 
-const LEVEL_CLASSES: Record<0 | 1 | 2 | 3 | 4, string> = {
-  0: "bg-zinc-900 border-zinc-800/80",
-  1: "bg-emerald-950 border-emerald-800/70",
-  2: "bg-emerald-800/80 border-emerald-700/70",
-  3: "bg-emerald-600 border-emerald-500/70",
-  4: "bg-emerald-400 border-emerald-300",
+const LEVEL_STYLES: Record<0 | 1 | 2 | 3 | 4, string> = {
+  0: "var(--heat-0)",
+  1: "var(--heat-1)",
+  2: "var(--heat-2)",
+  3: "var(--heat-3)",
+  4: "var(--heat-4)",
 };
 
 const MONTHS = [
@@ -131,13 +131,13 @@ export function ActivityHeatmap({ activities }: ActivityHeatmapProps) {
   }, [activities]);
 
   return (
-    <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5">
+    <div className="flex h-full flex-col justify-between rounded-2xl bg-[#21222D] p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-sm font-semibold text-zinc-100">
+          <h2 className="text-sm font-semibold text-white">
             Consistency Heatmap
           </h2>
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs text-[#87888C]">
             {activeDaysCount} active {activeDaysCount === 1 ? "day" : "days"} ·{" "}
             {totalSubmissions} total{" "}
             {totalSubmissions === 1 ? "submission" : "submissions"} in the last
@@ -145,12 +145,13 @@ export function ActivityHeatmap({ activities }: ActivityHeatmapProps) {
           </p>
         </div>
 
-        <div className="flex items-center gap-1.5 text-[11px] text-zinc-500">
+        <div className="flex items-center gap-1.5 text-[11px] text-[#87888C]">
           <span>Less</span>
           {([0, 1, 2, 3, 4] as const).map((lvl) => (
             <span
               key={lvl}
-              className={`h-3 w-3 rounded-[3px] border ${LEVEL_CLASSES[lvl]}`}
+              style={{ backgroundColor: LEVEL_STYLES[lvl] }}
+              className="h-3 w-3 rounded-[3px] border border-[#2C2D3A]/60"
             />
           ))}
           <span>More</span>
@@ -192,10 +193,15 @@ export function ActivityHeatmap({ activities }: ActivityHeatmapProps) {
                       onMouseEnter={() => !cell.isFuture && setHovered(cell)}
                       onMouseLeave={() => setHovered(null)}
                       aria-label={cell.date}
+                      style={
+                        cell.isFuture
+                          ? undefined
+                          : { backgroundColor: LEVEL_STYLES[cell.level] }
+                      }
                       className={`h-3 w-3 rounded-[3px] border transition ${
                         cell.isFuture
                           ? "border-transparent bg-transparent"
-                          : `${LEVEL_CLASSES[cell.level]} hover:ring-1 hover:ring-zinc-300`
+                          : "border-[#2C2D3A]/40 hover:ring-1 hover:ring-[#A9DFD8]"
                       }`}
                     />
                   ))}

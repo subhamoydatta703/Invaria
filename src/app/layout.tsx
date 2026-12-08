@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
-import { Navbar } from "@/components/Navbar";
+import { AppShell } from "@/components/AppShell";
 import { isClerkConfigured } from "@/lib/auth";
 import "./globals.css";
 
@@ -18,10 +18,9 @@ export default function RootLayout({
   const clerkEnabled = isClerkConfigured();
 
   const bodyContent = (
-    <html lang="en" className="dark">
-      <body className="min-h-screen bg-zinc-950 text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
-        <Navbar clerkEnabled={clerkEnabled} />
-        {children}
+    <html lang="en" className="dark" suppressHydrationWarning>
+      <body className="min-h-screen bg-[#171821] text-[#F4F5F7] antialiased selection:bg-[#A9DFD8]/30 selection:text-[#A9DFD8]">
+        <AppShell clerkEnabled={clerkEnabled}>{children}</AppShell>
       </body>
     </html>
   );

@@ -21,13 +21,23 @@ export interface UiAiMessage {
   createdAt: string;
 }
 
+export interface PendingAiPrompt {
+  id: number;
+  prompt: string;
+  mode: AiMode;
+}
+
 interface AiTutorPanelProps {
   problemSlug: string;
   language: Language;
   userCode: string;
   hintsUnlocked: number;
+  hasTriedCode: boolean;
   lastErrorOrFailure?: string;
   initialMessages: UiAiMessage[];
+  pendingPrompt?: PendingAiPrompt | null;
+  onPendingPromptConsumed?: () => void;
+  onRunCodeClick?: () => void;
   onAiUsed: () => void;
 }
 
@@ -78,8 +88,12 @@ export function AiTutorPanel({
   language,
   userCode,
   hintsUnlocked,
+  hasTriedCode,
   lastErrorOrFailure,
   initialMessages,
+  pendingPrompt,
+  onPendingPromptConsumed,
+  onRunCodeClick,
   onAiUsed,
 }: AiTutorPanelProps) {
   const [messages, setMessages] = useState<UiAiMessage[]>(initialMessages);
@@ -88,14 +102,29 @@ export function AiTutorPanel({
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const consumedPromptIdRef = useRef<number | null>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, sending]);
 
+  useEffect(() => {
+    if (
+      pendingPrompt &&
+      pendingPrompt.id !== consumedPromptIdRef.current &&
+      !sending
+    ) {
+      consumedPromptIdRef.current = pendingPrompt.id;
+      setMode(pendingPrompt.mode);
+      sendMessage(pendingPrompt.prompt, pendingPrompt.mode);
+      onPendingPromptConsumed?.();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pendingPrompt]);
+
   const sendMessage = async (text: string, overrideMode?: AiMode) => {
     const trimmed = text.trim();
-    if (!trimmed || sending) return;
+    if (!trimmed || sending || !hasTriedCode) return;
 
     const activeMode = overrideMode ?? mode;
     setError(null);
@@ -199,7 +228,30 @@ export function AiTutorPanel({
 
       {/* Chat Messages */}
       <div className="flex-1 space-y-3 overflow-y-auto py-3 pr-1">
-        {messages.length === 0 ? (
+        {!hasTriedCode && messages.length === 0 ? (
+          <div className="flex h-full flex-col items-center justify-center rounded-xl border border-[#2C2D3A] bg-[#21222D] p-6 text-center">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FEB95A]/15 text-[#FEB95A]">
+              <Sparkles className="h-5 w-5" />
+            </span>
+            <h3 className="mt-3 text-sm font-semibold text-white">
+              Try Coding &amp; Run at Least 1 Test First
+            </h3>
+            <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-[#87888C]">
+              To protect your 10-step mastery loop, the AI Deep-Dive Tutor
+              unlocks right after you write an attempt and run your code at
+              least once.
+            </p>
+            {onRunCodeClick && (
+              <button
+                type="button"
+                onClick={onRunCodeClick}
+                className="mt-4 rounded-xl bg-[#A9DFD8] px-4 py-2 text-xs font-semibold text-[#171821] transition hover:opacity-90"
+              >
+                Run Tests Now →
+              </button>
+            )}
+          </div>
+        ) : messages.length === 0 ? (
           <div className="space-y-3 rounded-lg border border-zinc-800/80 bg-zinc-900/40 p-3.5">
             <p className="text-xs leading-relaxed text-zinc-300">
               Stuck after your solo struggle & hints? Ask deep{" "}
@@ -283,6 +335,7 @@ export function AiTutorPanel({
         <div className="flex items-end gap-2">
           <textarea
             rows={2}
+            disabled={!hasTriedCode}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
@@ -291,12 +344,16 @@ export function AiTutorPanel({
                 sendMessage(input);
               }
             }}
-            placeholder="Ask why this works, trace an edge case, or interrogate the invariant..."
-            className="flex-1 resize-none rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 outline-none focus:border-amber-500/60"
+            placeholder={
+              hasTriedCode
+                ? "Ask why this works, trace an edge case, or interrogate the invariant..."
+                : "Run your code at least once to unlock the AI Deep-Dive Tutor..."
+            }
+            className="flex-1 resize-none rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 outline-none focus:border-amber-500/60 disabled:cursor-not-allowed disabled:opacity-50"
           />
           <button
             type="submit"
-            disabled={sending || !input.trim()}
+            disabled={sending || !hasTriedCode || !input.trim()}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-400 text-zinc-950 transition hover:bg-amber-300 disabled:opacity-40"
           >
             <Send className="h-4 w-4" />

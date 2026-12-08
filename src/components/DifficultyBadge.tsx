@@ -1,16 +1,16 @@
 export function DifficultyBadge({ difficulty }: { difficulty: string }) {
   const cls =
     difficulty === "Basic"
-      ? "border-sky-500/25 bg-sky-500/10 text-sky-300"
+      ? "border-[#20AEF3]/35 bg-[#20AEF3]/15 text-[#20AEF3]"
       : difficulty === "Easy"
-        ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-400"
+        ? "border-[#A9DFD8]/40 bg-[#A9DFD8]/15 text-[#A9DFD8]"
         : difficulty === "Medium"
-          ? "border-amber-500/25 bg-amber-500/10 text-amber-400"
-          : "border-rose-500/25 bg-rose-500/10 text-rose-400";
+          ? "border-[#FEB95A]/40 bg-[#FEB95A]/15 text-[#FEB95A]"
+          : "border-rose-500/35 bg-rose-500/15 text-rose-400";
 
   return (
     <span
-      className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium ${cls}`}
+      className={`rounded-md border px-2 py-0.5 font-mono text-[10px] font-semibold ${cls}`}
     >
       {difficulty}
     </span>

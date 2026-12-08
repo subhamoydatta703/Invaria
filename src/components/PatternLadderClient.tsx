@@ -91,7 +91,7 @@ export function PatternLadderClient({
         {filtered.map((prob) => (
           <div
             key={prob.id}
-            className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 transition hover:border-zinc-700"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#21222D] p-4 transition hover:ring-1 hover:ring-[#A9DFD8]/30"
           >
             <div className="flex items-start gap-3">
               <div className="mt-0.5">

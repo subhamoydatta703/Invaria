@@ -7,11 +7,12 @@ import {
   ArrowRight,
   CheckCircle2,
   EyeOff,
+  Sparkles,
   Terminal,
   Trophy,
   XCircle,
 } from "lucide-react";
-import type { ExecutionResult } from "@/types/dsa";
+import type { AiMode, ExecutionResult } from "@/types/dsa";
 
 interface TestResultsPanelProps {
   result: ExecutionResult | null;
@@ -19,6 +20,7 @@ interface TestResultsPanelProps {
   lastMode: "run" | "submit" | null;
   attemptStatus: string | null;
   twinProblem: { slug: string; title: string } | null;
+  onAskAi: (prompt: string, mode: AiMode) => void;
 }
 
 export function TestResultsPanel({
@@ -27,6 +29,7 @@ export function TestResultsPanel({
   lastMode,
   attemptStatus,
   twinProblem,
+  onAskAi,
 }: TestResultsPanelProps) {
   const [selectedIdx, setSelectedIdx] = useState(0);
 
@@ -116,7 +119,36 @@ export function TestResultsPanel({
           )}
         </div>
 
-        <div className="flex items-center gap-2 font-mono text-[11px] text-zinc-400">
+        <div className="flex flex-wrap items-center gap-2 font-mono text-[11px] text-zinc-400">
+          {result.allPassed ? (
+            <button
+              type="button"
+              onClick={() =>
+                onAskAi(
+                  "Explain how my accepted solution works step by step, verify its time and space complexity, and tell me if there is any cleaner or more optimal way to write it.",
+                  "intuition"
+                )
+              }
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#A9DFD8]/40 bg-[#A9DFD8]/15 px-2.5 py-1 font-sans text-[11px] font-medium text-[#A9DFD8] transition hover:bg-[#A9DFD8]/25"
+            >
+              <Sparkles className="h-3 w-3" />
+              Explain My Solution
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() =>
+                onAskAi(
+                  "Explain why my current code failed on this test case / error, walk through what my code is doing wrong, and guide me to fix it.",
+                  "debug"
+                )
+              }
+              className="inline-flex items-center gap-1.5 rounded-md border border-[#FEB95A]/40 bg-[#FEB95A]/15 px-2.5 py-1 font-sans text-[11px] font-medium text-[#FEB95A] transition hover:bg-[#FEB95A]/25"
+            >
+              <Sparkles className="h-3 w-3" />
+              Ask AI Why It Failed
+            </button>
+          )}
           <span>{result.totalRuntimeMs} ms</span>
           <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] uppercase">
             {result.language}
