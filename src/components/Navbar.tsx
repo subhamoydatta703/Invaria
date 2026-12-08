@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Show, UserButton } from "@clerk/nextjs";
 import {
   Flame,
   Layers,
@@ -18,7 +19,7 @@ const NAV_ITEMS = [
   { href: "/settings", label: "Preferences", icon: SlidersHorizontal },
 ];
 
-export function Navbar() {
+export function Navbar({ clerkEnabled }: { clerkEnabled: boolean }) {
   const pathname = usePathname();
 
   return (
@@ -66,9 +67,21 @@ export function Navbar() {
 
         <div className="flex items-center gap-2.5">
           <StudyDock />
-          <span className="hidden rounded-full border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 font-mono text-[11px] text-zinc-400 lg:inline-flex">
-            Java · TS · Python
-          </span>
+          {clerkEnabled && (
+            <>
+              <Show when="signed-in">
+                <UserButton />
+              </Show>
+              <Show when="signed-out">
+                <Link
+                  href="/sign-in"
+                  className="rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400"
+                >
+                  Sign In
+                </Link>
+              </Show>
+            </>
+          )}
         </div>
       </div>
     </header>

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { getAuthenticatedUserId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { getCodeRunner } from "@/lib/runner";
 import type { DriverMeta, Language, SolveStatus, TestCase } from "@/types/dsa";
 
@@ -12,6 +14,14 @@ function getLocalDateKey(date = new Date()): string {
 
 export async function POST(req: Request) {
   try {
+    const userId = await getAuthenticatedUserId();
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const limited = enforceRateLimit(req, "execute", userId);
+    if (limited) return limited;
+
     const body = (await req.json()) as {
       problemSlug?: string;
       language?: Language;
@@ -39,13 +49,16 @@ export async function POST(req: Request) {
 
     const problem = await prisma.problem.findUnique({
       where: { slug: problemSlug },
-      include: { progress: true },
+      include: {
+        progress: { where: { userId }, take: 1 },
+      },
     });
 
     if (!problem) {
       return NextResponse.json({ error: "Problem not found." }, { status: 404 });
     }
 
+    const prog = problem.progress[0];
     const allTestCases = JSON.parse(problem.testCasesJson) as TestCase[];
     const driverMeta = JSON.parse(problem.driverMetaJson) as DriverMeta;
 
@@ -62,32 +75,31 @@ export async function POST(req: Request) {
       driverMeta,
     });
 
-    // Persist saved code + attempt + daily activity
-    const existingSaved = problem.progress?.savedCodeJson
-      ? (JSON.parse(problem.progress.savedCodeJson) as Partial<Record<Language, string>>)
+    const existingSaved = prog?.savedCodeJson
+      ? (JSON.parse(prog.savedCodeJson) as Partial<Record<Language, string>>)
       : {};
     existingSaved[language] = code;
 
     const aiMessagesCount = await prisma.aiMessage.count({
-      where: { problemId: problem.id, role: "user" },
+      where: { userId, problemId: problem.id, role: "user" },
     });
 
     const hintsUsed = Math.max(
       body.hintsUsedCount ?? 0,
-      problem.progress?.hintsUnlocked ?? 0
+      prog?.hintsUnlocked ?? 0
     );
     const struggleSeconds = Math.max(
       body.struggleSeconds ?? 0,
-      problem.progress?.struggleSeconds ?? 0
+      prog?.struggleSeconds ?? 0
     );
 
     const now = new Date();
     const today = getLocalDateKey(now);
 
     let recordedStatus: SolveStatus =
-      (problem.progress?.status as SolveStatus | undefined) || "in_progress";
+      (prog?.status as SolveStatus | undefined) || "in_progress";
     let attemptStatus = "attempted";
-    let needsTwinVerification = problem.progress?.needsTwinVerification ?? false;
+    let needsTwinVerification = prog?.needsTwinVerification ?? false;
 
     if (mode === "submit") {
       if (execution.allPassed) {
@@ -112,9 +124,9 @@ export async function POST(req: Request) {
         recordedStatus = "in_progress";
       }
 
-      // Create Attempt record
       await prisma.attempt.create({
         data: {
+          userId,
           problemId: problem.id,
           language,
           code,
@@ -133,19 +145,18 @@ export async function POST(req: Request) {
         },
       });
 
-      // Compute spaced repetition next review if assisted
       const nextReviewAt =
         execution.allPassed && attemptStatus !== "solved_solo"
           ? new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000)
-          : problem.progress?.nextReviewAt ?? null;
+          : prog?.nextReviewAt ?? null;
 
       await prisma.problemProgress.upsert({
-        where: { problemId: problem.id },
+        where: { userId_problemId: { userId, problemId: problem.id } },
         update: {
           status: recordedStatus,
           bestLanguage: execution.allPassed
             ? language
-            : problem.progress?.bestLanguage ?? language,
+            : prog?.bestLanguage ?? language,
           savedCodeJson: JSON.stringify(existingSaved),
           struggleSeconds,
           hintsUnlocked: hintsUsed,
@@ -153,11 +164,12 @@ export async function POST(req: Request) {
           needsTwinVerification,
           lastAttemptedAt: now,
           solvedAt: execution.allPassed
-            ? problem.progress?.solvedAt ?? now
-            : problem.progress?.solvedAt ?? null,
+            ? prog?.solvedAt ?? now
+            : prog?.solvedAt ?? null,
           nextReviewAt,
         },
         create: {
+          userId,
           problemId: problem.id,
           status: recordedStatus,
           bestLanguage: language,
@@ -172,8 +184,6 @@ export async function POST(req: Request) {
         },
       });
 
-      // If this problem was the verification twin for another problem in the same pattern,
-      // and the user just solved it SOLO, clear the verification badge on that pattern's twin!
       if (execution.allPassed && attemptStatus === "solved_solo") {
         const linkedProblems = await prisma.problem.findMany({
           where: { twinProblemSlug: problem.slug },
@@ -182,6 +192,7 @@ export async function POST(req: Request) {
         if (linkedProblems.length > 0) {
           await prisma.problemProgress.updateMany({
             where: {
+              userId,
               problemId: { in: linkedProblems.map((p) => p.id) },
               needsTwinVerification: true,
             },
@@ -190,9 +201,8 @@ export async function POST(req: Request) {
         }
       }
 
-      // Update DailyActivity for heatmap
       await prisma.dailyActivity.upsert({
-        where: { date: today },
+        where: { userId_date: { userId, date: today } },
         update: {
           submissionsCount: { increment: 1 },
           problemsAttempted: { increment: 1 },
@@ -205,6 +215,7 @@ export async function POST(req: Request) {
               : undefined,
         },
         create: {
+          userId,
           date: today,
           submissionsCount: 1,
           problemsAttempted: 1,
@@ -218,9 +229,8 @@ export async function POST(req: Request) {
         },
       });
     } else {
-      // Save code draft on "run"
       await prisma.problemProgress.upsert({
-        where: { problemId: problem.id },
+        where: { userId_problemId: { userId, problemId: problem.id } },
         update: {
           savedCodeJson: JSON.stringify(existingSaved),
           struggleSeconds,
@@ -229,6 +239,7 @@ export async function POST(req: Request) {
             recordedStatus === "not_started" ? "in_progress" : recordedStatus,
         },
         create: {
+          userId,
           problemId: problem.id,
           status: "in_progress",
           bestLanguage: language,

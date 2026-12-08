@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { ProblemWorkspace } from "@/components/workspace/ProblemWorkspace";
+import { getAuthContext } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import type {
   ExampleItem,
@@ -17,17 +18,24 @@ export default async function ProblemPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const { userId } = await getAuthContext();
+  const activeUserId = userId ?? "local-dev-user";
 
   const problem = await prisma.problem.findUnique({
     where: { slug },
     include: {
       pattern: true,
-      progress: true,
+      progress: {
+        where: { userId: activeUserId },
+        take: 1,
+      },
       attempts: {
+        where: { userId: activeUserId },
         orderBy: { createdAt: "desc" },
         take: 15,
       },
       aiMessages: {
+        where: { userId: activeUserId },
         orderBy: { createdAt: "asc" },
       },
     },
@@ -37,6 +45,8 @@ export default async function ProblemPage({
     notFound();
   }
 
+  const prog = problem.progress[0];
+
   const twin = problem.twinProblemSlug
     ? await prisma.problem.findUnique({
         where: { slug: problem.twinProblemSlug },
@@ -44,10 +54,8 @@ export default async function ProblemPage({
       })
     : null;
 
-  const savedCode = problem.progress?.savedCodeJson
-    ? (JSON.parse(problem.progress.savedCodeJson) as Partial<
-        Record<Language, string>
-      >)
+  const savedCode = prog?.savedCodeJson
+    ? (JSON.parse(prog.savedCodeJson) as Partial<Record<Language, string>>)
     : {};
 
   return (
@@ -73,12 +81,12 @@ export default async function ProblemPage({
       }}
       twinProblem={twin}
       initialProgress={{
-        status: (problem.progress?.status as SolveStatus) ?? "not_started",
+        status: (prog?.status as SolveStatus) ?? "not_started",
         savedCode,
-        scratchpadNotes: problem.progress?.scratchpadNotes ?? "",
-        struggleSeconds: problem.progress?.struggleSeconds ?? 0,
-        hintsUnlocked: problem.progress?.hintsUnlocked ?? 0,
-        aiMessagesCount: problem.progress?.aiMessagesCount ?? 0,
+        scratchpadNotes: prog?.scratchpadNotes ?? "",
+        struggleSeconds: prog?.struggleSeconds ?? 0,
+        hintsUnlocked: prog?.hintsUnlocked ?? 0,
+        aiMessagesCount: prog?.aiMessagesCount ?? 0,
       }}
       initialMessages={problem.aiMessages.map((m) => ({
         id: m.id,

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { ClerkProvider } from "@clerk/nextjs";
 import { Navbar } from "@/components/Navbar";
+import { isClerkConfigured } from "@/lib/auth";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,12 +15,29 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return (
+  const clerkEnabled = isClerkConfigured();
+
+  const bodyContent = (
     <html lang="en" className="dark">
       <body className="min-h-screen bg-zinc-950 text-zinc-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
-        <Navbar />
+        <Navbar clerkEnabled={clerkEnabled} />
         {children}
       </body>
     </html>
   );
+
+  if (clerkEnabled) {
+    return (
+      <ClerkProvider
+        signInUrl="/sign-in"
+        signUpUrl="/sign-up"
+        signInFallbackRedirectUrl="/"
+        signUpFallbackRedirectUrl="/"
+      >
+        {bodyContent}
+      </ClerkProvider>
+    );
+  }
+
+  return bodyContent;
 }

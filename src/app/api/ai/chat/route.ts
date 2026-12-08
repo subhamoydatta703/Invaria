@@ -1,13 +1,22 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import {
-  type AiProviderName,
   buildTutorSystemPrompt,
   generateAiTutorReply,
 } from "@/lib/ai/provider";
+import { getAuthenticatedUserId } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import type { AiMode, Language } from "@/types/dsa";
 
 export async function GET(req: Request) {
+  const userId = await getAuthenticatedUserId();
+  if (!userId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const limited = enforceRateLimit(req, "web", userId);
+  if (limited) return limited;
+
   const { searchParams } = new URL(req.url);
   const problemSlug = searchParams.get("problemSlug");
 
@@ -25,7 +34,7 @@ export async function GET(req: Request) {
   }
 
   const messages = await prisma.aiMessage.findMany({
-    where: { problemId: problem.id },
+    where: { userId, problemId: problem.id },
     orderBy: { createdAt: "asc" },
   });
 
@@ -34,6 +43,14 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
+    const userId = await getAuthenticatedUserId();
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const limited = enforceRateLimit(req, "ai_chat", userId);
+    if (limited) return limited;
+
     const body = (await req.json()) as {
       problemSlug?: string;
       message?: string;
@@ -42,7 +59,6 @@ export async function POST(req: Request) {
       userCode?: string;
       hintsUnlocked?: number;
       lastErrorOrFailure?: string;
-      preferredProvider?: AiProviderName;
     };
 
     const {
@@ -53,7 +69,6 @@ export async function POST(req: Request) {
       userCode = "",
       hintsUnlocked = 0,
       lastErrorOrFailure,
-      preferredProvider,
     } = body;
 
     if (!problemSlug || !message?.trim()) {
@@ -65,16 +80,20 @@ export async function POST(req: Request) {
 
     const problem = await prisma.problem.findUnique({
       where: { slug: problemSlug },
-      include: { pattern: true, progress: true },
+      include: {
+        pattern: true,
+        progress: { where: { userId }, take: 1 },
+      },
     });
 
     if (!problem) {
       return NextResponse.json({ error: "Problem not found." }, { status: 404 });
     }
 
-    // Load recent conversation history for deep multi-turn interrogation (Steps 8-9)
+    const prog = problem.progress[0];
+
     const history = await prisma.aiMessage.findMany({
-      where: { problemId: problem.id },
+      where: { userId, problemId: problem.id },
       orderBy: { createdAt: "asc" },
       take: 24,
     });
@@ -95,21 +114,19 @@ export async function POST(req: Request) {
       mode,
     });
 
-    const completion = await generateAiTutorReply(
-      [
-        { role: "system", content: systemPrompt },
-        ...history.map((m) => ({
-          role: m.role as "user" | "assistant",
-          content: m.content,
-        })),
-        { role: "user", content: message.trim() },
-      ],
-      preferredProvider
-    );
+    const completion = await generateAiTutorReply([
+      { role: "system", content: systemPrompt },
+      ...history.map((m) => ({
+        role: m.role as "user" | "assistant",
+        content: m.content,
+      })),
+      { role: "user", content: message.trim() },
+    ]);
 
     const [savedUser, savedAssistant] = await prisma.$transaction([
       prisma.aiMessage.create({
         data: {
+          userId,
           problemId: problem.id,
           role: "user",
           content: message.trim(),
@@ -118,6 +135,7 @@ export async function POST(req: Request) {
       }),
       prisma.aiMessage.create({
         data: {
+          userId,
           problemId: problem.id,
           role: "assistant",
           content: completion.content,
@@ -129,20 +147,19 @@ export async function POST(req: Request) {
     ]);
 
     const totalUserAiMsgs = await prisma.aiMessage.count({
-      where: { problemId: problem.id, role: "user" },
+      where: { userId, problemId: problem.id, role: "user" },
     });
 
     await prisma.problemProgress.upsert({
-      where: { problemId: problem.id },
+      where: { userId_problemId: { userId, problemId: problem.id } },
       update: {
         aiMessagesCount: totalUserAiMsgs,
         lastAttemptedAt: new Date(),
         status:
-          problem.progress?.status === "not_started" || !problem.progress
-            ? "in_progress"
-            : problem.progress.status,
+          !prog || prog.status === "not_started" ? "in_progress" : prog.status,
       },
       create: {
+        userId,
         problemId: problem.id,
         status: "in_progress",
         aiMessagesCount: totalUserAiMsgs,
@@ -153,20 +170,22 @@ export async function POST(req: Request) {
     return NextResponse.json({
       userMessage: savedUser,
       assistantMessage: savedAssistant,
-      provider: completion.provider,
-      model: completion.model,
-      fallbackUsed: completion.fallbackUsed,
     });
   } catch (err) {
     console.error("AI chat API error:", err);
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "AI request failed." },
+      { error: "AI tutor is temporarily unavailable. Please try again shortly." },
       { status: 500 }
     );
   }
 }
 
 export async function DELETE(req: Request) {
+  const userId = await getAuthenticatedUserId();
+  if (!userId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const { searchParams } = new URL(req.url);
   const problemSlug = searchParams.get("problemSlug");
 
@@ -183,6 +202,8 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ error: "Problem not found" }, { status: 404 });
   }
 
-  await prisma.aiMessage.deleteMany({ where: { problemId: problem.id } });
+  await prisma.aiMessage.deleteMany({
+    where: { userId, problemId: problem.id },
+  });
   return NextResponse.json({ cleared: true });
 }

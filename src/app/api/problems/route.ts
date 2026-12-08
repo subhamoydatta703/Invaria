@@ -1,13 +1,30 @@
 import { NextResponse } from "next/server";
+import { getAuthenticatedUserId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import type { Difficulty, DriverMeta, ExampleItem, HintItem, StarterCodeMap, TestCase } from "@/types/dsa";
+import { enforceRateLimit } from "@/lib/rate-limit";
+import type {
+  Difficulty,
+  DriverMeta,
+  ExampleItem,
+  HintItem,
+  StarterCodeMap,
+  TestCase,
+} from "@/types/dsa";
 
-export async function GET() {
+export async function GET(req: Request) {
+  const userId = await getAuthenticatedUserId();
+  if (!userId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const limited = enforceRateLimit(req, "web", userId);
+  if (limited) return limited;
+
   const problems = await prisma.problem.findMany({
     orderBy: [{ pattern: { orderIndex: "asc" } }, { orderInPattern: "asc" }],
     include: {
       pattern: { select: { slug: true, name: true } },
-      progress: true,
+      progress: { where: { userId }, take: 1 },
     },
   });
   return NextResponse.json({ problems });
@@ -15,6 +32,14 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    const userId = await getAuthenticatedUserId();
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const limited = enforceRateLimit(req, "web", userId);
+    if (limited) return limited;
+
     const body = (await req.json()) as {
       title: string;
       patternSlug: string;
@@ -53,8 +78,12 @@ export async function POST(req: Request) {
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
-    const existing = await prisma.problem.findUnique({ where: { slug: baseSlug } });
-    const slug = existing ? `${baseSlug}-${Date.now().toString().slice(-4)}` : baseSlug;
+    const existing = await prisma.problem.findUnique({
+      where: { slug: baseSlug },
+    });
+    const slug = existing
+      ? `${baseSlug}-${Date.now().toString().slice(-4)}`
+      : baseSlug;
 
     const maxOrder = pattern.problems.reduce(
       (max, p) => Math.max(max, p.orderInPattern),
@@ -82,6 +111,7 @@ export async function POST(req: Request) {
         spaceComplexity: body.spaceComplexity || "O(n)",
         approachSummary: body.approachSummary || "Custom problem.",
         isCustom: true,
+        createdByUserId: userId,
       },
     });
 
@@ -89,7 +119,7 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error("Create problem error:", err);
     return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Failed to create problem." },
+      { error: "Failed to create problem." },
       { status: 500 }
     );
   }

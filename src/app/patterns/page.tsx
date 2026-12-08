@@ -1,15 +1,21 @@
 import { PatternsCatalogClient } from "@/components/PatternsCatalogClient";
+import { getAuthContext } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
 export default async function PatternsIndexPage() {
+  const { userId } = await getAuthContext();
+  const activeUserId = userId ?? "local-dev-user";
+
   const patterns = await prisma.pattern.findMany({
     orderBy: { orderIndex: "asc" },
     include: {
       problems: {
         orderBy: { orderInPattern: "asc" },
-        include: { progress: true },
+        include: {
+          progress: { where: { userId: activeUserId }, take: 1 },
+        },
       },
     },
   });
@@ -30,7 +36,7 @@ export default async function PatternsIndexPage() {
       timeComplexity: prob.timeComplexity,
       spaceComplexity: prob.spaceComplexity,
       orderInPattern: prob.orderInPattern,
-      status: prob.progress?.status ?? "not_started",
+      status: prob.progress[0]?.status ?? "not_started",
     })),
   }));
 

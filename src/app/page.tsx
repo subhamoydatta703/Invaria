@@ -11,6 +11,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { ActivityHeatmap } from "@/components/ActivityHeatmap";
+import { getAuthContext } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -23,18 +24,27 @@ function getLocalDateKey(date: Date): string {
 }
 
 export default async function DashboardPage() {
+  const { userId, email } = await getAuthContext();
+  const activeUserId = userId ?? "local-dev-user";
+
   const [patterns, activities, recentAttempts] = await Promise.all([
     prisma.pattern.findMany({
       orderBy: { orderIndex: "asc" },
       include: {
         problems: {
           orderBy: { orderInPattern: "asc" },
-          include: { progress: true },
+          include: {
+            progress: { where: { userId: activeUserId }, take: 1 },
+          },
         },
       },
     }),
-    prisma.dailyActivity.findMany({ orderBy: { date: "asc" } }),
+    prisma.dailyActivity.findMany({
+      where: { userId: activeUserId },
+      orderBy: { date: "asc" },
+    }),
     prisma.attempt.findMany({
+      where: { userId: activeUserId },
       orderBy: { createdAt: "desc" },
       take: 6,
       include: {
@@ -55,7 +65,8 @@ export default async function DashboardPage() {
   for (const pat of patterns) {
     for (const prob of pat.problems) {
       totalProblems++;
-      const status = prob.progress?.status ?? "not_started";
+      const prog = prob.progress[0];
+      const status = prog?.status ?? "not_started";
       if (status === "solved_solo") solvedSolo++;
       else if (status === "solved_with_hints" || status === "solved_with_ai") {
         solvedAssisted++;
@@ -108,12 +119,13 @@ export default async function DashboardPage() {
 
   for (const pat of patterns) {
     for (const prob of pat.problems) {
-      if (prob.progress?.needsTwinVerification && prob.twinProblemSlug) {
+      const prog = prob.progress[0];
+      if (prog?.needsTwinVerification && prob.twinProblemSlug) {
         const twin = problemLookup.get(prob.twinProblemSlug);
         if (twin && twin.status !== "solved_solo") {
           verificationQueue.push({
             sourceTitle: prob.title,
-            sourceStatus: prob.progress.status,
+            sourceStatus: prog.status,
             patternName: pat.name,
             twinSlug: twin.slug,
             twinTitle: twin.title,
@@ -133,9 +145,16 @@ export default async function DashboardPage() {
       {/* Header */}
       <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <p className="font-mono text-xs font-medium tracking-wider text-emerald-400 uppercase">
-            10-Step Deliberate Practice
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="font-mono text-xs font-medium tracking-wider text-emerald-400 uppercase">
+              10-Step Deliberate Practice
+            </p>
+            {email && (
+              <span className="rounded-full border border-zinc-800 bg-zinc-900 px-2 py-0.5 font-mono text-[11px] text-zinc-400">
+                {email}
+              </span>
+            )}
+          </div>
           <h1 className="mt-1 text-2xl font-bold tracking-tight text-zinc-50 sm:text-3xl">
             Pattern Mastery Command Center
           </h1>
@@ -294,18 +313,18 @@ export default async function DashboardPage() {
           {patterns.map((pat) => {
             const total = pat.problems.length;
             const solo = pat.problems.filter(
-              (p) => p.progress?.status === "solved_solo"
+              (p) => p.progress[0]?.status === "solved_solo"
             ).length;
             const assisted = pat.problems.filter(
               (p) =>
-                p.progress?.status === "solved_with_hints" ||
-                p.progress?.status === "solved_with_ai"
+                p.progress[0]?.status === "solved_with_hints" ||
+                p.progress[0]?.status === "solved_with_ai"
             ).length;
             const soloPct = total > 0 ? (solo / total) * 100 : 0;
             const assistedPct = total > 0 ? (assisted / total) * 100 : 0;
             const nextProb =
               pat.problems.find(
-                (p) => !p.progress || p.progress.status !== "solved_solo"
+                (p) => !p.progress[0] || p.progress[0].status !== "solved_solo"
               ) ?? pat.problems[0];
 
             return (

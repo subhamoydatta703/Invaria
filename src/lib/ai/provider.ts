@@ -40,7 +40,7 @@ export function getAiProviderStatus() {
   const groqConfigured = Boolean(process.env.GROQ_API_KEY?.trim());
   const openrouterConfigured = Boolean(process.env.OPENROUTER_API_KEY?.trim());
 
-  const groqModel = process.env.GROQ_MODEL || "llama-3.3-70b-versatile";
+  const groqModel = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
   const openrouterModel = process.env.OPENROUTER_MODEL || "openrouter/free";
   const openrouterFallbacks = (
     process.env.OPENROUTER_FALLBACK_MODELS ||
@@ -178,9 +178,9 @@ export async function generateAiTutorReply(
   const addProviderModels = (p: AiProviderName) => {
     if (p === "groq" && status.groq.configured) {
       plan.push({ provider: "groq", model: status.groq.model });
-      // Add a fast Groq fallback model if different
-      if (status.groq.model !== "llama-3.1-8b-instant") {
-        plan.push({ provider: "groq", model: "llama-3.1-8b-instant" });
+      // Add secondary active Groq free-tier model if different
+      if (status.groq.model !== "openai/gpt-oss-120b") {
+        plan.push({ provider: "groq", model: "openai/gpt-oss-120b" });
       }
     } else if (p === "openrouter" && status.openrouter.configured) {
       const uniqueModels = Array.from(
