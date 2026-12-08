@@ -168,15 +168,15 @@ export function AppShell({
                   href="https://subhamoydatta.vercel.app/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group flex items-center justify-between text-[10px] text-[#87888C] transition hover:text-white"
+                  className="group flex items-center justify-between gap-1 text-[11px] text-[#87888C] transition hover:text-white"
                 >
-                  <span>
+                  <span className="leading-snug">
                     Engineered by{" "}
-                    <span className="font-semibold text-[#A9DFD8] group-hover:underline">
+                    <span className="block text-xs font-semibold text-[#A9DFD8] group-hover:underline">
                       Subhamoy Datta
                     </span>
                   </span>
-                  <ArrowUpRight className="h-3 w-3 shrink-0 text-[#87888C] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#A9DFD8]" />
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#87888C] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#A9DFD8]" />
                 </a>
               </div>
             </div>
@@ -281,13 +281,13 @@ export function AppShell({
         {/* Subtle App Footer (visible on mobile & desktop across non-workspace views) */}
         {!isWorkspacePage && (
           <footer className="border-t border-[#2C2D3A]/60 px-4 py-3 sm:px-6">
-            <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 text-[11px] text-[#87888C] sm:flex-row">
+            <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 text-xs text-[#87888C] sm:flex-row">
               <span>Invaria · Pattern-Wise DSA Mastery</span>
               <a
                 href="https://subhamoydatta.vercel.app/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-1.5 rounded-lg border border-[#2C2D3A] bg-[#21222D] px-2.5 py-1 text-[11px] text-[#87888C] transition hover:border-[#A9DFD8]/50 hover:text-white"
+                className="group inline-flex items-center gap-1.5 rounded-lg border border-[#2C2D3A] bg-[#21222D] px-3 py-1.5 text-xs text-[#87888C] transition hover:border-[#A9DFD8]/60 hover:text-white sm:text-[13px]"
               >
                 <span>
                   Engineered by{" "}
@@ -295,7 +295,7 @@ export function AppShell({
                     Subhamoy Datta
                   </span>
                 </span>
-                <ArrowUpRight className="h-3 w-3 text-[#A9DFD8] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#A9DFD8] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
             </div>
           </footer>

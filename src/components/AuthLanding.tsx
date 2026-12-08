@@ -285,14 +285,14 @@ export function AuthLanding({ mode }: { mode: "sign-in" | "sign-up" }) {
       {/* Minimal Attribution Footer */}
       <footer className="relative z-10 shrink-0 border-t border-[#2C2D3A]/60 bg-[#171821]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-2.5 text-xs text-[#87888C] sm:flex-row sm:px-6 lg:px-8">
-          <span className="text-[11px] font-medium text-[#87888C]">
+          <span className="text-xs font-medium text-[#87888C]">
             Invaria · Pattern-Wise DSA Mastery
           </span>
           <a
             href="https://subhamoydatta.vercel.app/"
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex items-center gap-1.5 rounded-lg border border-[#2C2D3A] bg-[#21222D] px-3 py-1 text-[11px] text-[#87888C] transition hover:border-[#A9DFD8]/50 hover:text-white"
+            className="group inline-flex items-center gap-1.5 rounded-lg border border-[#2C2D3A] bg-[#21222D] px-3.5 py-1.5 text-xs text-[#87888C] transition hover:border-[#A9DFD8]/60 hover:text-white sm:text-[13px]"
           >
             <span>
               Engineered by{" "}
