@@ -59,6 +59,6 @@ Invaria is designed around a disciplined, active-recall workflow:
 - **Framework:** Next.js 15 (App Router) + React 19 + TypeScript
 - **Styling:** Tailwind CSS v4
 - **Editor:** Monaco Editor
-- **Database:** Prisma ORM 7 + SQLite (`@prisma/adapter-better-sqlite3`)
+- **Database:** Prisma ORM 7 + SQLite (`@prisma/adapter-libsql`, Turso-ready)
 - **AI Providers:** Groq + OpenRouter (OpenAI-compatible fallback chain)
 - **Package Manager:** Bun
