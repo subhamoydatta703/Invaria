@@ -15,29 +15,104 @@ import {
 
 const JUDGE0_LANGUAGE_IDS: Record<Language, number> = {
   java: 91, // Java (JDK 17+)
-  typescript: 94, // TypeScript
-  python: 71, // Python 3
+  typescript: 94, // TypeScript (5.x)
+  python: 71, // Python (3.x)
 };
 
+function buildSingleFileJava(files: Record<string, string>): string {
+  // Collect all import lines to the top of the single Main.java file
+  const imports = new Set<string>(["import java.util.*;"]);
+  const stripImports = (src: string) =>
+    src
+      .split(/\r?\n/)
+      .filter((line) => {
+        const trimmed = line.trim();
+        if (trimmed.startsWith("import ")) {
+          imports.add(trimmed);
+          return false;
+        }
+        return !trimmed.startsWith("package ");
+      })
+      .join("\n");
+
+  const mainBody = stripImports(files["Main.java"]);
+  const solBody = stripImports(files["Solution.java"]).replace(
+    /\bpublic\s+class\b/g,
+    "class"
+  );
+  const listNodeBody = stripImports(files["ListNode.java"]).replace(
+    /\bpublic\s+class\b/g,
+    "class"
+  );
+  const treeNodeBody = stripImports(files["TreeNode.java"]).replace(
+    /\bpublic\s+class\b/g,
+    "class"
+  );
+
+  return [
+    Array.from(imports).join("\n"),
+    "",
+    mainBody,
+    solBody,
+    listNodeBody,
+    treeNodeBody,
+  ].join("\n\n");
+}
+
+function buildSingleFilePython(files: Record<string, string>): string {
+  const inlineRunner = files["runner.py"]
+    .replace(/^import solution\s*$/gm, "")
+    .replace(/^from solution import ListNode, TreeNode\s*$/gm, "")
+    .replace(
+      /with open\("tests\.json", "r", encoding="utf-8"\) as f:\s*\n\s*payload = json\.load\(f\)/,
+      `payload = json.loads(${JSON.stringify(files["tests.json"])})`
+    )
+    .replace(
+      /fn = getattr\(solution, fn_name, None\)/,
+      "fn = globals().get(fn_name)"
+    );
+
+  return `${files["solution.py"]}\n\n${inlineRunner}`;
+}
+
+function buildSingleFileTypeScript(
+  userCode: string,
+  files: Record<string, string>,
+  fnName: string
+): string {
+  const strippedHelpers = files["helpers.ts"].replace(/\bexport\s+/g, "");
+  const strippedUser = userCode.replace(/\bexport\s+/g, "");
+  const inlineRunner = files["runner.ts"]
+    .replace(/^import .*$/gm, "")
+    .replace(
+      /const payload = JSON\.parse\(fs\.readFileSync\("\.\/tests\.json", "utf8"\)\);/,
+      `const payload = ${files["tests.json"]};`
+    )
+    .replace(
+      /const fn = \(sol as Record<string, unknown>\)\[driverMeta\.functionName\];/,
+      `const fn: unknown = ${fnName};`
+    );
+
+  return `${strippedHelpers}\n\n${strippedUser}\n\n${inlineRunner}`;
+}
+
 /**
- * Production-ready Judge0 adapter.
- * Switch CODE_RUNNER_PROVIDER=judge0 and set JUDGE0_API_URL / JUDGE0_API_KEY
- * when deploying Invaria publicly.
+ * Production-ready Judge0 adapter for Java, TypeScript, and Python.
+ * Works with RapidAPI Judge0 CE, ce.judge0.com, or any self-hosted Judge0 instance.
  */
 export class Judge0CodeRunner implements CodeRunner {
   readonly provider = "judge0" as const;
 
   async execute(request: CodeRunnerRequest): Promise<ExecutionResult> {
     const apiUrl = process.env.JUDGE0_API_URL?.replace(/\/$/, "");
-    const apiKey = process.env.JUDGE0_API_KEY;
+    const apiKey = process.env.JUDGE0_API_KEY?.trim();
 
     if (!apiUrl) {
       return {
         provider: "judge0",
         language: request.language,
         compiled: false,
-        compileError:
-          "JUDGE0_API_URL is not configured. Set CODE_RUNNER_PROVIDER=local for local execution or configure Judge0 credentials.",
+        compileError: "Code execution service is not configured yet.",
         allPassed: false,
         passedCount: 0,
         totalCount: request.testCases.length,
@@ -46,7 +121,6 @@ export class Judge0CodeRunner implements CodeRunner {
       };
     }
 
-    // Build single-file source bundle for Judge0 submission
     let sourceCode = "";
     if (request.language === "java") {
       const files = buildJavaFiles(
@@ -54,26 +128,25 @@ export class Judge0CodeRunner implements CodeRunner {
         request.testCases,
         request.driverMeta
       );
-      sourceCode = [
-        files["Main.java"],
-        files["Solution.java"].replace(/\bpublic\s+class\b/, "class"),
-        files["ListNode.java"].replace(/\bpublic\s+class\b/, "class"),
-        files["TreeNode.java"].replace(/\bpublic\s+class\b/, "class"),
-      ].join("\n\n");
+      sourceCode = buildSingleFileJava(files);
     } else if (request.language === "python") {
       const files = buildPythonFiles(
         request.code,
         request.testCases,
         request.driverMeta
       );
-      sourceCode = `${files["solution.py"]}\n\n# Inline test payload\nimport json\npayload = ${files["tests.json"]}\n`;
+      sourceCode = buildSingleFilePython(files);
     } else {
       const files = buildTypeScriptFiles(
         request.code,
         request.testCases,
         request.driverMeta
       );
-      sourceCode = `${files["helpers.ts"]}\n${request.code}\n`;
+      sourceCode = buildSingleFileTypeScript(
+        request.code,
+        files,
+        request.driverMeta.functionName
+      );
     }
 
     const headers: Record<string, string> = {
@@ -81,6 +154,14 @@ export class Judge0CodeRunner implements CodeRunner {
     };
     if (apiKey) {
       headers["X-RapidAPI-Key"] = apiKey;
+      try {
+        const host = new URL(apiUrl).host;
+        if (host.includes("rapidapi.com")) {
+          headers["X-RapidAPI-Host"] = host;
+        }
+      } catch {
+        // Ignore URL parse error
+      }
     }
 
     const res = await fetch(
@@ -100,7 +181,7 @@ export class Judge0CodeRunner implements CodeRunner {
         provider: "judge0",
         language: request.language,
         compiled: false,
-        compileError: `Judge0 API returned HTTP ${res.status}`,
+        compileError: `Execution service returned HTTP ${res.status}`,
         allPassed: false,
         passedCount: 0,
         totalCount: request.testCases.length,
@@ -137,7 +218,7 @@ export class Judge0CodeRunner implements CodeRunner {
         provider: "judge0",
         language: request.language,
         compiled: true,
-        runtimeError: data.stderr || stdout || "Unexpected Judge0 output.",
+        runtimeError: data.stderr || stdout || "Unexpected execution output.",
         allPassed: false,
         passedCount: 0,
         totalCount: request.testCases.length,

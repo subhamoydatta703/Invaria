@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ClerkProvider } from "@clerk/nextjs";
 import { AppShell } from "@/components/AppShell";
-import { isClerkConfigured } from "@/lib/auth";
+import { getClerkPublishableKey, isClerkConfigured } from "@/lib/auth";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -16,6 +16,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   const clerkEnabled = isClerkConfigured();
+  const publishableKey = getClerkPublishableKey();
+  const signInUrl = process.env.CLERK_SIGN_IN_URL || "/sign-in";
+  const signUpUrl = process.env.CLERK_SIGN_UP_URL || "/sign-up";
 
   const bodyContent = (
     <html lang="en" className="dark" suppressHydrationWarning>
@@ -28,8 +31,9 @@ export default function RootLayout({
   if (clerkEnabled) {
     return (
       <ClerkProvider
-        signInUrl="/sign-in"
-        signUpUrl="/sign-up"
+        publishableKey={publishableKey}
+        signInUrl={signInUrl}
+        signUpUrl={signUpUrl}
         signInFallbackRedirectUrl="/"
         signUpFallbackRedirectUrl="/"
       >

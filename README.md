@@ -103,10 +103,10 @@ Copy `.env.example` to `.env.local` and fill in your keys:
 DATABASE_URL="file:./data/invaria.db"
 
 # Clerk Authentication (enable Google OAuth in Clerk Dashboard)
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
+CLERK_PUBLISHABLE_KEY=
 CLERK_SECRET_KEY=
-NEXT_PUBLIC_CLERK_SIGN_IN_URL=/sign-in
-NEXT_PUBLIC_CLERK_SIGN_UP_URL=/sign-up
+CLERK_SIGN_IN_URL=/sign-in
+CLERK_SIGN_UP_URL=/sign-up
 
 # AI Deep-Dive Tutor (Groq primary + OpenRouter free-tier fallback)
 AI_PRIMARY_PROVIDER=groq
