@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { SignIn } from "@clerk/nextjs";
-import { Flame } from "lucide-react";
+import { InvariaLogo } from "@/components/InvariaLogo";
 import { getAuthContext } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -14,9 +14,7 @@ export default async function SignInPage() {
   return (
     <main className="flex min-h-[calc(100vh-3.5rem)] flex-col items-center justify-center px-4 py-12">
       <div className="mb-6 flex flex-col items-center text-center">
-        <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-400">
-          <Flame className="h-5 w-5" />
-        </span>
+        <InvariaLogo className="h-11 w-11" />
         <h1 className="mt-3 text-xl font-bold tracking-tight text-zinc-100">
           Sign in to Invaria
         </h1>

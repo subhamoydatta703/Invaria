@@ -64,6 +64,7 @@ export default async function ProblemPage({
         slug: problem.slug,
         title: problem.title,
         difficulty: problem.difficulty,
+        subPattern: problem.subPattern,
         leetcodeNumber: problem.leetcodeNumber,
         leetcodeUrl: problem.leetcodeUrl,
         statementMd: problem.statementMd,
@@ -73,6 +74,7 @@ export default async function ProblemPage({
         starterCode: JSON.parse(problem.starterCodeJson) as StarterCodeMap,
         timeComplexity: problem.timeComplexity,
         spaceComplexity: problem.spaceComplexity,
+        approachSummary: problem.approachSummary,
         pattern: {
           slug: problem.pattern.slug,
           name: problem.pattern.name,

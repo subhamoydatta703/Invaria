@@ -4,8 +4,12 @@ import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
-export default async function PatternsIndexPage() {
-  const { userId } = await getAuthContext();
+export default async function PatternsIndexPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}) {
+  const [{ userId }, sp] = await Promise.all([getAuthContext(), searchParams]);
   const activeUserId = userId ?? "local-dev-user";
 
   const patterns = await prisma.pattern.findMany({
@@ -41,18 +45,21 @@ export default async function PatternsIndexPage() {
   }));
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6">
+    <main className="mx-auto max-w-6xl space-y-6 p-4 sm:p-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight text-zinc-50">
+        <h1 className="text-2xl font-bold tracking-tight text-white">
           DSA Pattern Curriculum
         </h1>
-        <p className="mt-1 text-sm text-zinc-400">
-          Ordered from Basic → Easy → Medium → Hard within every pattern so each
-          problem builds on the previous invariant and introduces a new twist.
+        <p className="mt-1 text-sm text-[#87888C]">
+          16 patterns · 189 progressive problems ordered Basic → Easy → Medium →
+          Hard.
         </p>
       </div>
 
-      <PatternsCatalogClient patterns={serialized} />
+      <PatternsCatalogClient
+        patterns={serialized}
+        initialQuery={sp.q ?? ""}
+      />
     </main>
   );
 }

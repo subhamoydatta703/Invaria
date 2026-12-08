@@ -44,10 +44,12 @@ const STATUS_FILTERS = [
 
 export function PatternsCatalogClient({
   patterns,
+  initialQuery = "",
 }: {
   patterns: CatalogPatternItem[];
+  initialQuery?: string;
 }) {
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const [level, setLevel] = useState<(typeof LEVELS)[number]>("All");
   const [statusFilter, setStatusFilter] =
     useState<(typeof STATUS_FILTERS)[number]["id"]>("all");
@@ -109,7 +111,7 @@ export function PatternsCatalogClient({
   return (
     <div className="space-y-6">
       {/* Search & Filter Bar */}
-      <div className="space-y-3 rounded-xl border border-zinc-800 bg-zinc-900/50 p-4">
+      <div className="space-y-3 rounded-2xl bg-[#21222D] p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-500" />
@@ -192,7 +194,7 @@ export function PatternsCatalogClient({
             return (
               <section
                 key={pat.id}
-                className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5"
+                className="rounded-2xl bg-[#21222D] p-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>

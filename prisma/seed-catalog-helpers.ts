@@ -243,7 +243,47 @@ export interface CompactProblemInput {
   starterCode?: StarterCodeMap;
 }
 
+function buildExampleExplanation(
+  input: CompactProblemInput,
+  ex: ExampleItem,
+  idx: number
+): string {
+  if (ex.explanation && ex.explanation.trim().length > 0) {
+    return ex.explanation.trim();
+  }
+  const paramNames = input.driverMeta.params.map((p) => p.name).join(", ");
+  return `Given ${ex.input}, evaluating the ${input.subPattern.toLowerCase()} condition across (${paramNames}) yields ${ex.output} (Example ${idx + 1}).`;
+}
+
 export function makeProblem(input: CompactProblemInput): CatalogProblem {
+  // Ensure every problem has at least 2 concrete examples with Input, Output & Explanation
+  const baseExamples: ExampleItem[] = [...input.examples];
+  if (baseExamples.length < 2 && input.tests.length >= 2) {
+    for (const tc of input.tests) {
+      if (baseExamples.length >= 2) break;
+      const formattedInput = input.driverMeta.params
+        .map((p, i) => `${p.name} = ${JSON.stringify(tc.args[i])}`)
+        .join(", ");
+      const formattedOutput = JSON.stringify(tc.expected);
+      const alreadyExists = baseExamples.some(
+        (e) =>
+          e.input.replace(/\s+/g, "") === formattedInput.replace(/\s+/g, "")
+      );
+      if (!alreadyExists) {
+        baseExamples.push({
+          input: formattedInput,
+          output: formattedOutput,
+          explanation: `For the "${tc.label}" case (${formattedInput}), the expected valid result is ${formattedOutput}.`,
+        });
+      }
+    }
+  }
+
+  const enrichedExamples: ExampleItem[] = baseExamples.map((ex, idx) => ({
+    ...ex,
+    explanation: buildExampleExplanation(input, ex, idx),
+  }));
+
   return {
     slug: input.slug,
     patternSlug: input.patternSlug,
@@ -256,7 +296,7 @@ export function makeProblem(input: CompactProblemInput): CatalogProblem {
     twinProblemSlug: input.twin,
     statementMd: input.statement,
     constraints: input.constraints,
-    examples: input.examples,
+    examples: enrichedExamples,
     hints: [
       { tier: 1, title: "Pattern Nudge", content: input.hints[0] },
       { tier: 2, title: "Key Invariant", content: input.hints[1] },

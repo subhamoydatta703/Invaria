@@ -295,16 +295,16 @@ export function StudyDock() {
 
   const modeTone =
     mode === "break"
-      ? "border-sky-500/40 bg-sky-500/10 text-sky-300"
+      ? "border-[#20AEF3]/40 bg-[#20AEF3]/10 text-[#20AEF3]"
       : running
-        ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-        : "border-zinc-800 bg-zinc-900/90 text-zinc-200";
+        ? "border-[#A9DFD8]/40 bg-[#A9DFD8]/15 text-[#A9DFD8]"
+        : "border-[#2C2D3A] bg-[#21222D] text-white";
 
   return (
     <div className="relative">
-      {/* Compact Universal Study Dock in Navbar */}
+      {/* Compact Universal Study Dock in Navbar (h-9 aligned) */}
       <div
-        className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 transition ${modeTone}`}
+        className={`flex h-9 items-center gap-1.5 rounded-xl border px-2.5 transition ${modeTone}`}
       >
         {mode === "break" ? (
           <Coffee className="h-3.5 w-3.5 text-sky-400" />
@@ -322,7 +322,7 @@ export function StudyDock() {
           type="button"
           onClick={handleToggleRun}
           title={running ? "Pause" : "Start"}
-          className="rounded bg-zinc-800/90 p-1 text-zinc-100 transition hover:bg-zinc-700"
+          className="flex h-6 w-6 items-center justify-center rounded-md bg-[#A9DFD8]/20 text-[#A9DFD8] transition hover:bg-[#A9DFD8]/35"
         >
           {running ? (
             <Pause className="h-3 w-3" />
@@ -355,7 +355,7 @@ export function StudyDock() {
 
       {/* Completion Alert Toast */}
       {alertBanner && (
-        <div className="absolute top-11 right-0 z-50 w-72 rounded-xl border border-amber-500/40 bg-zinc-950 p-3.5 shadow-2xl">
+        <div className="absolute top-11 right-0 z-50 w-72 rounded-2xl border border-[#FEB95A]/40 bg-[#21222D] p-4 shadow-2xl">
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="text-xs font-semibold text-amber-300">
@@ -405,7 +405,7 @@ export function StudyDock() {
 
       {/* Expandable Universal Study Dock Popover */}
       {panelOpen && (
-        <div className="absolute top-11 right-0 z-50 w-80 space-y-4 rounded-xl border border-zinc-800 bg-zinc-950 p-4 shadow-2xl">
+        <div className="absolute top-11 right-0 z-50 w-80 space-y-4 rounded-2xl border border-[#2C2D3A] bg-[#21222D] p-4 shadow-2xl">
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-xs font-semibold text-zinc-100">

@@ -29,7 +29,7 @@ export default async function NewProblemPage() {
         </p>
       </div>
 
-      <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
+      <div className="rounded-2xl bg-[#21222D] p-6">
         <NewProblemForm patterns={patterns} />
       </div>
     </main>

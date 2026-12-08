@@ -38,18 +38,18 @@ export function PatternTemplateTabs({
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/60">
-      <div className="flex items-center justify-between border-b border-zinc-800 px-4 py-2.5">
+    <div className="overflow-hidden rounded-2xl border border-[#2C2D3A] bg-[#21222D]">
+      <div className="flex items-center justify-between border-b border-[#2C2D3A] px-4 py-2.5">
         <div className="flex items-center gap-1">
           {(["java", "typescript", "python"] as Language[]).map((l) => (
             <button
               key={l}
               type="button"
               onClick={() => setLang(l)}
-              className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
+              className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                 lang === l
-                  ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30"
-                  : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200"
+                  ? "bg-[#A9DFD8]/15 text-[#A9DFD8] ring-1 ring-[#A9DFD8]/35"
+                  : "text-[#87888C] hover:bg-zinc-800 hover:text-white"
               }`}
             >
               {LANG_LABELS[l]}
@@ -60,7 +60,7 @@ export function PatternTemplateTabs({
         <button
           type="button"
           onClick={handleCopy}
-          className="flex items-center gap-1.5 rounded-md border border-zinc-700/80 bg-zinc-800/70 px-2.5 py-1 text-xs text-zinc-300 transition hover:bg-zinc-800"
+          className="flex items-center gap-1.5 rounded-lg border border-[#2C2D3A] bg-[#171821] px-2.5 py-1 text-xs text-zinc-300 transition hover:bg-zinc-800"
         >
           {copied ? (
             <>
