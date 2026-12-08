@@ -5,12 +5,11 @@ import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
+  Check,
   CheckCircle2,
-  Cpu,
+  ChevronRight,
   EyeOff,
   Loader2,
-  Play,
-  ShieldCheck,
   Sparkles,
   Terminal,
   Trophy,
@@ -54,126 +53,108 @@ function ExecutionProgressView({
         : "Python";
 
   const stages = [
-    {
-      label:
-        language === "java"
-          ? "Compiling Java source"
-          : `Preparing ${langLabel} runtime`,
-      icon: Cpu,
-    },
-    {
-      label: isSubmit
-        ? "Running visible & hidden suite"
-        : "Running visible test cases",
-      icon: Play,
-    },
-    {
-      label: isSubmit
-        ? "Verifying & recording submission"
-        : "Checking outputs & runtime",
-      icon: ShieldCheck,
-    },
+    language === "java" ? "Compile" : "Prepare",
+    isSubmit ? "Run full suite" : "Run test cases",
+    isSubmit ? "Record submission" : "Check outputs",
   ];
 
   const activeStage = elapsedMs < 1100 ? 0 : elapsedMs < 2600 ? 1 : 2;
   const elapsedSec = (elapsedMs / 1000).toFixed(1);
 
   return (
-    <div className="flex h-full flex-col justify-center px-5 py-4 text-xs animate-invaria-fade-up">
-      <div className="mx-auto w-full max-w-xl space-y-3.5">
-        {/* Header Row */}
+    <div className="flex h-full flex-col justify-between p-4 text-xs animate-invaria-fade-up">
+      {/* Top Status & Hairline Progress */}
+      <div className="space-y-3">
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="relative flex h-7 w-7 items-center justify-center rounded-lg border border-[#A9DFD8]/30 bg-[#A9DFD8]/10 text-[#A9DFD8]">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#A9DFD8] animate-ping" />
-              <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-[#A9DFD8]" />
+          <div className="flex items-center gap-2">
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#A9DFD8]" />
+            <span className="font-semibold text-[#F4F5F7]">
+              {isSubmit ? "Evaluating submission" : "Running test cases"}
             </span>
-            <div>
-              <p className="font-semibold text-zinc-100">
-                {isSubmit ? "Evaluating Submission" : "Executing Test Cases"}
-              </p>
-              <p className="text-[11px] text-zinc-400">
-                {stages[activeStage].label}...
-              </p>
-            </div>
           </div>
 
-          <div className="flex items-center gap-2 font-mono text-[11px]">
-            <span className="rounded-md border border-zinc-700 bg-zinc-800/80 px-2 py-0.5 text-[10px] font-semibold uppercase text-zinc-300">
+          <div className="flex items-center gap-2 font-mono text-[11px] text-[#87888C]">
+            <span className="rounded border border-[#2C2D3A] bg-[#21222D] px-1.5 py-0.5 text-[10px] uppercase text-[#F4F5F7]">
               {langLabel}
             </span>
             <span className="tabular-nums text-[#A9DFD8]">{elapsedSec}s</span>
           </div>
         </div>
 
-        {/* Animated Shimmer Progress Track */}
-        <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+        {/* Hairline Invaria Mint Progress Bar */}
+        <div className="relative h-[3px] w-full overflow-hidden rounded-full bg-[#2B2B36]">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-[#A9DFD8] via-[#20AEF3] to-[#A9DFD8] transition-all duration-500 ease-out"
+            className="h-full rounded-full bg-[#A9DFD8] transition-all duration-500 ease-out"
             style={{
               width:
-                activeStage === 0 ? "36%" : activeStage === 1 ? "72%" : "92%",
+                activeStage === 0 ? "32%" : activeStage === 1 ? "68%" : "90%",
             }}
           />
-          <div className="animate-invaria-shimmer pointer-events-none absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent" />
+          <div className="animate-invaria-shimmer pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent" />
         </div>
 
-        {/* 3-Stage Stepper */}
-        <div className="grid grid-cols-3 gap-2">
-          {stages.map((stage, idx) => {
-            const Icon = stage.icon;
+        {/* Minimal Inline Stage Breadcrumb */}
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+          {stages.map((label, idx) => {
             const isDone = idx < activeStage;
             const isCurrent = idx === activeStage;
-
             return (
-              <div
-                key={stage.label}
-                className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 transition-all duration-300 ${
-                  isCurrent
-                    ? "border-[#A9DFD8]/40 bg-[#A9DFD8]/10 text-zinc-100"
-                    : isDone
-                      ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300"
-                      : "border-zinc-800 bg-zinc-900/50 text-zinc-500"
-                }`}
-              >
-                {isDone ? (
-                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                ) : isCurrent ? (
-                  <Icon className="h-3.5 w-3.5 shrink-0 animate-pulse text-[#A9DFD8]" />
-                ) : (
-                  <Icon className="h-3.5 w-3.5 shrink-0 opacity-60" />
+              <div key={label} className="flex items-center gap-1.5">
+                {idx > 0 && (
+                  <ChevronRight className="h-3 w-3 text-[#2C2D3A]" />
                 )}
-                <span className="truncate text-[11px] font-medium">
-                  {stage.label}
+                <span
+                  className={`inline-flex items-center gap-1 transition-colors ${
+                    isCurrent
+                      ? "font-medium text-[#F4F5F7]"
+                      : isDone
+                        ? "text-[#A9DFD8]"
+                        : "text-[#87888C]/70"
+                  }`}
+                >
+                  {isDone ? (
+                    <Check className="h-3 w-3 text-[#A9DFD8]" />
+                  ) : (
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        isCurrent
+                          ? "animate-pulse bg-[#A9DFD8]"
+                          : "bg-[#2C2D3A]"
+                      }`}
+                    />
+                  )}
+                  {label}
                 </span>
               </div>
             );
           })}
         </div>
+      </div>
 
-        {/* Animated Test Case Pills Skeleton */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {["Case 1", "Case 2", "Case 3", ...(isSubmit ? ["Hidden Suite"] : [])].map(
-              (label, idx) => (
-                <span
-                  key={label}
-                  style={{ animationDelay: `${idx * 160}ms` }}
-                  className="inline-flex animate-pulse items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900/70 px-2 py-0.5 text-[10px] font-medium text-zinc-400"
-                >
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#20AEF3]" />
-                  {label}
-                </span>
-              )
-            )}
-          </div>
-
-          {elapsedMs >= 7000 && (
-            <span className="text-[10px] text-zinc-400 animate-invaria-fade-up">
-              Warming up execution environment — almost ready...
-            </span>
+      {/* Native-Matched Test Case Skeleton Strip */}
+      <div className="space-y-2.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {["Case 1", "Case 2", "Case 3", ...(isSubmit ? ["Hidden"] : [])].map(
+            (label, idx) => (
+              <span
+                key={label}
+                style={{ animationDelay: `${idx * 150}ms` }}
+                className="inline-flex animate-pulse items-center gap-1.5 rounded-md border border-[#2C2D3A] bg-[#21222D] px-2.5 py-1 text-[11px] font-medium text-[#87888C]"
+              >
+                <span className="h-1.5 w-1.5 rounded-full bg-[#A9DFD8]/50" />
+                {label}
+              </span>
+            )
           )}
+        </div>
+
+        <div className="flex items-center justify-between rounded-lg border border-[#2C2D3A] bg-[#171821] px-3 py-2 font-mono text-[11px] text-[#87888C]">
+          <span className="truncate">
+            {elapsedMs >= 7000
+              ? "Warming up execution environment..."
+              : `${stages[activeStage]}...`}
+          </span>
+          <span className="ml-3 h-2 w-16 animate-pulse rounded bg-[#2B2B36]" />
         </div>
       </div>
     </div>
