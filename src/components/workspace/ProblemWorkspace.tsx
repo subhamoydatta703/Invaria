@@ -1012,6 +1012,7 @@ export function ProblemWorkspace({
             <TestResultsPanel
               result={execResult}
               running={running}
+              language={language}
               lastMode={lastMode}
               attemptStatus={lastAttemptStatus}
               twinProblem={twinProblem}

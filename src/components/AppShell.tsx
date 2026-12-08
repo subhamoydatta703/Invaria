@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Show, UserButton } from "@clerk/nextjs";
 import {
+  ArrowUpRight,
   Layers,
   LayoutDashboard,
   Moon,
@@ -154,15 +155,44 @@ export function AppShell({
           })}
         </nav>
 
-        {/* Bottom Curriculum Info */}
-        {!collapsed && (
+        {/* Bottom Curriculum Info & Attribution */}
+        {!collapsed ? (
           <div className="border-t border-[#2C2D3A]/70 p-3">
-            <div className="rounded-xl bg-[#21222D] px-3.5 py-2.5 text-[11px] text-[#87888C]">
+            <div className="rounded-xl border border-[#2C2D3A]/70 bg-[#21222D] px-3.5 py-2.5 text-[11px] text-[#87888C]">
               <p className="font-semibold text-white">16 Patterns · 189 Reps</p>
               <p className="mt-0.5 font-mono text-[10px] text-[#A9DFD8]">
                 Java · TypeScript · Python
               </p>
+              <div className="mt-2.5 border-t border-[#2C2D3A]/70 pt-2">
+                <a
+                  href="https://subhamoydatta.vercel.app/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group flex items-center justify-between gap-1 text-[11px] text-[#87888C] transition hover:text-white"
+                >
+                  <span className="leading-snug">
+                    Engineered by{" "}
+                    <span className="block text-xs font-semibold text-[#A9DFD8] group-hover:underline">
+                      Subhamoy Datta
+                    </span>
+                  </span>
+                  <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#87888C] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#A9DFD8]" />
+                </a>
+              </div>
             </div>
+          </div>
+        ) : (
+          <div className="border-t border-[#2C2D3A]/70 p-2.5">
+            <a
+              href="https://subhamoydatta.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Engineered by Subhamoy Datta"
+              aria-label="Engineered by Subhamoy Datta"
+              className="flex h-10 w-full items-center justify-center rounded-xl border border-[#2C2D3A]/70 bg-[#21222D] font-mono text-[11px] font-bold text-[#A9DFD8] transition hover:border-[#A9DFD8]/50"
+            >
+              SD
+            </a>
           </div>
         )}
       </aside>
@@ -247,6 +277,29 @@ export function AppShell({
 
         {/* Page Content */}
         <div className="min-w-0 flex-1">{children}</div>
+
+        {/* Subtle App Footer (visible on mobile & desktop across non-workspace views) */}
+        {!isWorkspacePage && (
+          <footer className="border-t border-[#2C2D3A]/60 px-4 py-3 sm:px-6">
+            <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 text-xs text-[#87888C] sm:flex-row">
+              <span>Invaria · Pattern-Wise DSA Mastery</span>
+              <a
+                href="https://subhamoydatta.vercel.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center gap-1.5 rounded-lg border border-[#2C2D3A] bg-[#21222D] px-3 py-1.5 text-xs text-[#87888C] transition hover:border-[#A9DFD8]/60 hover:text-white sm:text-[13px]"
+              >
+                <span>
+                  Engineered by{" "}
+                  <span className="font-semibold text-[#A9DFD8]">
+                    Subhamoy Datta
+                  </span>
+                </span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-[#A9DFD8] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </a>
+            </div>
+          </footer>
+        )}
       </div>
 
       {/* Mobile Bottom Navigation */}
