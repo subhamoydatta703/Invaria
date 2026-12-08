@@ -1,0 +1,833 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  History,
+  Lightbulb,
+  Lock,
+  NotebookPen,
+  Pause,
+  Play,
+  RotateCcw,
+  Send,
+  Sparkles,
+  Unlock,
+} from "lucide-react";
+import type {
+  ExampleItem,
+  ExecutionResult,
+  HintItem,
+  Language,
+  SolveStatus,
+  StarterCodeMap,
+} from "@/types/dsa";
+import { AiTutorPanel, type UiAiMessage } from "./AiTutorPanel";
+import { TestResultsPanel } from "./TestResultsPanel";
+
+const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-full items-center justify-center bg-[#1e1e1e] text-xs text-zinc-500">
+      Loading editor...
+    </div>
+  ),
+});
+
+export interface WorkspaceAttempt {
+  id: string;
+  language: string;
+  code: string;
+  status: string;
+  passedTests: number;
+  totalTests: number;
+  runtimeMs: number;
+  createdAt: string;
+}
+
+export interface ProblemWorkspaceProps {
+  problem: {
+    slug: string;
+    title: string;
+    difficulty: string;
+    leetcodeNumber: number | null;
+    leetcodeUrl: string | null;
+    statementMd: string;
+    constraints: string[];
+    examples: ExampleItem[];
+    hints: HintItem[];
+    starterCode: StarterCodeMap;
+    timeComplexity: string;
+    spaceComplexity: string;
+    pattern: {
+      slug: string;
+      name: string;
+      mentalModel: string;
+    };
+  };
+  twinProblem: { slug: string; title: string } | null;
+  initialProgress: {
+    status: SolveStatus;
+    savedCode: Partial<Record<Language, string>>;
+    scratchpadNotes: string;
+    struggleSeconds: number;
+    hintsUnlocked: number;
+    aiMessagesCount: number;
+  };
+  initialMessages: UiAiMessage[];
+  initialAttempts: WorkspaceAttempt[];
+}
+
+type LeftTab = "problem" | "scratchpad" | "hints" | "ai" | "submissions";
+
+const MONACO_LANG: Record<Language, string> = {
+  java: "java",
+  typescript: "typescript",
+  python: "python",
+};
+
+function formatClock(totalSeconds: number): string {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+
+export function ProblemWorkspace({
+  problem,
+  twinProblem,
+  initialProgress,
+  initialMessages,
+  initialAttempts,
+}: ProblemWorkspaceProps) {
+  const [leftTab, setLeftTab] = useState<LeftTab>("problem");
+  const [language, setLanguage] = useState<Language>("java");
+  const [codeByLang, setCodeByLang] = useState<Record<Language, string>>({
+    java: initialProgress.savedCode.java || problem.starterCode.java,
+    typescript:
+      initialProgress.savedCode.typescript || problem.starterCode.typescript,
+    python: initialProgress.savedCode.python || problem.starterCode.python,
+  });
+
+  // Step 2: Pen & paper companion checklist + scratchpad
+  const [scratchpad, setScratchpad] = useState(initialProgress.scratchpadNotes);
+  const [checklist, setChecklist] = useState({
+    constraints: false,
+    bruteForce: false,
+    invariant: false,
+    edgeCases: false,
+  });
+  const [savedNotice, setSavedNotice] = useState(false);
+
+  // Step 3: Struggle Timer (30m or 45m target)
+  const [timerTargetMins, setTimerTargetMins] = useState<30 | 45>(30);
+  const [struggleSeconds, setStruggleSeconds] = useState(
+    initialProgress.struggleSeconds
+  );
+  const [timerRunning, setTimerRunning] = useState(false);
+  const unsyncedDeltaRef = useRef(0);
+
+  // Steps 4–5: Progressive Hints
+  const [hintsUnlocked, setHintsUnlocked] = useState(
+    initialProgress.hintsUnlocked
+  );
+  const [confirmEarlyHint, setConfirmEarlyHint] = useState(false);
+
+  // Mastery status & execution state
+  const [status, setStatus] = useState<SolveStatus>(initialProgress.status);
+  const [aiUsedCount, setAiUsedCount] = useState(
+    initialProgress.aiMessagesCount
+  );
+  const [running, setRunning] = useState(false);
+  const [lastMode, setLastMode] = useState<"run" | "submit" | null>(null);
+  const [lastAttemptStatus, setLastAttemptStatus] = useState<string | null>(
+    null
+  );
+  const [execResult, setExecResult] = useState<ExecutionResult | null>(null);
+  const [attempts, setAttempts] = useState<WorkspaceAttempt[]>(initialAttempts);
+
+  const currentCode = codeByLang[language];
+
+  const syncProgress = useCallback(
+    async (extra?: {
+      scratchpadNotes?: string;
+      hintsUnlocked?: number;
+      studySecondsDelta?: number;
+      code?: string;
+      language?: Language;
+    }) => {
+      try {
+        await fetch("/api/progress", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            problemSlug: problem.slug,
+            struggleSeconds,
+            ...extra,
+          }),
+        });
+      } catch {
+        // Silent background save
+      }
+    },
+    [problem.slug, struggleSeconds]
+  );
+
+  // Struggle Timer tick + 30s background sync to DailyActivity
+  useEffect(() => {
+    if (!timerRunning) return;
+    const interval = setInterval(() => {
+      setStruggleSeconds((prev) => prev + 1);
+      unsyncedDeltaRef.current += 1;
+      if (unsyncedDeltaRef.current >= 30) {
+        const delta = unsyncedDeltaRef.current;
+        unsyncedDeltaRef.current = 0;
+        syncProgress({ studySecondsDelta: delta });
+      }
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [timerRunning, syncProgress]);
+
+  // Flush unsynced study seconds on pause or unmount
+  useEffect(() => {
+    return () => {
+      if (unsyncedDeltaRef.current > 0) {
+        const delta = unsyncedDeltaRef.current;
+        unsyncedDeltaRef.current = 0;
+        fetch("/api/progress", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            problemSlug: problem.slug,
+            studySecondsDelta: delta,
+          }),
+          keepalive: true,
+        }).catch(() => {});
+      }
+    };
+  }, [problem.slug]);
+
+  const handleSaveScratchpad = async () => {
+    await syncProgress({ scratchpadNotes: scratchpad });
+    setSavedNotice(true);
+    setTimeout(() => setSavedNotice(false), 1500);
+  };
+
+  const handleUnlockNextHint = async () => {
+    const nextTier = Math.min(hintsUnlocked + 1, problem.hints.length);
+    // Gentle safeguard if < 15 mins into solo struggle
+    if (struggleSeconds < 15 * 60 && !confirmEarlyHint && hintsUnlocked === 0) {
+      setConfirmEarlyHint(true);
+      return;
+    }
+    setConfirmEarlyHint(false);
+    setHintsUnlocked(nextTier);
+    await syncProgress({ hintsUnlocked: nextTier });
+  };
+
+  const handleExecute = async (mode: "run" | "submit") => {
+    if (running) return;
+    setRunning(true);
+    setLastMode(mode);
+
+    // Flush any pending timer delta
+    if (unsyncedDeltaRef.current > 0) {
+      const delta = unsyncedDeltaRef.current;
+      unsyncedDeltaRef.current = 0;
+      await syncProgress({ studySecondsDelta: delta });
+    }
+
+    try {
+      const res = await fetch("/api/execute", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          problemSlug: problem.slug,
+          language,
+          code: currentCode,
+          mode,
+          struggleSeconds,
+          hintsUsedCount: hintsUnlocked,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Execution failed.");
+      }
+
+      setExecResult(data.execution);
+      setLastAttemptStatus(data.attemptStatus ?? null);
+      if (data.recordedStatus) {
+        setStatus(data.recordedStatus);
+      }
+
+      if (mode === "submit") {
+        setAttempts((prev) => [
+          {
+            id: `local-${Date.now()}`,
+            language,
+            code: currentCode,
+            status: data.attemptStatus,
+            passedTests: data.execution.passedCount,
+            totalTests: data.execution.totalCount,
+            runtimeMs: data.execution.totalRuntimeMs,
+            createdAt: new Date().toISOString(),
+          },
+          ...prev,
+        ]);
+      }
+    } catch (err) {
+      setExecResult({
+        provider: "local",
+        language,
+        compiled: false,
+        compileError: err instanceof Error ? err.message : "Execution error",
+        allPassed: false,
+        passedCount: 0,
+        totalCount: 0,
+        totalRuntimeMs: 0,
+        results: [],
+      });
+    } finally {
+      setRunning(false);
+    }
+  };
+
+  const lastErrorOrFailure = useMemo(() => {
+    if (!execResult) return undefined;
+    if (execResult.compileError) return `Compile error: ${execResult.compileError}`;
+    if (execResult.runtimeError) return `Runtime error: ${execResult.runtimeError}`;
+    const failed = execResult.results.find((r) => !r.passed);
+    if (!failed) return undefined;
+    return `Failed on ${failed.label}: input (${failed.inputDisplay}), expected ${JSON.stringify(
+      failed.expected
+    )}, got ${failed.error ? failed.error : JSON.stringify(failed.actual)}`;
+  }, [execResult]);
+
+  const targetSeconds = timerTargetMins * 60;
+  const timerProgressPct = Math.min(100, (struggleSeconds / targetSeconds) * 100);
+
+  return (
+    <div className="flex h-[calc(100vh-3.5rem)] flex-col overflow-hidden bg-zinc-950">
+      {/* Top Workspace Strip */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 bg-zinc-900/50 px-4 py-2">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <Link
+            href={`/patterns/${problem.pattern.slug}`}
+            className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1 text-xs text-zinc-400 transition hover:text-zinc-100"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            {problem.pattern.name}
+          </Link>
+
+          <h1 className="text-sm font-semibold text-zinc-100">
+            {problem.leetcodeNumber ? `${problem.leetcodeNumber}. ` : ""}
+            {problem.title}
+          </h1>
+
+          <span
+            className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium ${
+              problem.difficulty === "Easy"
+                ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+                : problem.difficulty === "Medium"
+                  ? "border-amber-500/20 bg-amber-500/10 text-amber-400"
+                  : "border-rose-500/20 bg-rose-500/10 text-rose-400"
+            }`}
+          >
+            {problem.difficulty}
+          </span>
+
+          {status !== "not_started" && (
+            <span
+              className={`rounded-full px-2 py-0.5 font-mono text-[10px] ${
+                status === "solved_solo"
+                  ? "bg-emerald-500/15 text-emerald-300"
+                  : status === "solved_with_hints" || status === "solved_with_ai"
+                    ? "bg-amber-500/15 text-amber-300"
+                    : "bg-zinc-800 text-zinc-400"
+              }`}
+            >
+              {status.replaceAll("_", " ")}
+            </span>
+          )}
+
+          {problem.leetcodeUrl && (
+            <a
+              href={problem.leetcodeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 text-[11px] text-zinc-400 hover:text-emerald-400"
+            >
+              LeetCode
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          )}
+        </div>
+
+        {/* Step 3 Struggle Timer */}
+        <div className="flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-2.5 py-1">
+          <Clock
+            className={`h-3.5 w-3.5 ${
+              timerRunning ? "text-emerald-400" : "text-zinc-500"
+            }`}
+          />
+          <span className="font-mono text-xs font-semibold text-zinc-100">
+            {formatClock(struggleSeconds)}
+          </span>
+          <span className="font-mono text-[10px] text-zinc-500">
+            / {timerTargetMins}m
+          </span>
+
+          <div className="hidden h-1.5 w-14 overflow-hidden rounded-full bg-zinc-800 sm:block">
+            <div
+              className="h-full bg-emerald-500 transition-all"
+              style={{ width: `${timerProgressPct}%` }}
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setTimerRunning((r) => !r)}
+            className="rounded bg-zinc-800 px-2 py-0.5 text-[11px] font-medium text-zinc-200 transition hover:bg-zinc-700"
+          >
+            {timerRunning ? (
+              <span className="inline-flex items-center gap-1">
+                <Pause className="h-3 w-3" /> Pause
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1">
+                <Play className="h-3 w-3" /> Focus
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setTimerTargetMins((m) => (m === 30 ? 45 : 30))}
+            title="Toggle 30m / 45m struggle goal"
+            className="rounded border border-zinc-800 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 hover:text-zinc-200"
+          >
+            {timerTargetMins === 30 ? "45m" : "30m"}
+          </button>
+        </div>
+      </div>
+
+      {/* Main Split Workspace */}
+      <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
+        {/* LEFT PANE: Problem / Scratchpad / Hints / AI Deep-Dive / Submissions */}
+        <div className="flex min-h-0 flex-col border-b border-zinc-800/80 lg:col-span-5 lg:border-r lg:border-b-0">
+          <div className="flex items-center gap-1 overflow-x-auto border-b border-zinc-800/80 bg-zinc-900/30 px-2 py-1.5">
+            {(
+              [
+                { id: "problem", label: "Problem", icon: BookOpen },
+                { id: "scratchpad", label: "Scratchpad", icon: NotebookPen },
+                {
+                  id: "hints",
+                  label: `Hints (${hintsUnlocked}/${problem.hints.length})`,
+                  icon: Lightbulb,
+                },
+                {
+                  id: "ai",
+                  label: `AI Tutor${aiUsedCount > 0 ? ` (${aiUsedCount})` : ""}`,
+                  icon: Sparkles,
+                },
+                {
+                  id: "submissions",
+                  label: `Runs (${attempts.length})`,
+                  icon: History,
+                },
+              ] as const
+            ).map((t) => {
+              const Icon = t.icon;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setLeftTab(t.id)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition ${
+                    leftTab === t.id
+                      ? "bg-zinc-800 text-zinc-100"
+                      : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="min-h-0 flex-1 overflow-y-auto p-4">
+            {leftTab === "problem" && (
+              <div className="space-y-5 text-sm leading-relaxed text-zinc-300">
+                <div className="whitespace-pre-wrap">{problem.statementMd}</div>
+
+                {problem.examples.length > 0 && (
+                  <div className="space-y-3">
+                    <h3 className="text-xs font-semibold tracking-wider text-zinc-400 uppercase">
+                      Examples
+                    </h3>
+                    {problem.examples.map((ex, i) => (
+                      <div
+                        key={i}
+                        className="rounded-lg border border-zinc-800 bg-zinc-900/60 p-3 font-mono text-xs"
+                      >
+                        <div>
+                          <span className="text-zinc-500">Input: </span>
+                          <span className="text-zinc-200">{ex.input}</span>
+                        </div>
+                        <div className="mt-1">
+                          <span className="text-zinc-500">Output: </span>
+                          <span className="text-emerald-300">{ex.output}</span>
+                        </div>
+                        {ex.explanation && (
+                          <div className="mt-1.5 font-sans text-zinc-400">
+                            {ex.explanation}
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {problem.constraints.length > 0 && (
+                  <div className="space-y-2">
+                    <h3 className="text-xs font-semibold tracking-wider text-zinc-400 uppercase">
+                      Constraints
+                    </h3>
+                    <ul className="list-disc space-y-1 pl-5 font-mono text-xs text-zinc-400">
+                      {problem.constraints.map((c, i) => (
+                        <li key={i}>{c}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                <div className="rounded-lg border border-zinc-800/80 bg-zinc-900/40 p-3 text-xs">
+                  <div className="flex items-center justify-between text-zinc-400">
+                    <span>Target Complexity</span>
+                    <span className="font-mono text-zinc-200">
+                      Time {problem.timeComplexity} · Space{" "}
+                      {problem.spaceComplexity}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {leftTab === "scratchpad" && (
+              <div className="flex h-full flex-col space-y-4">
+                <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-3">
+                  <p className="text-xs font-semibold text-zinc-200">
+                    Step 2: Pen-and-Paper Pre-Flight Checklist
+                  </p>
+                  <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                    {(
+                      [
+                        ["constraints", "Understood input bounds & edge cases"],
+                        ["bruteForce", "Wrote down brute-force complexity"],
+                        ["invariant", "Identified the pattern & key invariant"],
+                        ["edgeCases", "Dry-ran empty, single & duplicate cases"],
+                      ] as const
+                    ).map(([key, label]) => (
+                      <label
+                        key={key}
+                        className="flex cursor-pointer items-center gap-2 text-xs text-zinc-300"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checklist[key]}
+                          onChange={(e) =>
+                            setChecklist((prev) => ({
+                              ...prev,
+                              [key]: e.target.checked,
+                            }))
+                          }
+                          className="rounded border-zinc-700 bg-zinc-950 accent-emerald-500"
+                        />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-1 flex-col">
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <span className="text-xs font-medium text-zinc-400">
+                      Your Pattern Notes & Dry-Run Trace
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleSaveScratchpad}
+                      className="rounded bg-zinc-800 px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:bg-zinc-700"
+                    >
+                      {savedNotice ? "Saved ✓" : "Save Notes"}
+                    </button>
+                  </div>
+                  <textarea
+                    value={scratchpad}
+                    onChange={(e) => setScratchpad(e.target.value)}
+                    onBlur={handleSaveScratchpad}
+                    placeholder="Jot down your brute-force idea, pointer movement rules, recurrence relation, or edge cases..."
+                    className="min-h-[240px] flex-1 resize-none rounded-lg border border-zinc-800 bg-zinc-950 p-3 font-mono text-xs leading-relaxed text-zinc-200 outline-none focus:border-emerald-500/60"
+                  />
+                </div>
+              </div>
+            )}
+
+            {leftTab === "hints" && (
+              <div className="space-y-3">
+                <div className="rounded-lg border border-zinc-800 bg-zinc-900/40 p-3 text-xs text-zinc-400">
+                  <p className="font-medium text-zinc-200">
+                    Steps 4–5: Progressive Hint Ladder
+                  </p>
+                  <p className="mt-1">
+                    Unlock only one tier at a time, then return to pen & paper
+                    and try solving it yourself before unlocking the next tier.
+                  </p>
+                </div>
+
+                {problem.hints.map((hint) => {
+                  const unlocked = hint.tier <= hintsUnlocked;
+                  return (
+                    <div
+                      key={hint.tier}
+                      className={`rounded-xl border p-3.5 ${
+                        unlocked
+                          ? "border-amber-500/30 bg-amber-500/5"
+                          : "border-zinc-800 bg-zinc-900/40"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between text-xs font-semibold">
+                        <span
+                          className={
+                            unlocked ? "text-amber-300" : "text-zinc-500"
+                          }
+                        >
+                          Tier {hint.tier}: {hint.title}
+                        </span>
+                        {unlocked ? (
+                          <Unlock className="h-3.5 w-3.5 text-amber-400" />
+                        ) : (
+                          <Lock className="h-3.5 w-3.5 text-zinc-600" />
+                        )}
+                      </div>
+                      {unlocked ? (
+                        <p className="mt-2 text-xs leading-relaxed text-zinc-200">
+                          {hint.content}
+                        </p>
+                      ) : (
+                        <p className="mt-1.5 text-[11px] text-zinc-500">
+                          Locked — try solo first or unlock the next tier below.
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+
+                {hintsUnlocked < problem.hints.length && (
+                  <div className="space-y-2 pt-1">
+                    {confirmEarlyHint && (
+                      <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+                        You&apos;ve logged{" "}
+                        <span className="font-mono font-semibold">
+                          {formatClock(struggleSeconds)}
+                        </span>{" "}
+                        so far (under 15m). Unlocking a hint marks this attempt
+                        as Assisted and queues a Step 10 Twin. Click again to
+                        confirm.
+                      </div>
+                    )}
+                    <button
+                      type="button"
+                      onClick={handleUnlockNextHint}
+                      className="inline-flex items-center gap-2 rounded-lg border border-amber-500/40 bg-amber-500/15 px-3.5 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/25"
+                    >
+                      <Lightbulb className="h-3.5 w-3.5" />
+                      {confirmEarlyHint
+                        ? `Confirm: Unlock Tier ${hintsUnlocked + 1} Hint`
+                        : `Unlock Tier ${hintsUnlocked + 1} Hint`}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {leftTab === "ai" && (
+              <AiTutorPanel
+                problemSlug={problem.slug}
+                language={language}
+                userCode={currentCode}
+                hintsUnlocked={hintsUnlocked}
+                lastErrorOrFailure={lastErrorOrFailure}
+                initialMessages={initialMessages}
+                onAiUsed={() => setAiUsedCount((c) => c + 1)}
+              />
+            )}
+
+            {leftTab === "submissions" && (
+              <div className="space-y-2.5">
+                {attempts.length === 0 ? (
+                  <p className="text-xs text-zinc-500">
+                    No submissions yet. Hit Submit once your tests pass!
+                  </p>
+                ) : (
+                  attempts.map((att) => (
+                    <div
+                      key={att.id}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-900/50 p-3 text-xs"
+                    >
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <CheckCircle2
+                            className={`h-3.5 w-3.5 ${
+                              att.status === "solved_solo"
+                                ? "text-emerald-400"
+                                : att.status.startsWith("solved")
+                                  ? "text-amber-400"
+                                  : "text-rose-400"
+                            }`}
+                          />
+                          <span className="font-medium text-zinc-200">
+                            {att.status.replaceAll("_", " ")}
+                          </span>
+                          <span className="rounded bg-zinc-800 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400 uppercase">
+                            {att.language}
+                          </span>
+                        </div>
+                        <p className="mt-1 font-mono text-[11px] text-zinc-500">
+                          {att.passedTests}/{att.totalTests} passed ·{" "}
+                          {att.runtimeMs}ms
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const lang = att.language as Language;
+                          setLanguage(lang);
+                          setCodeByLang((prev) => ({
+                            ...prev,
+                            [lang]: att.code,
+                          }));
+                        }}
+                        className="rounded border border-zinc-700 px-2.5 py-1 text-[11px] text-zinc-300 hover:bg-zinc-800"
+                      >
+                        Load Code
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* RIGHT PANE: Monaco Editor + Test Runner */}
+        <div className="flex min-h-0 flex-col lg:col-span-7">
+          {/* Editor Toolbar */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 bg-zinc-900/40 px-3 py-1.5">
+            <div className="flex items-center gap-1">
+              {(["java", "typescript", "python"] as Language[]).map((lang) => (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => setLanguage(lang)}
+                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                    language === lang
+                      ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30"
+                      : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200"
+                  }`}
+                >
+                  {lang === "java"
+                    ? "Java"
+                    : lang === "typescript"
+                      ? "TypeScript"
+                      : "Python"}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  setCodeByLang((prev) => ({
+                    ...prev,
+                    [language]: problem.starterCode[language],
+                  }))
+                }
+                title="Reset to starter template"
+                className="inline-flex items-center gap-1 rounded-md border border-zinc-800 px-2 py-1 text-xs text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-200"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Reset
+              </button>
+
+              <button
+                type="button"
+                disabled={running}
+                onClick={() => handleExecute("run")}
+                className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-800 px-3 py-1 text-xs font-medium text-zinc-100 transition hover:bg-zinc-700 disabled:opacity-50"
+              >
+                <Play className="h-3 w-3 text-emerald-400" />
+                Run Tests
+              </button>
+
+              <button
+                type="button"
+                disabled={running}
+                onClick={() => handleExecute("submit")}
+                className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500 px-3.5 py-1 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400 disabled:opacity-50"
+              >
+                <Send className="h-3 w-3" />
+                Submit
+              </button>
+            </div>
+          </div>
+
+          {/* Code Editor */}
+          <div className="min-h-[260px] flex-1">
+            <MonacoEditor
+              height="100%"
+              language={MONACO_LANG[language]}
+              theme="vs-dark"
+              value={currentCode}
+              onChange={(val) =>
+                setCodeByLang((prev) => ({
+                  ...prev,
+                  [language]: val ?? "",
+                }))
+              }
+              options={{
+                minimap: { enabled: false },
+                fontSize: 13.5,
+                lineHeight: 22,
+                padding: { top: 12 },
+                scrollBeyondLastLine: false,
+                tabSize: language === "typescript" ? 2 : 4,
+                automaticLayout: true,
+              }}
+            />
+          </div>
+
+          {/* Test Results Drawer */}
+          <div className="h-[235px] shrink-0 border-t border-zinc-800 bg-zinc-900/40">
+            <TestResultsPanel
+              result={execResult}
+              running={running}
+              lastMode={lastMode}
+              attemptStatus={lastAttemptStatus}
+              twinProblem={twinProblem}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
