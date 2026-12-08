@@ -6,10 +6,13 @@ export interface AuthContext {
   clerkEnabled: boolean;
 }
 
+export function getClerkPublishableKey(): string {
+  return process.env.CLERK_PUBLISHABLE_KEY?.trim() || "";
+}
+
 export function isClerkConfigured(): boolean {
   return Boolean(
-    process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.trim() &&
-      process.env.CLERK_SECRET_KEY?.trim()
+    getClerkPublishableKey() && process.env.CLERK_SECRET_KEY?.trim()
   );
 }
 

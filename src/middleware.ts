@@ -27,7 +27,7 @@ export default clerkMiddleware(
 
     // Skip auth enforcement if Clerk keys aren't configured yet in local dev
     if (
-      !process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.trim() ||
+      !process.env.CLERK_PUBLISHABLE_KEY?.trim() ||
       !process.env.CLERK_SECRET_KEY?.trim()
     ) {
       return;
@@ -47,6 +47,9 @@ export default clerkMiddleware(
     }
   },
   {
+    publishableKey: process.env.CLERK_PUBLISHABLE_KEY?.trim() || undefined,
+    signInUrl: process.env.CLERK_SIGN_IN_URL || "/sign-in",
+    signUpUrl: process.env.CLERK_SIGN_UP_URL || "/sign-up",
     // Tolerate up to 90s local clock drift in dev; standard 5s in production
     clockSkewInMs: process.env.NODE_ENV === "development" ? 90_000 : 5_000,
   }
