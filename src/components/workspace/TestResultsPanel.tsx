@@ -119,7 +119,7 @@ export function TestResultsPanel({
         <div className="flex items-center gap-2 font-mono text-[11px] text-zinc-400">
           <span>{result.totalRuntimeMs} ms</span>
           <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] uppercase">
-            {result.provider} · {result.language}
+            {result.language}
           </span>
         </div>
       </div>

@@ -3,18 +3,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  Cpu,
   Flame,
   Layers,
   LayoutDashboard,
   PlusCircle,
+  SlidersHorizontal,
 } from "lucide-react";
+import { StudyDock } from "./StudyDock";
 
 const NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/patterns", label: "Patterns", icon: Layers },
-  { href: "/problems/new", label: "Add Problem", icon: PlusCircle },
-  { href: "/settings", label: "Engine & AI", icon: Cpu },
+  { href: "/problems/new", label: "Import Problem", icon: PlusCircle },
+  { href: "/settings", label: "Preferences", icon: SlidersHorizontal },
 ];
 
 export function Navbar() {
@@ -63,8 +64,9 @@ export function Navbar() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="hidden rounded-full border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 font-mono text-[11px] text-zinc-400 md:inline-flex">
+        <div className="flex items-center gap-2.5">
+          <StudyDock />
+          <span className="hidden rounded-full border border-zinc-800 bg-zinc-900/80 px-2.5 py-1 font-mono text-[11px] text-zinc-400 lg:inline-flex">
             Java · TS · Python
           </span>
         </div>

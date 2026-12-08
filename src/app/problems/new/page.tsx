@@ -10,18 +10,19 @@ export default async function NewProblemPage() {
   });
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 px-4 py-8 sm:px-6">
+    <main className="mx-auto max-w-3xl space-y-6 px-4 py-8 sm:px-6">
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-zinc-50">
-          Add Custom Problem
+          Import Problem by URL
         </h1>
         <p className="mt-1 text-sm text-zinc-400">
-          Expand any pattern with your own LeetCode problem, progressive hints,
-          and runnable Java / TypeScript / Python test cases.
+          Paste any LeetCode or NeetCode link — Invaria automatically builds the
+          progressive hints, Java / TypeScript / Python starter code, and
+          executable test cases for you.
         </p>
       </div>
 
-      <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-5">
+      <div className="rounded-xl border border-zinc-800 bg-zinc-900/50 p-6">
         <NewProblemForm patterns={patterns} />
       </div>
     </main>

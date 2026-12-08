@@ -1,15 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  Circle,
-  Compass,
-  ExternalLink,
-  Lightbulb,
-  Sparkles,
-} from "lucide-react";
+import { ArrowLeft, Compass, Lightbulb } from "lucide-react";
+import { PatternLadderClient } from "@/components/PatternLadderClient";
 import { PatternTemplateTabs } from "@/components/PatternTemplateTabs";
 import { prisma } from "@/lib/prisma";
 
@@ -94,97 +86,22 @@ export default async function PatternDetailPage({
         />
       </section>
 
-      {/* Problem Ladder */}
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold text-zinc-200">
-          Pattern Problem Ladder ({pattern.problems.length})
-        </h2>
-
-        <div className="space-y-2.5">
-          {pattern.problems.map((prob, idx) => {
-            const st = prob.progress?.status ?? "not_started";
-            return (
-              <div
-                key={prob.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-900/50 p-4 transition hover:border-zinc-700"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="mt-0.5">
-                    {st === "solved_solo" ? (
-                      <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                    ) : st === "solved_with_hints" ||
-                      st === "solved_with_ai" ? (
-                      <Sparkles className="h-4 w-4 text-amber-400" />
-                    ) : (
-                      <Circle className="h-4 w-4 text-zinc-600" />
-                    )}
-                  </div>
-
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs text-zinc-500">
-                        {idx + 1}.
-                      </span>
-                      <Link
-                        href={`/problems/${prob.slug}`}
-                        className="text-sm font-semibold text-zinc-100 hover:text-emerald-400"
-                      >
-                        {prob.title}
-                      </Link>
-                      {prob.leetcodeNumber && (
-                        <span className="font-mono text-[11px] text-zinc-500">
-                          LC #{prob.leetcodeNumber}
-                        </span>
-                      )}
-                      <span
-                        className={`rounded border px-1.5 py-0.5 font-mono text-[10px] ${
-                          prob.difficulty === "Easy"
-                            ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
-                            : prob.difficulty === "Medium"
-                              ? "border-amber-500/20 bg-amber-500/10 text-amber-400"
-                              : "border-rose-500/20 bg-rose-500/10 text-rose-400"
-                        }`}
-                      >
-                        {prob.difficulty}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-xs text-zinc-400">
-                      Target: {prob.timeComplexity} time · {prob.spaceComplexity}{" "}
-                      space
-                      {st !== "not_started" && (
-                        <span className="ml-2 text-zinc-500">
-                          · Status: {st.replaceAll("_", " ")}
-                        </span>
-                      )}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2">
-                  {prob.leetcodeUrl && (
-                    <a
-                      href={prob.leetcodeUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 rounded-md border border-zinc-800 px-2.5 py-1.5 text-xs text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-200"
-                    >
-                      LeetCode
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  )}
-                  <Link
-                    href={`/problems/${prob.slug}`}
-                    className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400"
-                  >
-                    Open Workspace
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
+      {/* Progressive Ladder with Search + Level Filter */}
+      <PatternLadderClient
+        problems={pattern.problems.map((p) => ({
+          id: p.id,
+          slug: p.slug,
+          title: p.title,
+          difficulty: p.difficulty,
+          subPattern: p.subPattern,
+          leetcodeNumber: p.leetcodeNumber,
+          leetcodeUrl: p.leetcodeUrl,
+          timeComplexity: p.timeComplexity,
+          spaceComplexity: p.spaceComplexity,
+          orderInPattern: p.orderInPattern,
+          status: p.progress?.status ?? "not_started",
+        }))}
+      />
     </main>
   );
 }

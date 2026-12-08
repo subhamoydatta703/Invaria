@@ -84,9 +84,6 @@ export function AiTutorPanel({
 }: AiTutorPanelProps) {
   const [messages, setMessages] = useState<UiAiMessage[]>(initialMessages);
   const [mode, setMode] = useState<AiMode>("intuition");
-  const [preferredProvider, setPreferredProvider] = useState<
-    "auto" | "groq" | "openrouter"
-  >("auto");
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -126,8 +123,6 @@ export function AiTutorPanel({
           userCode,
           hintsUnlocked,
           lastErrorOrFailure,
-          preferredProvider:
-            preferredProvider === "auto" ? undefined : preferredProvider,
         }),
       });
 
@@ -144,7 +139,9 @@ export function AiTutorPanel({
       onAiUsed();
     } catch (err) {
       setMessages((prev) => prev.filter((m) => m.id !== optimisticUser.id));
-      setError(err instanceof Error ? err.message : "AI request failed.");
+      setError(
+        "The AI tutor is currently unavailable. Please try again in a moment."
+      );
     } finally {
       setSending(false);
     }
@@ -169,21 +166,6 @@ export function AiTutorPanel({
           </div>
 
           <div className="flex items-center gap-1.5">
-            <select
-              value={preferredProvider}
-              onChange={(e) =>
-                setPreferredProvider(
-                  e.target.value as "auto" | "groq" | "openrouter"
-                )
-              }
-              title="AI provider preference"
-              className="rounded border border-zinc-800 bg-zinc-900 px-2 py-1 font-mono text-[10px] text-zinc-300 outline-none focus:border-emerald-500"
-            >
-              <option value="auto">Provider: Auto Fallback</option>
-              <option value="groq">Prefer: Groq</option>
-              <option value="openrouter">Prefer: OpenRouter Free</option>
-            </select>
-
             {messages.length > 0 && (
               <button
                 type="button"
@@ -266,11 +248,6 @@ export function AiTutorPanel({
                     </>
                   )}
                 </span>
-                {msg.provider && (
-                  <span className="rounded bg-zinc-900 px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
-                    {msg.provider} · {msg.model}
-                  </span>
-                )}
               </div>
               <div className="whitespace-pre-wrap break-words font-sans">
                 {msg.content}
