@@ -23,7 +23,7 @@ Invaria is designed around a disciplined, active-recall workflow:
 - **Multi-Language Code Engine** — Supports **Java** (default), **TypeScript**, and **Python** via a pluggable runner interface (`local` runner using your installed runtimes now; `Judge0`-ready for public deployment later).
 - **AI Deep-Dive Tutor** — Context-aware tutor powered by **Groq** with automatic fallback to **OpenRouter** free-tier models (or vice versa).
 - **Consistency & Mastery Tracking** — GitHub-style 365-day activity heatmap, solo vs. assisted solve tracking, and an automatic Step 10 Verification Queue.
-- **Zero-Setup Local Persistence** — Uses Node's built-in `node:sqlite` (`data/invaria.db`) with no external database required.
+- **Prisma ORM 7 + SQLite** — Type-safe schema & migrations (`data/invaria.db`) locally, ready to swap to PostgreSQL when publishing.
 
 ## Prerequisites
 
@@ -59,6 +59,6 @@ Invaria is designed around a disciplined, active-recall workflow:
 - **Framework:** Next.js 15 (App Router) + React 19 + TypeScript
 - **Styling:** Tailwind CSS v4
 - **Editor:** Monaco Editor
-- **Database:** SQLite (`node:sqlite`)
+- **Database:** Prisma ORM 7 + SQLite (`@prisma/adapter-better-sqlite3`)
 - **AI Providers:** Groq + OpenRouter (OpenAI-compatible fallback chain)
 - **Package Manager:** Bun
