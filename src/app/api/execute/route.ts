@@ -5,6 +5,8 @@ import { enforceRateLimit } from "@/lib/rate-limit";
 import { getCodeRunner } from "@/lib/runner";
 import type { DriverMeta, Language, SolveStatus, TestCase } from "@/types/dsa";
 
+export const maxDuration = 60;
+
 function getLocalDateKey(date = new Date()): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
