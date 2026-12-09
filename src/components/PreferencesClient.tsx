@@ -4,10 +4,13 @@ import { useEffect, useState } from "react";
 import { Check, CheckCircle2, Clock, Code2, Shield, Sparkles } from "lucide-react";
 import type { Language } from "@/types/dsa";
 
+export type EditorAssistMode = "practice" | "interview";
+
 export interface StudyPreferences {
   defaultLanguage: Language;
   defaultTimerMinutes: 30 | 45;
   hintGuardMinutes: number;
+  editorMode: EditorAssistMode;
 }
 
 const STORAGE_KEY = "invaria:study-preferences";
@@ -16,6 +19,7 @@ const DEFAULT_PREFS: StudyPreferences = {
   defaultLanguage: "java",
   defaultTimerMinutes: 30,
   hintGuardMinutes: 15,
+  editorMode: "practice",
 };
 
 export function PreferencesClient({
@@ -60,7 +64,7 @@ export function PreferencesClient({
           </h2>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1.5 block text-xs font-medium text-zinc-300">
               Primary Language
@@ -78,6 +82,25 @@ export function PreferencesClient({
               <option value="java">Java</option>
               <option value="typescript">TypeScript</option>
               <option value="python">Python</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-medium text-zinc-300">
+              Editor Assist Mode
+            </label>
+            <select
+              value={prefs.editorMode}
+              onChange={(e) =>
+                setPrefs((p) => ({
+                  ...p,
+                  editorMode: e.target.value as EditorAssistMode,
+                }))
+              }
+              className="w-full rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 outline-none focus:border-emerald-500"
+            >
+              <option value="practice">Practice (Syntax &amp; Stdlib Snippets)</option>
+              <option value="interview">Interview (Strict — No Suggestions)</option>
             </select>
           </div>
 
