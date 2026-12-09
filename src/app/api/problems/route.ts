@@ -1,5 +1,7 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/lib/auth";
+import { CURRICULUM_CACHE_TAG } from "@/lib/curriculum-cache";
 import { prisma } from "@/lib/prisma";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import type {
@@ -114,6 +116,8 @@ export async function POST(req: Request) {
         createdByUserId: userId,
       },
     });
+
+    revalidateTag(CURRICULUM_CACHE_TAG);
 
     return NextResponse.json({ problem: created }, { status: 201 });
   } catch (err) {

@@ -14,6 +14,7 @@ import {
   SoloMasteryGauge,
 } from "@/components/dashboard/DashboardCharts";
 import { getAuthContext } from "@/lib/auth";
+import { getCachedCurriculumSummary } from "@/lib/curriculum-cache";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -48,23 +49,33 @@ export default async function DashboardPage() {
   const { userId, email } = await getAuthContext();
   const activeUserId = userId ?? "local-dev-user";
 
-  const [patterns, activities] = await Promise.all([
-    prisma.pattern.findMany({
-      orderBy: { orderIndex: "asc" },
-      include: {
-        problems: {
-          orderBy: { orderInPattern: "asc" },
-          include: {
-            progress: { where: { userId: activeUserId }, take: 1 },
-          },
-        },
+  const [patterns, progressRows, activities] = await Promise.all([
+    getCachedCurriculumSummary(),
+    prisma.problemProgress.findMany({
+      where: { userId: activeUserId },
+      select: {
+        problemId: true,
+        status: true,
+        needsTwinVerification: true,
       },
     }),
     prisma.dailyActivity.findMany({
       where: { userId: activeUserId },
       orderBy: { date: "asc" },
+      select: {
+        date: true,
+        problemsAttempted: true,
+        problemsSolvedSolo: true,
+        problemsSolvedAssisted: true,
+        studySeconds: true,
+        submissionsCount: true,
+      },
     }),
   ]);
+
+  const progressByProblemId = new Map(
+    progressRows.map((row) => [row.problemId, row])
+  );
 
   let totalProblems = 0;
   let solvedSolo = 0;
@@ -78,7 +89,7 @@ export default async function DashboardPage() {
   for (const pat of patterns) {
     for (const prob of pat.problems) {
       totalProblems++;
-      const prog = prob.progress[0];
+      const prog = progressByProblemId.get(prob.id);
       const status = prog?.status ?? "not_started";
       if (status === "solved_solo") solvedSolo++;
       else if (status === "solved_with_hints" || status === "solved_with_ai") {
@@ -142,7 +153,7 @@ export default async function DashboardPage() {
 
   for (const pat of patterns) {
     for (const prob of pat.problems) {
-      const prog = prob.progress[0];
+      const prog = progressByProblemId.get(prob.id);
       if (prog?.needsTwinVerification && prob.twinProblemSlug) {
         const twin = problemLookup.get(prob.twinProblemSlug);
         if (twin && twin.status !== "solved_solo") {
@@ -163,8 +174,9 @@ export default async function DashboardPage() {
 
   const levelBars = patterns.slice(0, 6).map((pat) => ({
     label: pat.name.split(" ")[0],
-    solved: pat.problems.filter((p) => p.progress[0]?.status === "solved_solo")
-      .length,
+    solved: pat.problems.filter(
+      (p) => progressByProblemId.get(p.id)?.status === "solved_solo"
+    ).length,
     total: pat.problems.length,
   }));
 
@@ -307,12 +319,14 @@ export default async function DashboardPage() {
                 {topPatterns.map((pat, idx) => {
                   const accent = ROW_ACCENTS[idx % ROW_ACCENTS.length];
                   const total = pat.problems.length;
-                  const solved = pat.problems.filter(
-                    (p) =>
-                      p.progress[0]?.status === "solved_solo" ||
-                      p.progress[0]?.status === "solved_with_hints" ||
-                      p.progress[0]?.status === "solved_with_ai"
-                  ).length;
+                  const solved = pat.problems.filter((p) => {
+                    const st = progressByProblemId.get(p.id)?.status;
+                    return (
+                      st === "solved_solo" ||
+                      st === "solved_with_hints" ||
+                      st === "solved_with_ai"
+                    );
+                  }).length;
                   const pct =
                     total > 0 ? Math.round((solved / total) * 100) : 0;
 

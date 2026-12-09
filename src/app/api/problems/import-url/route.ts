@@ -1,6 +1,8 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { generateAiTutorReply } from "@/lib/ai/provider";
 import { getAuthenticatedUserId } from "@/lib/auth";
+import { CURRICULUM_CACHE_TAG } from "@/lib/curriculum-cache";
 import { prisma } from "@/lib/prisma";
 import { enforceRateLimit } from "@/lib/rate-limit";
 import type {
@@ -283,6 +285,8 @@ Return ONLY this exact JSON schema:
         createdByUserId: userId,
       },
     });
+
+    revalidateTag(CURRICULUM_CACHE_TAG);
 
     return NextResponse.json(
       {

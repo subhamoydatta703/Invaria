@@ -1,5 +1,6 @@
 import { PatternsCatalogClient } from "@/components/PatternsCatalogClient";
 import { getAuthContext } from "@/lib/auth";
+import { getCachedCurriculumSummary } from "@/lib/curriculum-cache";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -12,17 +13,17 @@ export default async function PatternsIndexPage({
   const [{ userId }, sp] = await Promise.all([getAuthContext(), searchParams]);
   const activeUserId = userId ?? "local-dev-user";
 
-  const patterns = await prisma.pattern.findMany({
-    orderBy: { orderIndex: "asc" },
-    include: {
-      problems: {
-        orderBy: { orderInPattern: "asc" },
-        include: {
-          progress: { where: { userId: activeUserId }, take: 1 },
-        },
-      },
-    },
-  });
+  const [patterns, progressRows] = await Promise.all([
+    getCachedCurriculumSummary(),
+    prisma.problemProgress.findMany({
+      where: { userId: activeUserId },
+      select: { problemId: true, status: true },
+    }),
+  ]);
+
+  const statusByProblemId = new Map(
+    progressRows.map((row) => [row.problemId, row.status])
+  );
 
   const serialized = patterns.map((pat) => ({
     id: pat.id,
@@ -40,7 +41,7 @@ export default async function PatternsIndexPage({
       timeComplexity: prob.timeComplexity,
       spaceComplexity: prob.spaceComplexity,
       orderInPattern: prob.orderInPattern,
-      status: prob.progress[0]?.status ?? "not_started",
+      status: statusByProblemId.get(prob.id) ?? "not_started",
     })),
   }));
 
