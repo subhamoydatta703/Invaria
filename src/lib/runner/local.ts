@@ -294,7 +294,21 @@ export interface RuntimeStatus {
   version: string;
 }
 
+const RUNTIME_CACHE_TTL_MS = 5 * 60_000;
+
+const globalRuntimeCache = globalThis as unknown as {
+  __invariaRuntimesCache?: {
+    expiresAt: number;
+    value: RuntimeStatus[];
+  };
+};
+
 export async function detectLocalRuntimes(): Promise<RuntimeStatus[]> {
+  const cached = globalRuntimeCache.__invariaRuntimesCache;
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.value;
+  }
+
   const checks: Array<{ name: string; cmd: string; args: string[] }> = [
     { name: "Java (javac)", cmd: process.env.JAVAC_BIN || "javac", args: ["-version"] },
     { name: "Java (java)", cmd: process.env.JAVA_BIN || "java", args: ["-version"] },
@@ -303,7 +317,7 @@ export async function detectLocalRuntimes(): Promise<RuntimeStatus[]> {
   ];
 
   const cwd = os.tmpdir();
-  return Promise.all(
+  const value = await Promise.all(
     checks.map(async (c) => {
       const res = await runProcess(c.cmd, c.args, cwd, 3000);
       const raw = (res.stdout || res.stderr).trim().split(/\r?\n/)[0] || "";
@@ -314,4 +328,11 @@ export async function detectLocalRuntimes(): Promise<RuntimeStatus[]> {
       };
     })
   );
+
+  globalRuntimeCache.__invariaRuntimesCache = {
+    expiresAt: Date.now() + RUNTIME_CACHE_TTL_MS,
+    value,
+  };
+
+  return value;
 }

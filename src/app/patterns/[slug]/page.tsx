@@ -4,6 +4,7 @@ import { ArrowLeft, Compass, Lightbulb } from "lucide-react";
 import { PatternLadderClient } from "@/components/PatternLadderClient";
 import { PatternTemplateTabs } from "@/components/PatternTemplateTabs";
 import { getAuthContext } from "@/lib/auth";
+import { getCachedPatternDetail } from "@/lib/curriculum-cache";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -13,25 +14,24 @@ export default async function PatternDetailPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
-  const { slug } = await params;
-  const { userId } = await getAuthContext();
+  const [{ slug }, { userId }] = await Promise.all([params, getAuthContext()]);
   const activeUserId = userId ?? "local-dev-user";
 
-  const pattern = await prisma.pattern.findUnique({
-    where: { slug },
-    include: {
-      problems: {
-        orderBy: { orderInPattern: "asc" },
-        include: {
-          progress: { where: { userId: activeUserId }, take: 1 },
-        },
-      },
-    },
-  });
+  const [pattern, progressRows] = await Promise.all([
+    getCachedPatternDetail(slug),
+    prisma.problemProgress.findMany({
+      where: { userId: activeUserId },
+      select: { problemId: true, status: true },
+    }),
+  ]);
 
   if (!pattern) {
     notFound();
   }
+
+  const statusByProblemId = new Map(
+    progressRows.map((row) => [row.problemId, row.status])
+  );
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
@@ -104,7 +104,7 @@ export default async function PatternDetailPage({
           timeComplexity: p.timeComplexity,
           spaceComplexity: p.spaceComplexity,
           orderInPattern: p.orderInPattern,
-          status: p.progress[0]?.status ?? "not_started",
+          status: statusByProblemId.get(p.id) ?? "not_started",
         }))}
       />
     </main>

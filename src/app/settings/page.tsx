@@ -19,6 +19,11 @@ export default async function SettingsPage() {
   let codeExecutionReady = false;
   if (runnerProvider === "judge0") {
     codeExecutionReady = Boolean(process.env.JUDGE0_API_URL?.trim());
+  } else if (runnerProvider === "remote") {
+    codeExecutionReady = Boolean(
+      process.env.REMOTE_RUNNER_URL?.trim() &&
+        process.env.REMOTE_RUNNER_SECRET?.trim()
+    );
   } else {
     const runtimes = await detectLocalRuntimes();
     codeExecutionReady = runtimes.some((r) => r.available);
