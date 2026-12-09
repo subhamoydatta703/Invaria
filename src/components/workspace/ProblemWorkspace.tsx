@@ -166,7 +166,9 @@ export function ProblemWorkspace({
     "practice"
   );
   const editorModeRef = useRef<"practice" | "interview">("practice");
-  editorModeRef.current = editorMode;
+  useEffect(() => {
+    editorModeRef.current = editorMode;
+  }, [editorMode]);
   const [struggleSeconds, setStruggleSeconds] = useState(
     initialProgress.struggleSeconds
   );

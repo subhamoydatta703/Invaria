@@ -8,6 +8,25 @@ interface SnippetDef {
   kind?: "snippet" | "method" | "property";
 }
 
+interface MonacoPositionLike {
+  lineNumber: number;
+  column: number;
+}
+
+interface MonacoModelLike {
+  getValue(): string;
+  getValueInRange(range: {
+    startLineNumber: number;
+    startColumn: number;
+    endLineNumber: number;
+    endColumn: number;
+  }): string;
+  getWordUntilPosition(position: MonacoPositionLike): {
+    startColumn: number;
+    endColumn: number;
+  };
+}
+
 // ==================== JAVA SNIPPETS & CONTEXTUAL MEMBERS ====================
 
 const JAVA_STANDALONE: SnippetDef[] = [
@@ -738,8 +757,19 @@ export function registerInvariaSnippets(
   registeredMonacos.add(monaco);
 
   // Give TypeScript IntelliSense awareness of ListNode & TreeNode
+  // (monaco.languages.typescript exists at runtime via @monaco-editor/react CDN,
+  //  but isn't declared on editor.api.d.ts's narrow Monaco type)
   try {
-    monaco.languages.typescript.typescriptDefaults.addExtraLib(
+    const tsLang = (
+      monaco.languages as unknown as {
+        typescript?: {
+          typescriptDefaults?: {
+            addExtraLib?: (content: string, filePath?: string) => void;
+          };
+        };
+      }
+    ).typescript;
+    tsLang?.typescriptDefaults?.addExtraLib?.(
       TS_DSA_AMBIENT_LIB,
       "file:///invaria-dsa-globals.d.ts"
     );
@@ -752,7 +782,10 @@ export function registerInvariaSnippets(
   for (const lang of langs) {
     monaco.languages.registerCompletionItemProvider(lang, {
       triggerCharacters: ["."],
-      provideCompletionItems(model, position) {
+      provideCompletionItems(
+        model: MonacoModelLike,
+        position: MonacoPositionLike
+      ) {
         if (!isPracticeModeGetter()) {
           return { suggestions: [] };
         }
