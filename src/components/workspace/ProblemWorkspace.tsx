@@ -8,6 +8,7 @@ import {
   BookOpen,
   CheckCircle2,
   Clock,
+  Code2,
   ExternalLink,
   History,
   Lightbulb,
@@ -17,9 +18,11 @@ import {
   Play,
   RotateCcw,
   Send,
+  ShieldCheck,
   Sparkles,
   Unlock,
 } from "lucide-react";
+import { registerInvariaSnippets } from "@/lib/editor/snippets";
 import type {
   AiMode,
   ExampleItem,
@@ -156,16 +159,21 @@ export function ProblemWorkspace({
   });
   const [savedNotice, setSavedNotice] = useState(false);
 
-  // Step 3: Struggle Timer (30m or 45m target) & early hint safeguard
+  // Step 3: Struggle Timer (30m or 45m target), early hint safeguard & editor assist mode
   const [timerTargetMins, setTimerTargetMins] = useState<30 | 45>(30);
   const [hintGuardMins, setHintGuardMins] = useState<number>(15);
+  const [editorMode, setEditorMode] = useState<"practice" | "interview">(
+    "practice"
+  );
+  const editorModeRef = useRef<"practice" | "interview">("practice");
+  editorModeRef.current = editorMode;
   const [struggleSeconds, setStruggleSeconds] = useState(
     initialProgress.struggleSeconds
   );
   const [timerRunning, setTimerRunning] = useState(false);
   const unsyncedDeltaRef = useRef(0);
 
-  // Load saved browser study preferences (language, timer target, hint safeguard)
+  // Load saved browser study preferences (language, timer target, hint safeguard, editor mode)
   useEffect(() => {
     try {
       const raw = localStorage.getItem("invaria:study-preferences");
@@ -174,6 +182,7 @@ export function ProblemWorkspace({
         defaultLanguage?: Language;
         defaultTimerMinutes?: 30 | 45;
         hintGuardMinutes?: number;
+        editorMode?: "practice" | "interview";
       };
       if (prefs.defaultLanguage && ["java", "typescript", "python"].includes(prefs.defaultLanguage)) {
         setLanguage(prefs.defaultLanguage);
@@ -184,10 +193,28 @@ export function ProblemWorkspace({
       if (typeof prefs.hintGuardMinutes === "number") {
         setHintGuardMins(prefs.hintGuardMinutes);
       }
+      if (prefs.editorMode === "practice" || prefs.editorMode === "interview") {
+        setEditorMode(prefs.editorMode);
+      }
     } catch {
       // Ignore storage errors
     }
   }, []);
+
+  const toggleEditorMode = () => {
+    const next = editorMode === "practice" ? "interview" : "practice";
+    setEditorMode(next);
+    try {
+      const raw = localStorage.getItem("invaria:study-preferences");
+      const prev = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+      localStorage.setItem(
+        "invaria:study-preferences",
+        JSON.stringify({ ...prev, editorMode: next })
+      );
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   // Steps 4–5: Progressive Hints
   const [hintsUnlocked, setHintsUnlocked] = useState(
@@ -921,6 +948,33 @@ export function ProblemWorkspace({
             <div className="flex items-center gap-2">
               <button
                 type="button"
+                onClick={toggleEditorMode}
+                title={
+                  editorMode === "practice"
+                    ? "Practice Mode: light syntax & stdlib snippets enabled. Click for strict Interview Mode."
+                    : "Interview Mode (Strict): all editor suggestions disabled. Click to re-enable Practice snippets."
+                }
+                className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium transition ${
+                  editorMode === "interview"
+                    ? "border-[#20AEF3]/40 bg-[#20AEF3]/15 text-[#20AEF3] hover:bg-[#20AEF3]/25"
+                    : "border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100"
+                }`}
+              >
+                {editorMode === "interview" ? (
+                  <>
+                    <ShieldCheck className="h-3 w-3" />
+                    Interview
+                  </>
+                ) : (
+                  <>
+                    <Code2 className="h-3 w-3 text-[#A9DFD8]" />
+                    Practice
+                  </>
+                )}
+              </button>
+
+              <button
+                type="button"
                 disabled={!hasTriedCode}
                 onClick={() =>
                   triggerAskAi(
@@ -989,6 +1043,18 @@ export function ProblemWorkspace({
               language={MONACO_LANG[language]}
               theme={editorTheme}
               value={currentCode}
+              beforeMount={(monaco) =>
+                registerInvariaSnippets(
+                  monaco,
+                  () => editorModeRef.current === "practice"
+                )
+              }
+              onMount={(_editor, monaco) =>
+                registerInvariaSnippets(
+                  monaco,
+                  () => editorModeRef.current === "practice"
+                )
+              }
               onChange={(val) =>
                 setCodeByLang((prev) => ({
                   ...prev,
@@ -1003,6 +1069,29 @@ export function ProblemWorkspace({
                 scrollBeyondLastLine: false,
                 tabSize: language === "typescript" ? 2 : 4,
                 automaticLayout: true,
+                quickSuggestions:
+                  editorMode === "practice"
+                    ? { other: true, comments: false, strings: false }
+                    : false,
+                suggestOnTriggerCharacters: editorMode === "practice",
+                snippetSuggestions:
+                  editorMode === "practice" ? "top" : "none",
+                wordBasedSuggestions:
+                  editorMode === "practice" ? "currentDocument" : "off",
+                parameterHints: { enabled: editorMode === "practice" },
+                tabCompletion: editorMode === "practice" ? "on" : "off",
+                suggest: {
+                  showSnippets: editorMode === "practice",
+                  showKeywords: editorMode === "practice",
+                  showWords: editorMode === "practice",
+                  showMethods: editorMode === "practice",
+                  showFunctions: editorMode === "practice",
+                  showProperties: editorMode === "practice",
+                  showFields: editorMode === "practice",
+                  showVariables: editorMode === "practice",
+                  showClasses: editorMode === "practice",
+                  showConstants: editorMode === "practice",
+                },
               }}
             />
           </div>
