@@ -41,6 +41,19 @@ async function main() {
   const client = createClient({ url: url!, authToken });
   console.log("Applying schema & indexes to Turso...");
   await client.executeMultiple(idempotentSql);
+
+  // Ensure incremental columns exist on already-created tables
+  const progressCols = await client.execute(`PRAGMA table_info("ProblemProgress");`);
+  const hasCustomVideoUrl = progressCols.rows.some(
+    (row) => row.name === "customVideoUrl"
+  );
+  if (!hasCustomVideoUrl) {
+    console.log('Adding missing column "ProblemProgress"."customVideoUrl"...');
+    await client.execute(
+      `ALTER TABLE "ProblemProgress" ADD COLUMN "customVideoUrl" TEXT;`
+    );
+  }
+
   client.close();
   console.log("Turso schema & indexes are now in sync!");
 }
