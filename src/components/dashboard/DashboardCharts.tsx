@@ -6,7 +6,7 @@ export interface LevelBarItem {
 
 export function PatternLevelBars({ items }: { items: LevelBarItem[] }) {
   return (
-    <div className="flex h-full flex-col justify-between rounded-2xl bg-[#21222D] p-5">
+    <div className="flex h-full flex-col justify-between rounded-2xl border border-[#2C2D3A]/80 bg-[#21222D] p-5">
       <div className="flex items-center justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold text-white">Pattern Levels</h2>
@@ -87,7 +87,7 @@ export function SoloMasteryGauge({
   const angleDeg = -90 + (clamped / 100) * 180;
 
   return (
-    <div className="flex h-full flex-col justify-between rounded-2xl bg-[#21222D] p-5">
+    <div className="flex h-full flex-col justify-between rounded-2xl border border-[#2C2D3A]/80 bg-[#21222D] p-5">
       <div>
         <h2 className="text-sm font-semibold text-white">Solo Mastery</h2>
         <p className="mt-0.5 text-xs text-[#87888C]">Independent solve ratio</p>
@@ -190,7 +190,7 @@ export function ActivityWaveChart({
   const assisted = buildPath(assistedSeries);
 
   return (
-    <div className="flex h-full flex-col justify-between rounded-2xl bg-[#21222D] p-5">
+    <div className="flex h-full flex-col justify-between rounded-2xl border border-[#2C2D3A]/80 bg-[#21222D] p-5">
       <div className="flex items-center justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold text-white">7-Day Momentum</h2>

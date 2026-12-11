@@ -44,6 +44,7 @@ import {
   type PendingAiPrompt,
   type UiAiMessage,
 } from "./AiTutorPanel";
+import { SubmissionSuccessModal } from "./SubmissionSuccessModal";
 import { TestResultsPanel } from "./TestResultsPanel";
 import { VideoSolutionModal } from "./VideoSolutionModal";
 
@@ -247,6 +248,7 @@ export function ProblemWorkspace({
   const [attempts, setAttempts] = useState<WorkspaceAttempt[]>(initialAttempts);
   const [showApproach, setShowApproach] = useState(false);
   const [videoModalOpen, setVideoModalOpen] = useState(false);
+  const [celebrationOpen, setCelebrationOpen] = useState(false);
   const [customVideoUrl, setCustomVideoUrl] = useState<string | null>(
     initialProgress.customVideoUrl
   );
@@ -277,6 +279,11 @@ export function ProblemWorkspace({
     syncTheme();
     window.addEventListener("invaria-theme-change", syncTheme);
     return () => window.removeEventListener("invaria-theme-change", syncTheme);
+  }, []);
+
+  // Silently wake up the remote Render Docker runner while the user reads/codes
+  useEffect(() => {
+    fetch("/api/runner/warmup", { method: "POST" }).catch(() => {});
   }, []);
 
   const currentCode = codeByLang[language];
@@ -400,6 +407,9 @@ export function ProblemWorkspace({
       }
 
       if (mode === "submit") {
+        if (data.execution?.allPassed) {
+          setCelebrationOpen(true);
+        }
         setAttempts((prev) => [
           {
             id: `local-${Date.now()}`,
@@ -449,11 +459,11 @@ export function ProblemWorkspace({
   return (
     <div className="flex h-[calc(100vh-4rem)] flex-col overflow-hidden bg-[#171821]">
       {/* Top Workspace Strip */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800/80 bg-zinc-900/50 px-4 py-2">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#2C2D3A] bg-[#21222D]/70 px-4 py-2">
         <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href={`/patterns/${problem.pattern.slug}`}
-            className="inline-flex items-center gap-1 rounded-md border border-zinc-800 bg-zinc-900 px-2 py-1 text-xs text-zinc-400 transition hover:text-zinc-100"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#2C2D3A] bg-[#171821] px-2.5 py-1 text-xs text-[#87888C] transition hover:border-[#A9DFD8]/40 hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             {problem.pattern.name}
@@ -600,8 +610,8 @@ export function ProblemWorkspace({
       {/* Main Split Workspace */}
       <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12">
         {/* LEFT PANE: Problem / Scratchpad / Hints / AI Deep-Dive / Submissions */}
-        <div className="flex min-h-0 flex-col border-b border-zinc-800/80 lg:col-span-5 lg:border-r lg:border-b-0">
-          <div className="flex items-center gap-1 overflow-x-auto border-b border-zinc-800/80 bg-zinc-900/30 px-2 py-1.5">
+        <div className="flex min-h-0 flex-col border-b border-[#2C2D3A] lg:col-span-5 lg:border-r lg:border-b-0">
+          <div className="flex items-center gap-1 overflow-x-auto border-b border-[#2C2D3A] bg-[#21222D]/40 px-2 py-1.5">
             {(
               [
                 { id: "problem", label: "Problem", icon: BookOpen },
@@ -974,17 +984,17 @@ export function ProblemWorkspace({
         {/* RIGHT PANE: Monaco Editor + Test Runner */}
         <div className="flex min-h-0 flex-col lg:col-span-7">
           {/* Editor Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-800/80 bg-zinc-900/40 px-3 py-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2C2D3A] bg-[#21222D]/40 px-3 py-1.5">
             <div className="flex items-center gap-1">
               {(["java", "typescript", "python"] as Language[]).map((lang) => (
                 <button
                   key={lang}
                   type="button"
                   onClick={() => setLanguage(lang)}
-                  className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${
+                  className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                     language === lang
-                      ? "bg-emerald-500/15 text-emerald-300 ring-1 ring-emerald-500/30"
-                      : "text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200"
+                      ? "bg-[#A9DFD8]/15 text-[#A9DFD8] ring-1 ring-[#A9DFD8]/35"
+                      : "text-[#87888C] hover:bg-[#21222D] hover:text-white"
                   }`}
                 >
                   {lang === "java"
@@ -1005,10 +1015,10 @@ export function ProblemWorkspace({
                     ? "Practice Mode: light syntax & stdlib snippets enabled. Click for strict Interview Mode."
                     : "Interview Mode (Strict): all editor suggestions disabled. Click to re-enable Practice snippets."
                 }
-                className={`inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium transition ${
+                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
                   editorMode === "interview"
                     ? "border-[#20AEF3]/40 bg-[#20AEF3]/15 text-[#20AEF3] hover:bg-[#20AEF3]/25"
-                    : "border-zinc-800 bg-zinc-900 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100"
+                    : "border-[#2C2D3A] bg-[#171821] text-zinc-300 hover:border-[#A9DFD8]/40 hover:text-white"
                 }`}
               >
                 {editorMode === "interview" ? (
@@ -1069,9 +1079,9 @@ export function ProblemWorkspace({
                 type="button"
                 disabled={running}
                 onClick={() => handleExecute("run")}
-                className="inline-flex items-center gap-1.5 rounded-md border border-zinc-700 bg-zinc-800 px-3 py-1 text-xs font-medium text-zinc-100 transition hover:bg-zinc-700 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#2C2D3A] bg-[#21222D] px-3 py-1 text-xs font-medium text-white transition hover:border-[#A9DFD8]/50 disabled:opacity-50"
               >
-                <Play className="h-3 w-3 text-emerald-400" />
+                <Play className="h-3 w-3 text-[#A9DFD8]" />
                 Run Tests
               </button>
 
@@ -1079,7 +1089,7 @@ export function ProblemWorkspace({
                 type="button"
                 disabled={running}
                 onClick={() => handleExecute("submit")}
-                className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500 px-3.5 py-1 text-xs font-semibold text-zinc-950 transition hover:bg-emerald-400 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#A9DFD8] px-3.5 py-1 text-xs font-semibold text-[#171821] transition active:scale-[0.98] hover:opacity-90 disabled:opacity-50"
               >
                 <Send className="h-3 w-3" />
                 Submit
@@ -1148,7 +1158,7 @@ export function ProblemWorkspace({
           </div>
 
           {/* Test Results Drawer */}
-          <div className="h-[235px] shrink-0 border-t border-zinc-800 bg-zinc-900/40">
+          <div className="h-[235px] shrink-0 border-t border-[#2C2D3A] bg-[#21222D]/35">
             <TestResultsPanel
               result={execResult}
               running={running}
@@ -1170,6 +1180,21 @@ export function ProblemWorkspace({
         leetcodeNumber={problem.leetcodeNumber}
         customVideoUrl={customVideoUrl}
         onCustomVideoSaved={setCustomVideoUrl}
+      />
+
+      <SubmissionSuccessModal
+        open={celebrationOpen}
+        onClose={() => setCelebrationOpen(false)}
+        problemTitle={problem.title}
+        leetcodeNumber={problem.leetcodeNumber}
+        patternName={problem.pattern.name}
+        patternSlug={problem.pattern.slug}
+        attemptStatus={lastAttemptStatus}
+        result={execResult}
+        language={language}
+        struggleSeconds={struggleSeconds}
+        twinProblem={twinProblem}
+        onAskAi={triggerAskAi}
       />
     </div>
   );
