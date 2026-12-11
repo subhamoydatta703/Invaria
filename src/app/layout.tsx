@@ -1,8 +1,21 @@
 import type { Metadata } from "next";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { ClerkProvider } from "@clerk/nextjs";
 import { AppShell } from "@/components/AppShell";
 import { getClerkPublishableKey, isClerkConfigured } from "@/lib/auth";
 import "./globals.css";
+
+const fontSans = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const fontMono = JetBrains_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Invaria — Pattern-Wise DSA Mastery",
@@ -21,8 +34,12 @@ export default function RootLayout({
   const signUpUrl = process.env.CLERK_SIGN_UP_URL || "/sign-up";
 
   const bodyContent = (
-    <html lang="en" className="dark" suppressHydrationWarning>
-      <body className="min-h-screen bg-[#171821] text-[#F4F5F7] antialiased selection:bg-[#A9DFD8]/30 selection:text-[#A9DFD8]">
+    <html
+      lang="en"
+      className={`dark ${fontSans.variable} ${fontMono.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="min-h-screen bg-[#171821] font-sans text-[#F4F5F7] antialiased selection:bg-[#A9DFD8]/30 selection:text-[#A9DFD8]">
         <AppShell clerkEnabled={clerkEnabled}>{children}</AppShell>
       </body>
     </html>

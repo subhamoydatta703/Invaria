@@ -131,7 +131,7 @@ export function ActivityHeatmap({ activities }: ActivityHeatmapProps) {
   }, [activities]);
 
   return (
-    <div className="flex h-full flex-col justify-between rounded-2xl bg-[#21222D] p-5">
+    <div className="flex h-full flex-col justify-between rounded-2xl border border-[#2C2D3A]/80 bg-[#21222D] p-5">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-sm font-semibold text-white">

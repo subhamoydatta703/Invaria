@@ -9,7 +9,6 @@ import {
   Layers,
   Moon,
   ShieldCheck,
-  Sparkles,
   Sun,
   Timer,
 } from "lucide-react";
@@ -121,15 +120,6 @@ export function AuthLanding({ mode }: { mode: "sign-in" | "sign-up" }) {
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-hidden bg-[#171821] text-[#F4F5F7]">
-      {/* Subtle Ambient Background Glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 overflow-hidden"
-      >
-        <div className="absolute -top-40 -left-32 h-[420px] w-[420px] rounded-full bg-[#A9DFD8]/[0.07] blur-3xl" />
-        <div className="absolute top-1/3 -right-32 h-[380px] w-[380px] rounded-full bg-[#20AEF3]/[0.06] blur-3xl" />
-      </div>
-
       {/* Minimal Header — Brand + Theme Toggle Only */}
       <header className="relative z-10 shrink-0 border-b border-[#2C2D3A]/60 bg-[#171821]/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
@@ -175,12 +165,11 @@ export function AuthLanding({ mode }: { mode: "sign-in" | "sign-up" }) {
           {/* Left Column: Product Description */}
           <section className="space-y-4 lg:col-span-7">
             <div className="space-y-2.5">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#A9DFD8]/25 bg-[#A9DFD8]/10 px-2.5 py-0.5 text-[11px] font-semibold tracking-wide text-[#A9DFD8]">
-                <Sparkles className="h-3 w-3" />
+              <p className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#A9DFD8] uppercase">
                 Pattern-Wise Deliberate Practice
-              </div>
+              </p>
 
-              <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl lg:text-[34px] lg:leading-[1.15]">
+              <h1 className="text-2xl font-bold tracking-[-0.025em] text-white sm:text-3xl lg:text-[34px] lg:leading-[1.15]">
                 Master Data Structures &amp; Algorithms by{" "}
                 <span className="text-[#A9DFD8]">pattern</span>, not by
                 memorization.

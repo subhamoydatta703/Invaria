@@ -198,7 +198,7 @@ async function DashboardContent() {
     <main className="mx-auto max-w-[1400px] space-y-5 p-4 sm:p-6">
       {/* Row 1: Today's Mastery (8 cols) + Pattern Levels Bar Chart (4 cols) */}
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="rounded-2xl bg-[#21222D] p-5 lg:col-span-8">
+        <div className="rounded-2xl border border-[#2C2D3A]/80 bg-[#21222D] p-5 lg:col-span-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h1 className="text-base font-bold text-white">
@@ -301,7 +301,7 @@ async function DashboardContent() {
 
       {/* Row 2: Top Patterns Table (8 cols) + 7-Day Momentum Dual Wave Chart (4 cols) */}
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="rounded-2xl bg-[#21222D] p-5 lg:col-span-8">
+        <div className="rounded-2xl border border-[#2C2D3A]/80 bg-[#21222D] p-5 lg:col-span-8">
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-sm font-semibold text-white">
               Core Patterns Roadmap
@@ -315,19 +315,15 @@ async function DashboardContent() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-[#2C2D3A] text-[11px] font-medium text-[#87888C]">
-                  <th className="w-10 pb-3 pr-3 font-medium">#</th>
-                  <th className="pb-3 pr-4 font-medium">Pattern</th>
-                  <th className="w-44 pb-3 pr-4 font-medium">Mastery</th>
-                  <th className="hidden pb-3 pr-4 text-right font-medium sm:table-cell">
-                    Reps
-                  </th>
-                  <th className="w-20 pb-3 text-right font-medium">Progress</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#2C2D3A]/60">
+            <div className="min-w-[460px] text-xs">
+              <div className="grid grid-cols-[2.5rem_1fr_11rem_4rem_4.5rem] items-center gap-3 border-b border-[#2C2D3A] px-3 pb-3 text-[11px] font-medium text-[#87888C]">
+                <span>#</span>
+                <span>Pattern</span>
+                <span>Mastery</span>
+                <span className="text-right">Reps</span>
+                <span className="text-right">Progress</span>
+              </div>
+              <div className="mt-1.5 space-y-1">
                 {topPatterns.map((pat, idx) => {
                   const accent = ROW_ACCENTS[idx % ROW_ACCENTS.length];
                   const total = pat.problems.length;
@@ -343,47 +339,41 @@ async function DashboardContent() {
                     total > 0 ? Math.round((solved / total) * 100) : 0;
 
                   return (
-                    <tr
+                    <Link
                       key={pat.id}
-                      className="group transition hover:bg-[#171821]/50"
+                      href={`/patterns/${pat.slug}`}
+                      className="group grid grid-cols-[2.5rem_1fr_11rem_4rem_4.5rem] items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-[#171821]/50"
                     >
-                      <td className="py-3.5 pr-3 font-mono text-[#87888C] tabular-nums">
+                      <span className="font-mono text-[#87888C] tabular-nums">
                         {String(idx + 1).padStart(2, "0")}
-                      </td>
-                      <td className="py-3.5 pr-4">
-                        <Link
-                          href={`/patterns/${pat.slug}`}
-                          className="font-medium text-white transition group-hover:text-[#A9DFD8]"
-                        >
-                          {pat.name}
-                        </Link>
-                      </td>
-                      <td className="w-44 py-3.5 pr-4">
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#2B2B36]">
-                          <div
-                            className="h-full rounded-full transition-all"
-                            style={{
-                              width: `${Math.max(pct, solved > 0 ? 8 : 0)}%`,
-                              backgroundColor: accent.bar,
-                            }}
-                          />
-                        </div>
-                      </td>
-                      <td className="hidden py-3.5 pr-4 text-right font-mono text-[11px] text-[#87888C] tabular-nums sm:table-cell">
+                      </span>
+                      <span className="truncate font-medium text-white transition group-hover:text-[#A9DFD8]">
+                        {pat.name}
+                      </span>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#2B2B36]">
+                        <div
+                          className="h-full rounded-full transition-all"
+                          style={{
+                            width: `${Math.max(pct, solved > 0 ? 8 : 0)}%`,
+                            backgroundColor: accent.bar,
+                          }}
+                        />
+                      </div>
+                      <span className="text-right font-mono text-[11px] text-[#87888C] tabular-nums">
                         {solved}/{total}
-                      </td>
-                      <td className="py-3.5 text-right">
+                      </span>
+                      <div className="text-right">
                         <span
                           className={`inline-block min-w-[44px] rounded-md border px-2 py-0.5 text-center font-mono text-[11px] font-medium tabular-nums ${accent.badge}`}
                         >
                           {pct}%
                         </span>
-                      </td>
-                    </tr>
+                      </div>
+                    </Link>
                   );
                 })}
-              </tbody>
-            </table>
+              </div>
+            </div>
           </div>
         </div>
 
