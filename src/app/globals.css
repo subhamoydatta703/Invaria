@@ -55,7 +55,12 @@ body {
 /* ==================== LIGHT MODE COMPLETE HARMONIZATION ==================== */
 
 html.light .bg-\[\#171821\],
+html.light .bg-\[\#171821\]\/50,
+html.light .bg-\[\#171821\]\/60,
+html.light .bg-\[\#171821\]\/70,
+html.light .bg-\[\#171821\]\/80,
 html.light .bg-\[\#171821\]\/90,
+html.light .bg-\[\#171821\]\/95,
 html.light .bg-zinc-950,
 html.light .bg-zinc-950\/60,
 html.light .bg-zinc-950\/70,
@@ -65,6 +70,7 @@ html.light .bg-zinc-950\/90 {
 }
 
 html.light .bg-\[\#21222D\] .bg-\[\#171821\],
+html.light .bg-\[\#21222D\] .bg-\[\#171821\]\/70,
 html.light .bg-\[\#21222D\] .bg-zinc-950,
 html.light .bg-\[\#21222D\] .bg-zinc-950\/60 {
   background-color: #f8fafc !important;
@@ -74,14 +80,25 @@ html.light .bg-\[\#21222D\] .bg-zinc-950\/60 {
 html.light .bg-\[\#21222D\],
 html.light .bg-\[\#21222D\]\/95,
 html.light .bg-zinc-900,
-html.light .bg-zinc-900\/30,
-html.light .bg-zinc-900\/40,
-html.light .bg-zinc-900\/50,
-html.light .bg-zinc-900\/60,
 html.light .bg-zinc-900\/80,
 html.light .bg-zinc-900\/90 {
   background-color: #ffffff !important;
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+/* Soft recessed surfaces for translucent toolbars, tab bars & drawers in Light Mode */
+html.light .bg-\[\#21222D\]\/35,
+html.light .bg-\[\#21222D\]\/40,
+html.light .bg-\[\#21222D\]\/50,
+html.light .bg-\[\#21222D\]\/60,
+html.light .bg-\[\#21222D\]\/70,
+html.light .bg-\[\#21222D\]\/80,
+html.light .bg-zinc-900\/30,
+html.light .bg-zinc-900\/40,
+html.light .bg-zinc-900\/50,
+html.light .bg-zinc-900\/60 {
+  background-color: #f8fafc !important;
+  box-shadow: none;
 }
 
 html.light .bg-\[\#2B2B36\],
@@ -131,12 +148,15 @@ html.light .border-\[\#2C2D3A\],
 html.light .border-\[\#2C2D3A\]\/80,
 html.light .border-\[\#2C2D3A\]\/70,
 html.light .border-\[\#2C2D3A\]\/60,
+html.light .border-\[\#2C2D3A\]\/50,
+html.light .border-\[\#2C2D3A\]\/40,
 html.light .border-zinc-800,
 html.light .border-zinc-800\/80,
 html.light .border-zinc-700,
 html.light .border-zinc-600,
 html.light .ring-zinc-800,
 html.light .ring-\[\#2C2D3A\],
+html.light .divide-\[\#2C2D3A\] > :not(:first-child),
 html.light .divide-\[\#2C2D3A\]\/60 > :not(:first-child),
 html.light .divide-zinc-800\/70 > :not(:first-child),
 html.light .divide-zinc-800\/80 > :not(:first-child) {
@@ -241,6 +261,7 @@ html.light .hover\:bg-zinc-800:hover,
 html.light .hover\:bg-zinc-800\/60:hover,
 html.light .hover\:bg-zinc-700:hover,
 html.light .hover\:bg-\[\#21222D\]:hover,
+html.light .hover\:bg-\[\#171821\]:hover,
 html.light .hover\:bg-\[\#171821\]\/50:hover {
   background-color: #e2e8f0 !important;
   color: #0f172a !important;
