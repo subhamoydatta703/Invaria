@@ -22,7 +22,7 @@ bun.lockb
 *.key
 
 # SQLite database & local data
-data/
+/data/
 *.db
 *.db-journal
 *.db-wal

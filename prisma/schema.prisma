@@ -73,6 +73,7 @@ model ProblemProgress {
   bestLanguage          String?   // "java" | "typescript" | "python"
   savedCodeJson         String    @default("{}") // JSON Partial<Record<Language, string>>
   scratchpadNotes       String    @default("")
+  customVideoUrl        String?   // Per-user custom YouTube video URL override
   struggleSeconds       Int       @default(0)
   hintsUnlocked         Int       @default(0)
   aiMessagesCount       Int       @default(0)

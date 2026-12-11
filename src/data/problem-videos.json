@@ -1,0 +1,947 @@
+{
+  "3sum": {
+    "videoId": "cRBSOz49fQk",
+    "title": "3 Sum (LeetCode 15) | Full solution with examples and visuals | Interview Essential",
+    "channel": "Nikhil Lohia"
+  },
+  "add-two-numbers": {
+    "videoId": "KMS0WFxrsT8",
+    "title": "Add Two Numbers (LeetCode 2) | Full solution with diagrams | EASIEST EVER",
+    "channel": "Nikhil Lohia"
+  },
+  "assign-cookies": {
+    "videoId": "JW8fgvoxPTg",
+    "title": "Assign Cookies - Leetcode 455 - Python",
+    "channel": "NeetCodeIO"
+  },
+  "asteroid-collision": {
+    "videoId": "LN7KjRszjk4",
+    "title": "Asteroid Collision - Stack - Leetcode 735",
+    "channel": "NeetCode"
+  },
+  "backspace-string-compare": {
+    "videoId": "MGOjHoeMlsM",
+    "title": "Backspace String Compare (LeetCode 844) | Full solution with actual examples",
+    "channel": "Nikhil Lohia"
+  },
+  "balanced-binary-tree": {
+    "videoId": "QfJsau0ItOY",
+    "title": "Balanced Binary Tree - Leetcode 110 - Python",
+    "channel": "NeetCode"
+  },
+  "baseball-game": {
+    "videoId": "Id_tqGdsZQI",
+    "title": "Baseball Game - Leetcode 682 - Python",
+    "channel": "NeetCode"
+  },
+  "beautiful-arrangement": {
+    "videoId": "vhHrUeSdFGU",
+    "title": "Beautiful Arrangement | LeetCode 526 | C++, Java, Python",
+    "channel": "Knowledge Center"
+  },
+  "best-time-to-buy-and-sell-stock": {
+    "videoId": "E2-heUEnZKU",
+    "title": "Best Time To Buy & Sell Stock 1 (LeetCode 121) | Full solution with visuals and animation",
+    "channel": "Nikhil Lohia"
+  },
+  "best-time-to-buy-and-sell-stock-ii": {
+    "videoId": "WzbDX6-EozE",
+    "title": "Best Time To Buy & Sell Stock 2 (LeetCode 122) | Full solution with visuals and animation",
+    "channel": "Nikhil Lohia"
+  },
+  "binary-search-classic": {
+    "videoId": "s4DPM8ct1pI",
+    "title": "Binary Search - Leetcode 704 - Python",
+    "channel": "NeetCode"
+  },
+  "binary-tree-level-order": {
+    "videoId": "6ZnyEApgFYg",
+    "title": "Binary Tree Level Order Traversal - BFS - Leetcode 102",
+    "channel": "NeetCode"
+  },
+  "binary-tree-right-side-view": {
+    "videoId": "BnOjzXe6J-Y",
+    "title": "Binary Tree Right Side View (LeetCode 199) | Both Views with the thought process",
+    "channel": "Nikhil Lohia"
+  },
+  "bitwise-and-of-numbers-range": {
+    "videoId": "R3T0olAhUq0",
+    "title": "Bitwise AND of Numbers Range - Leetcode 201 - Python",
+    "channel": "NeetCodeIO"
+  },
+  "boats-to-save-people": {
+    "videoId": "PCGdb-46H_w",
+    "title": "Boats to Save People (LeetCode 881) | Full Solution with diagrams and visuals | Greedy",
+    "channel": "Nikhil Lohia"
+  },
+  "burst-balloons": {
+    "videoId": "VFskby7lUbw",
+    "title": "Burst Baloons - Dynamic Programming - Leetcode 312 - Python",
+    "channel": "NeetCode"
+  },
+  "camelcase-matching": {
+    "videoId": "ZmlQ3vgAOMo",
+    "title": "DP 34. Wildcard Matching | Recursive to 1D Array Optimisation 🔥",
+    "channel": "take U forward"
+  },
+  "can-place-flowers": {
+    "videoId": "ZGxqqjljpUI",
+    "title": "Can Place Flowers - Leetcode 605 - Python",
+    "channel": "NeetCode"
+  },
+  "capacity-to-ship-packages": {
+    "videoId": "f2qf4u_O2QE",
+    "title": "Capacity to Ship Packages Within D Days (LeetCode 1011) | Full Solution with visuals and animations",
+    "channel": "Nikhil Lohia"
+  },
+  "car-fleet": {
+    "videoId": "Pr6T-3yB9RM",
+    "title": "Car Fleet - Leetcode 853 - Python",
+    "channel": "NeetCode"
+  },
+  "cheapest-flights-within-k-stops": {
+    "videoId": "5eIK3zUdYmE",
+    "title": "Bellman-Ford - Cheapest Flights within K Stops - Leetcode 787 - Python",
+    "channel": "NeetCode"
+  },
+  "climbing-stairs": {
+    "videoId": "UUaMrNOvSqg",
+    "title": "Climbing Stairs (LeetCode 70) | Full solution with animations | Dynamic Easy",
+    "channel": "Nikhil Lohia"
+  },
+  "coin-change": {
+    "videoId": "NNcN5X1wsaw",
+    "title": "Coin Change (LeetCode 322) | Full solution with beautiful diagrams and visuals | Simplified",
+    "channel": "Nikhil Lohia"
+  },
+  "coin-change-ii": {
+    "videoId": "Mjy4hd2xgrs",
+    "title": "Coin Change 2 - Dynamic Programming Unbounded Knapsack - Leetcode 518 - Python",
+    "channel": "NeetCode"
+  },
+  "combination-sum": {
+    "videoId": "GBKI9VSKdGg",
+    "title": "Combination Sum - Backtracking - Leetcode 39 - Python",
+    "channel": "NeetCode"
+  },
+  "combination-sum-ii": {
+    "videoId": "FOyRpNUSFeA",
+    "title": "Combination Sum II - Leetcode 40 - Python",
+    "channel": "NeetCodeIO"
+  },
+  "combination-sum-iii": {
+    "videoId": "rP_K3WJnRR4",
+    "title": "Combination Sum iii | LeetCode 216 | C++, Java, Python",
+    "channel": "Knowledge Center"
+  },
+  "combinations": {
+    "videoId": "q0s6m7AiM7o",
+    "title": "Combinations - Leetcode 77 - Python",
+    "channel": "NeetCode"
+  },
+  "container-with-most-water": {
+    "videoId": "w7ftYsZtIbs",
+    "title": "Container With Maximum Water (LeetCode 11) | Full Solution with Visuals",
+    "channel": "Nikhil Lohia"
+  },
+  "contains-duplicate": {
+    "videoId": "0LIctkgJ2hQ",
+    "title": "Contains Duplicate (LeetCode 217) | Full solution with HashSet explanation",
+    "channel": "Nikhil Lohia"
+  },
+  "contains-duplicate-ii": {
+    "videoId": "ypn0aZ0nrL4",
+    "title": "Contains Duplicate II - Leetcode 219 - Python",
+    "channel": "NeetCodeIO"
+  },
+  "contiguous-array": {
+    "videoId": "NUQ5Ob_xUvg",
+    "title": "Contiguous Array (LeetCode 525) | Mathematical approach with diagrams and visuals | Intuition",
+    "channel": "Nikhil Lohia"
+  },
+  "continuous-subarray-sum": {
+    "videoId": "OKcrLfR-8mE",
+    "title": "Continuous Subarray Sum - Leetcode 523 - Python",
+    "channel": "NeetCode"
+  },
+  "count-good-nodes-in-binary-tree": {
+    "videoId": "7cp5imvDzl4",
+    "title": "Microsoft's Most Asked Question 2021 - Count Good Nodes in a Binary Tree - Leetcode 1448 - Python",
+    "channel": "NeetCode"
+  },
+  "counting-bits": {
+    "videoId": "RyBM56RIWrM",
+    "title": "Counting Bits - Dynamic Programming - Leetcode 338 - Python",
+    "channel": "NeetCode"
+  },
+  "counting-words-with-prefix": {
+    "videoId": "B26hW8fBMj0",
+    "title": "Counting Words With a Given Prefix - Leetcode 2185 - Python",
+    "channel": "NeetCodeIO"
+  },
+  "course-schedule": {
+    "videoId": "Oa4Srx9mDqs",
+    "title": "Course Schedule (LeetCode 207) | Interview Essential | BFS, Queue, Cycle in a directed graph",
+    "channel": "Nikhil Lohia"
+  },
+  "course-schedule-ii": {
+    "videoId": "Akt3glAwyfY",
+    "title": "Course Schedule II - Topological Sort - Leetcode 210",
+    "channel": "NeetCode"
+  },
+  "daily-temperatures": {
+    "videoId": "ekFs9Nb2RNQ",
+    "title": "Daily Temperatures (LeetCode 739) | Full solution with animations and examples",
+    "channel": "Nikhil Lohia"
+  },
+  "decode-string": {
+    "videoId": "E9qHRcQXmDk",
+    "title": "Decode Strings (LeetCode 394) | Full solution with animations and examples",
+    "channel": "Nikhil Lohia"
+  },
+  "delete-operation-for-two-strings": {
+    "videoId": "VSrsUkoG0bk",
+    "title": "Delete Operation for Two Strings | Live Coding with Explanation | Leetcode - 583",
+    "channel": "Algorithms Made Easy"
+  },
+  "diameter-of-binary-tree": {
+    "videoId": "zM9N_x_v_24",
+    "title": "Diameter of Binary Tree (LeetCode 543) | Full Solution with Examples",
+    "channel": "Nikhil Lohia"
+  },
+  "distinct-subsequences": {
+    "videoId": "-RDzMJ33nx8",
+    "title": "Distinct Subsequences - Dynamic Programming - Leetcode 115 - Python",
+    "channel": "NeetCode"
+  },
+  "edit-distance": {
+    "videoId": "HwDXH35lr0o",
+    "title": "Edit Distance (LeetCode 72) | Full step by step solution with thought process | Dynamic Programming",
+    "channel": "Nikhil Lohia"
+  },
+  "evaluate-reverse-polish-notation": {
+    "videoId": "iu0082c4HDE",
+    "title": "Evaluate Reverse Polish Notation - Leetcode 150 - Python",
+    "channel": "NeetCode"
+  },
+  "extra-characters-in-a-string": {
+    "videoId": "ONstwO1cD7c",
+    "title": "Extra Characters in a String - Leetcode 2707 - Python",
+    "channel": "NeetCodeIO"
+  },
+  "fibonacci-number": {
+    "videoId": "WuMTCaM2pk8",
+    "title": "Fibonacci Numbers Magic (LeetCode 509) | Full solution | Golden Ratio | Representation | Examples",
+    "channel": "Nikhil Lohia"
+  },
+  "find-all-anagrams-in-a-string": {
+    "videoId": "egPDpu26q0M",
+    "title": "Find all anagrams in a string (LeetCode 438) | Sliding window approach with animations",
+    "channel": "Nikhil Lohia"
+  },
+  "find-first-and-last-position": {
+    "videoId": "bvaYNDKp830",
+    "title": "First and Last Position of Element Sorted Array (LeetCode 34) | Full Solution",
+    "channel": "Nikhil Lohia"
+  },
+  "find-if-path-exists-in-graph": {
+    "videoId": "mbR1XSXidEE",
+    "title": "Find if Path Exists in Graph | Easiest Explanation | Microsoft | Leetcode 1971 | codestorywithMIK",
+    "channel": "codestorywithMIK"
+  },
+  "find-minimum-in-rotated-sorted-array": {
+    "videoId": "bkJeA7LnJww",
+    "title": "Find minimum in rotated sorted array (LeetCode 153) | Full solution with visuals | Divide & Conquer",
+    "channel": "Nikhil Lohia"
+  },
+  "find-the-duplicate-number": {
+    "videoId": "_n5MR8IxR6c",
+    "title": "Find the duplicate number (LeetCode 287) | Full solution with different methods",
+    "channel": "Nikhil Lohia"
+  },
+  "find-the-town-judge": {
+    "videoId": "QiGaxdUINJ8",
+    "title": "Find the Town Judge - Leetcode 997 - Python",
+    "channel": "NeetCodeIO"
+  },
+  "first-unique-character": {
+    "videoId": "rBENYgWy3xU",
+    "title": "First Unique Character in a String - Leetcode 387 - Python",
+    "channel": "NeetCodeIO"
+  },
+  "flood-fill": {
+    "videoId": "C-2_uSRli8o",
+    "title": "G-9. Flood Fill Algorithm | C++ | Java",
+    "channel": "take U forward"
+  },
+  "fruit-into-baskets": {
+    "videoId": "Oi09pnLLy78",
+    "title": "Fruits in Basket (LeetCode 904) | Solution with diagrams and animations | Simplified explanation",
+    "channel": "Nikhil Lohia"
+  },
+  "furthest-building-you-can-reach": {
+    "videoId": "zyTeznvXCtg",
+    "title": "Furthest Building You Can Reach - Leetcode 1642 - Python",
+    "channel": "NeetCodeIO"
+  },
+  "gas-station": {
+    "videoId": "fOaUh1_fJPw",
+    "title": "Gas Station (LeetCode 134) | Full Solution with Diagrams and animation | Greedy Approach",
+    "channel": "Nikhil Lohia"
+  },
+  "generate-parentheses": {
+    "videoId": "s9fokUqJ76A",
+    "title": "Generate Parentheses - Stack - Leetcode 22",
+    "channel": "NeetCode"
+  },
+  "group-anagrams": {
+    "videoId": "C9V66KyZCP8",
+    "title": "Group Anagrams (LeetCode 49) | Full solution with 2 methods and examples",
+    "channel": "Nikhil Lohia"
+  },
+  "hamming-distance": {
+    "videoId": "ocIK9LUHWoQ",
+    "title": "Hamming Distance | Leetcode #461",
+    "channel": "Techdose"
+  },
+  "hand-of-straights": {
+    "videoId": "amnrMCVd2YI",
+    "title": "Hand of Straights - Leetcode 846 - Python",
+    "channel": "NeetCode"
+  },
+  "house-robber": {
+    "videoId": "VXqUQYGMnQg",
+    "title": "House Robber (LeetCode 198) | Full solution with diagrams | Easy explanation",
+    "channel": "Nikhil Lohia"
+  },
+  "house-robber-ii": {
+    "videoId": "ucmqYGVGQK8",
+    "title": "House Robber 2 (LeetCode 213) | Full solution with easy explanation | Diagrams",
+    "channel": "Nikhil Lohia"
+  },
+  "insert-interval": {
+    "videoId": "wCBtjZxw1xY",
+    "title": "Insert Interval (LeetCode 57) } Full solution with different scenarios",
+    "channel": "Nikhil Lohia"
+  },
+  "interleaving-string": {
+    "videoId": "3Rw3p9LrgvE",
+    "title": "Interleaving Strings - Dynamic Programming - Leetcode 97 - Python",
+    "channel": "NeetCode"
+  },
+  "intersection-of-two-arrays": {
+    "videoId": "fwUTXaMom6U",
+    "title": "Intersection of Two Arrays - Leetcode 349 - Python",
+    "channel": "NeetCodeIO"
+  },
+  "invert-binary-tree": {
+    "videoId": "ck23lNqbLjI",
+    "title": "Invert Binary Tree (LeetCode 226) | Full solution with diagrams and animations",
+    "channel": "Nikhil Lohia"
+  },
+  "ipo-maximize-capital": {
+    "videoId": "1IUzNJ6TPEM",
+    "title": "IPO - Leetcode 502 - Python",
+    "channel": "NeetCodeIO"
+  },
+  "is-graph-bipartite": {
+    "videoId": "mev55LTubBY",
+    "title": "Is Graph Bipartite? - Leetcode 785 - Python",
+    "channel": "NeetCodeIO"
+  },
+  "is-subsequence": {
+    "videoId": "Gkz3SwtdSes",
+    "title": "Is Subsequence (LeetCode 392) | Full Solution with subsequence definition and examples",
+    "channel": "Nikhil Lohia"
+  },
+  "island-perimeter": {
+    "videoId": "fISIuAFRM2s",
+    "title": "Island Perimeter - Graph - Leetcode 463",
+    "channel": "NeetCode"
+  },
+  "isomorphic-strings": {
+    "videoId": "ogTMIFPjNkQ",
+    "title": "Isomorphic Strings (LeetCode 205) | Full solution using a HashMap | Easy to understand",
+    "channel": "Nikhil Lohia"
+  },
+  "jump-game": {
+    "videoId": "Gtugy3mRV-A",
+    "title": "Jump Game (LeetCode 55) | Full solution with animations and visuals | Greedy Algorithms",
+    "channel": "Nikhil Lohia"
+  },
+  "jump-game-ii": {
+    "videoId": "9kyHYVxL4fw",
+    "title": "Jump Game 2 (LeetCode 45) | Minimum jumps to reach end of array | Explanation with Animations",
+    "channel": "Nikhil Lohia"
+  },
+  "k-closest-points-to-origin": {
+    "videoId": "rI2EBUEMfTk",
+    "title": "K Closest Points to Origin - Heap / Priority Queue - Leetcode 973 - Python",
+    "channel": "NeetCode"
+  },
+  "koko-eating-bananas": {
+    "videoId": "JGYXNpZaW2U",
+    "title": "Koko Eating Bananas (LeetCode 875) | Full solution with beautiful diagrams and visualizations",
+    "channel": "Nikhil Lohia"
+  },
+  "kth-largest-element-in-an-array": {
+    "videoId": "XEmy13g1Qxc",
+    "title": "Kth Largest Element in an Array - Quick Select - Leetcode 215 - Python",
+    "channel": "NeetCode"
+  },
+  "kth-smallest-element-in-a-bst": {
+    "videoId": "5LUXSvjmGCw",
+    "title": "Kth Smallest Element in a BST - Leetcode 230 - Python",
+    "channel": "NeetCode"
+  },
+  "kth-smallest-element-in-sorted-matrix": {
+    "videoId": "gQuH27Xz5mk",
+    "title": "Kth Smallest element in a matrix | Leetcode #378",
+    "channel": "Techdose"
+  },
+  "largest-rectangle-in-histogram": {
+    "videoId": "X0X6G-eWgQ8",
+    "title": "Largest Rectangle in Histogram | Part - 1 | Leetcode 84",
+    "channel": "take U forward"
+  },
+  "last-stone-weight": {
+    "videoId": "8txOQt0ZwTg",
+    "title": "Last Stone Weight (LeetCode 1046) | Full Solution with 3 different methods | Priority Queue",
+    "channel": "Nikhil Lohia"
+  },
+  "lemonade-change": {
+    "videoId": "mSVAw0AUZgA",
+    "title": "Lemonade Change - Leetcode 860 - Python",
+    "channel": "NeetCodeIO"
+  },
+  "letter-combinations-phone": {
+    "videoId": "0snEunUacZY",
+    "title": "Letter Combinations of a Phone Number - Backtracking - Leetcode 17",
+    "channel": "NeetCode"
+  },
+  "linked-list-cycle": {
+    "videoId": "OQtvTZxA7-k",
+    "title": "Linked List Cycle (LeetCode 141) | Full solution with demo | Floyd Warshall",
+    "channel": "Nikhil Lohia"
+  },
+  "longest-common-prefix": {
+    "videoId": "wtOQaovlvhY",
+    "title": "Longest Common Prefix (LeetCode 14) | Full solution with animations and examples",
+    "channel": "Nikhil Lohia"
+  },
+  "longest-common-subsequence": {
+    "videoId": "e9tUPwZZSBI",
+    "title": "Longest Common Subsequence (LeetCode 1143) | Full Solution with a natural explanation",
+    "channel": "Nikhil Lohia"
+  },
+  "longest-consecutive-sequence": {
+    "videoId": "LvbtUMdcgbw",
+    "title": "Longest Consecutive Sequence (LeetCode 128) | Full solution quick and easy explanation | Interviews",
+    "channel": "Nikhil Lohia"
+  },
+  "longest-increasing-subsequence": {
+    "videoId": "Xq3hlMvhrkE",
+    "title": "Longest Increasing Subsequence (LeetCode 300) | Detailed solution with animations and diagrams",
+    "channel": "Nikhil Lohia"
+  },
+  "longest-palindromic-subsequence": {
+    "videoId": "bUr8cNWI09Q",
+    "title": "Longest Palindromic Subsequence - Leetcode 516 - Python",
+    "channel": "NeetCodeIO"
+  },
+  "longest-palindromic-substring": {
+    "videoId": "uX0-xyPkR2w",
+    "title": "Longest Palindromic Sub-string (LeetCode 5) | Full solution with examples",
+    "channel": "Nikhil Lohia"
+  },
+  "longest-repeating-character-replacement": {
+    "videoId": "ExY8svHF_Eo",
+    "title": "Longest Repeating Character Replacement (LeetCode 424) | Single iteration | Sliding Window",
+    "channel": "Nikhil Lohia"
+  },
+  "longest-substring-without-repeating": {
+    "videoId": "U2ppEzBaMck",
+    "title": "Longest Repeating Substring without repeating characters (LeetCode 3) | Two pointer approach",
+    "channel": "Nikhil Lohia"
+  },
+  "longest-word-in-dictionary": {
+    "videoId": "AWnBa91lThI",
+    "title": "L3. Longest Word With All Prefixes | Complete String | Trie",
+    "channel": "take U forward"
+  },
+  "majority-element": {
+    "videoId": "wD7fs5P_MVo",
+    "title": "Majority Element (LeetCode 169) | Full solution with 4 different methods | Interview Essential",
+    "channel": "Nikhil Lohia"
+  },
+  "max-area-of-island": {
+    "videoId": "iJGr1OtmH0c",
+    "title": "Max Area of Island - Leetcode 695 - Python",
+    "channel": "NeetCode"
+  },
+  "max-consecutive-ones-iii": {
+    "videoId": "vLsRew-ABVs",
+    "title": "Max Consecutive Ones (LeetCode 1004) | Full Solution w/ animations",
+    "channel": "Nikhil Lohia"
+  },
+  "max-sum-subarray-size-k": {
+    "videoId": "56TxHMG0qhQ",
+    "title": "Maximum Average Subarray (LeetCode 643) | Sliding Window Algorithm | Full solution with animations",
+    "channel": "Nikhil Lohia"
+  },
+  "maximal-square": {
+    "videoId": "--x7q3PTT_c",
+    "title": "Maximal Square (LeetCode 221) | Full Solution using Memoization | Dynamic Programming",
+    "channel": "Nikhil Lohia"
+  },
+  "maximum-depth-of-binary-tree": {
+    "videoId": "o2LEC2NEVuk",
+    "title": "Maximum Depth of Binary Tree (LeetCode 104) | Full Solution with animations",
+    "channel": "Nikhil Lohia"
+  },
+  "maximum-subarray": {
+    "videoId": "GrNSGC8Z2T0",
+    "title": "Maximum Sub-Array Sum (LeetCode 53) | Kadane's Algorithm",
+    "channel": "Nikhil Lohia"
+  },
+  "merge-intervals": {
+    "videoId": "dzNIPX7HY6A",
+    "title": "Merge Intervals (LeetCode 56) | Full Solution with diagrams and visuals | Interview Essential",
+    "channel": "Nikhil Lohia"
+  },
+  "merge-two-sorted-lists": {
+    "videoId": "0ougDTvVOFI",
+    "title": "Merge Two Sorted Linked Lists (LeetCode 21) | Full solution with Examples",
+    "channel": "Nikhil Lohia"
+  },
+  "middle-of-the-linked-list": {
+    "videoId": "IPaMfcxQtP0",
+    "title": "Middle of a Linked List (LeetCode 876) | Full Solution with animations",
+    "channel": "Nikhil Lohia"
+  },
+  "min-cost-climbing-stairs": {
+    "videoId": "WeO_E5Q1kGw",
+    "title": "Min Cost Climbing Stairs (LeetCode 746) | Full solution with thought process and animations",
+    "channel": "Nikhil Lohia"
+  },
+  "min-cost-to-connect-all-points": {
+    "videoId": "f7JOBJIC-NA",
+    "title": "Prim's Algorithm - Minimum Spanning Tree - Min Cost to Connect all Points - Leetcode 1584 - Python",
+    "channel": "NeetCode"
+  },
+  "minimum-cost-to-connect-sticks": {
+    "videoId": "xwomavsC86c",
+    "title": "DP 50. Minimum Cost to Cut the Stick",
+    "channel": "take U forward"
+  },
+  "minimum-difference-k-scores": {
+    "videoId": "JU5XdBZZtlk",
+    "title": "Minimum Difference Between Highest and Lowest of K Scores - Leetcode Weekly Contest - 1984 Python",
+    "channel": "NeetCode"
+  },
+  "minimum-path-sum": {
+    "videoId": "pGMsrvt0fpk",
+    "title": "Minimum Path Sum - Dynamic Programming - Leetcode 64 - Python",
+    "channel": "NeetCode"
+  },
+  "minimum-size-subarray-sum": {
+    "videoId": "9UOmXgG4h2U",
+    "title": "Minimum Size Subarray Sum (LeetCode 209) | Full solution with animations | Variable Sliding Window",
+    "channel": "Nikhil Lohia"
+  },
+  "minimum-window-substring": {
+    "videoId": "SdeaOYoPhIs",
+    "title": "Minimum Window Substring (LeetCode 76) | Interview Essential | Sliding Window + Two Pointers",
+    "channel": "Nikhil Lohia"
+  },
+  "missing-number": {
+    "videoId": "iCrQG_kbuP0",
+    "title": "Missing Number (LeetCode 268) | Full solution with visuals and diagrams",
+    "channel": "Nikhil Lohia"
+  },
+  "move-zeroes": {
+    "videoId": "k5lIW5XxC7g",
+    "title": "Move Zeroes (LeetCode 283) | Full Solution explained with examples",
+    "channel": "Nikhil Lohia"
+  },
+  "n-queens-ii": {
+    "videoId": "nalYyLZgvCY",
+    "title": "N-Queens II - Leetcode 52 - Python",
+    "channel": "NeetCode"
+  },
+  "network-delay-time": {
+    "videoId": "EaphyqKU4PQ",
+    "title": "Network Delay Time - Dijkstra's algorithm - Leetcode 743",
+    "channel": "NeetCode"
+  },
+  "next-greater-element-i": {
+    "videoId": "mJWQjJpEMa4",
+    "title": "Next Greater Element 1 (LeetCode 496) | Full solution with examples and animation",
+    "channel": "Nikhil Lohia"
+  },
+  "non-overlapping-intervals": {
+    "videoId": "XsrJgwGlRoc",
+    "title": "Non-overlapping Intervals (LeetCode 435) | Visualizing with different scenarios | Greedy",
+    "channel": "Nikhil Lohia"
+  },
+  "nth-tribonacci-number": {
+    "videoId": "3lpNp5Ojvrw",
+    "title": "N-th Tribonacci Number - Leetcode 1137",
+    "channel": "NeetCodeIO"
+  },
+  "number-of-1-bits": {
+    "videoId": "5Km3utixwZs",
+    "title": "Number of 1 Bits - Leetcode 191 - Python",
+    "channel": "NeetCode"
+  },
+  "number-of-islands": {
+    "videoId": "ZgCZfXPo3hI",
+    "title": "Number of Islands (LeetCode 200) | Full solution with a DFS and a BFS approach",
+    "channel": "Nikhil Lohia"
+  },
+  "number-of-provinces": {
+    "videoId": "ACzkVtewUYA",
+    "title": "G-7. Number of Provinces | C++ | Java | Connected Components",
+    "channel": "take U forward"
+  },
+  "open-the-lock": {
+    "videoId": "Pzg3bCDY87w",
+    "title": "Open the Lock - Leetcode 752 - Python",
+    "channel": "NeetCode"
+  },
+  "operations-to-make-network-connected": {
+    "videoId": "FYrl7iz9_ZU",
+    "title": "G-49. Number of Operations to Make Network Connected - DSU",
+    "channel": "take U forward"
+  },
+  "palindrome-linked-list": {
+    "videoId": "WyI5dXMHW5c",
+    "title": "Palindrome Linked List (LeetCode 234) | Full solution with trick",
+    "channel": "Nikhil Lohia"
+  },
+  "palindrome-partitioning": {
+    "videoId": "3jvWodd7ht0",
+    "title": "Palindrome Partitioning - Backtracking - Leetcode 131",
+    "channel": "NeetCode"
+  },
+  "palindromic-substrings": {
+    "videoId": "FsmwSuQuGxE",
+    "title": "Palindromic Substrings (LeetCode 647) | Full step by step solution with visuals",
+    "channel": "Nikhil Lohia"
+  },
+  "partition-equal-subset-sum": {
+    "videoId": "IsvocB5BJhw",
+    "title": "Partition Equal Subset Sum - Dynamic Programming - Leetcode 416 - Python",
+    "channel": "NeetCode"
+  },
+  "path-sum": {
+    "videoId": "7Y5DNwjjDMw",
+    "title": "Path Sum (LeetCode 112) | Full solution with visuals and graphics",
+    "channel": "Nikhil Lohia"
+  },
+  "path-with-minimum-effort": {
+    "videoId": "XQlxCCx2vI4",
+    "title": "Path with Minimum Effort - Leetcode 1631 - Python",
+    "channel": "NeetCodeIO"
+  },
+  "peak-index-in-a-mountain-array": {
+    "videoId": "Op07kT-LoH8",
+    "title": "Peak Index in a Mountain Array | Binary Search | DRY RUN | GOOGLE | Leetcode-852",
+    "channel": "codestorywithMIK"
+  },
+  "permutation-in-string": {
+    "videoId": "UbyhOgBN834",
+    "title": "Permutation in String - Leetcode 567 - Python",
+    "channel": "NeetCode"
+  },
+  "permutations": {
+    "videoId": "H232aocj7bQ",
+    "title": "Permutations (LeetCode 46) | Full solution with backtracking examples | Interview",
+    "channel": "Nikhil Lohia"
+  },
+  "permutations-ii": {
+    "videoId": "YW5F0WqBBWY",
+    "title": "Permutations 2 (LeetCode 47) | Full solution with backtracking examples",
+    "channel": "Nikhil Lohia"
+  },
+  "power-of-two": {
+    "videoId": "H2bjttEV4Vc",
+    "title": "Power of Two - Leetcode 231 - Python",
+    "channel": "NeetCodeIO"
+  },
+  "product-of-array-except-self": {
+    "videoId": "G9zKmhybKBM",
+    "title": "Product of Array Except Self (LeetCode 238) | Full solution with visuals",
+    "channel": "Nikhil Lohia"
+  },
+  "ransom-note": {
+    "videoId": "5tkofg3RXOg",
+    "title": "Ransom Note (LeetCode 383) | Full solution 2 Methods | Array, HashMap",
+    "channel": "Nikhil Lohia"
+  },
+  "redundant-connection": {
+    "videoId": "1lNK80tOTfc",
+    "title": "Redundant Connection - Leetcode 684 - Python",
+    "channel": "NeetCodeIO"
+  },
+  "remove-duplicates-from-sorted-array": {
+    "videoId": "DEJAZBq0FDA",
+    "title": "Remove Duplicates from Sorted Array - Leetcode 26 - Python",
+    "channel": "NeetCode"
+  },
+  "remove-duplicates-from-sorted-list": {
+    "videoId": "irBmJbVarQg",
+    "title": "Remove Duplicates from Sorted List (LeetCode 83) | Full Solution with animations & Easy Explanation",
+    "channel": "Nikhil Lohia"
+  },
+  "remove-nth-node-from-end": {
+    "videoId": "6gI8OMoac4Q",
+    "title": "Remove nth node from end of Linked List (LeetCode 19) | A very very easy solution",
+    "channel": "Nikhil Lohia"
+  },
+  "reorder-list": {
+    "videoId": "Pno7rUOZM-o",
+    "title": "Reorder List (LeetCode 143) | Full Solution with 3 step process and animations",
+    "channel": "Nikhil Lohia"
+  },
+  "reorganize-string": {
+    "videoId": "wZENBuWh-C0",
+    "title": "Reorganize String (LeetCode 767) | Full solution with scenario breakdown for easy explanation",
+    "channel": "Nikhil Lohia"
+  },
+  "replace-words": {
+    "videoId": "FxmFhwmKumU",
+    "title": "Replace Words | Using TRIE | Uber | Leetcode 648 | codestorywithMIK",
+    "channel": "codestorywithMIK"
+  },
+  "reverse-linked-list": {
+    "videoId": "G0_I-ZF0S38",
+    "title": "Reverse Linked List - Iterative AND Recursive - Leetcode 206 - Python",
+    "channel": "NeetCode"
+  },
+  "reverse-vowels-of-a-string": {
+    "videoId": "pqzvpK8zTHU",
+    "title": "Reverse Vowels of a String (Google, Zoho, Flipkart) : Explanation ➕ Live Coding 🧑🏻‍💻👩🏻‍💻",
+    "channel": "codestorywithMIK"
+  },
+  "rotting-oranges": {
+    "videoId": "cYgVxX5ssoo",
+    "title": "Rotting Oranges (LeetCode 994) | Full solution using DFS | Flood Fill algorithm",
+    "channel": "Nikhil Lohia"
+  },
+  "same-tree": {
+    "videoId": "YPIaDOU4ZWc",
+    "title": "Same Tree (LeetCode 100) | Full solution with visuals and animations",
+    "channel": "Nikhil Lohia"
+  },
+  "satisfiability-of-equality-equations": {
+    "videoId": "0Z8lt7U_kiE",
+    "title": "Satisfiability of Equality Equations - (GOOGLE) | Graph Concepts & Qns - 21 | Explanation+Coding",
+    "channel": "codestorywithMIK"
+  },
+  "search-a-2d-matrix": {
+    "videoId": "RhPqIIOUiS8",
+    "title": "Search a 2D matrix (LeetCode 74) | Full solution with visual examples and proof",
+    "channel": "Nikhil Lohia"
+  },
+  "search-in-rotated-sorted-array": {
+    "videoId": "iXLMMbdjeNM",
+    "title": "Search in a Rotated Sorted Array (LeetCode 33) | Full solution with examples",
+    "channel": "Nikhil Lohia"
+  },
+  "search-insert-position": {
+    "videoId": "p07ahfFzMi0",
+    "title": "Search Insert Position (LeetCode 35) | Full solution with examples animations",
+    "channel": "Nikhil Lohia"
+  },
+  "search-suggestions-system": {
+    "videoId": "D4T2N0yAr20",
+    "title": "Search Suggestions System - Leetcode 1268 - Python",
+    "channel": "NeetCode"
+  },
+  "short-encoding-of-words": {
+    "videoId": "U3FePv8sF8s",
+    "title": "820. Short Encoding of Words Leetcode June Challenge 2022",
+    "channel": "kgstrivers"
+  },
+  "shortest-path-in-binary-matrix": {
+    "videoId": "YnxUdAO7TAo",
+    "title": "Shortest Path in a Binary Matrix - Leetcode 1091 - Python",
+    "channel": "NeetCodeIO"
+  },
+  "single-number": {
+    "videoId": "KNOw_goVGas",
+    "title": "Single non-repeating element in an array (LeetCode 136) | Full solution with Examples",
+    "channel": "Nikhil Lohia"
+  },
+  "single-number-ii": {
+    "videoId": "LK0c7tCzKmM",
+    "title": "Single Number II | Multiple Approaches | GOOGLE, AMAZON | META | Leetcode-137 | Explanation",
+    "channel": "codestorywithMIK"
+  },
+  "single-number-iii": {
+    "videoId": "faoVORjd-T8",
+    "title": "Single Number III - Leetcode 260 - Python",
+    "channel": "NeetCodeIO"
+  },
+  "sliding-window-maximum": {
+    "videoId": "WcTMo1SHV_s",
+    "title": "Sliding Window Maximum (LeetCode 239) — 48 Companies Ask This! Step-by-Step Deque Approach",
+    "channel": "Nikhil Lohia"
+  },
+  "sort-colors": {
+    "videoId": "6sMssUHgaBs",
+    "title": "Sort Colors (LeetCode 75) | Dutch National Flag Problem | Full Solution with Visuals and Animations",
+    "channel": "Nikhil Lohia"
+  },
+  "sqrt-x": {
+    "videoId": "zdMhGxRWutQ",
+    "title": "Sqrt(x) - Leetcode 69 - Python",
+    "channel": "NeetCodeIO"
+  },
+  "squares-of-a-sorted-array": {
+    "videoId": "fikdT0AI5z4",
+    "title": "Squares of Sorted Array (LeetCode 977) | Full Solution with examples & animation",
+    "channel": "Nikhil Lohia"
+  },
+  "stock-with-cooldown": {
+    "videoId": "I7j0F7AHpb8",
+    "title": "Best Time to Buy and Sell Stock with Cooldown - Leetcode 309 - Python",
+    "channel": "NeetCode"
+  },
+  "stock-with-transaction-fee": {
+    "videoId": "yN5K5T3aw8M",
+    "title": "Best Time to Buy and Sell Stock with Transaction Fee | Recur + Memo | META | Leetcode-714",
+    "channel": "codestorywithMIK"
+  },
+  "subarray-sum-equals-k": {
+    "videoId": "YxRmeRyVQm4",
+    "title": "Subarray Sum Equals K (LeetCode 560) | Interview Essential | Prefix Sum",
+    "channel": "Nikhil Lohia"
+  },
+  "subsets": {
+    "videoId": "3tpjp5h3M6Y",
+    "title": "Subsets (LeetCode 78) | Full solution with backtracking examples | Interview",
+    "channel": "Nikhil Lohia"
+  },
+  "subsets-ii": {
+    "videoId": "qGyyzpNlMDU",
+    "title": "Subsets 2 (LeetCode 90) | Full solution with backtracking examples | Interview",
+    "channel": "Nikhil Lohia"
+  },
+  "sum-of-two-integers": {
+    "videoId": "gVUrDV4tZfY",
+    "title": "Sum of Two Integers - Leetcode 371 - Java",
+    "channel": "NeetCode"
+  },
+  "surrounded-regions": {
+    "videoId": "9z2BunfoZ5Y",
+    "title": "Surrounded Regions - Graph - Leetcode 130 - Python",
+    "channel": "NeetCode"
+  },
+  "swim-in-rising-water": {
+    "videoId": "amvrKlMLuGY",
+    "title": "Swim in Rising Water - Dijkstra's Algorithm - Leetcode 778 - Python",
+    "channel": "NeetCode"
+  },
+  "symmetric-tree": {
+    "videoId": "8I8ulUJzibg",
+    "title": "Symmetric Tree (LeetCode 101) | Full Iterative solution with animations diagrams | BFS",
+    "channel": "Nikhil Lohia"
+  },
+  "take-gifts-from-richest-pile": {
+    "videoId": "bHEQ4D_XcyY",
+    "title": "Take Gifts From the Richest Pile - Leetcode 2558 - Python",
+    "channel": "NeetCodeIO"
+  },
+  "target-sum": {
+    "videoId": "g5YfuTczR88",
+    "title": "Target Sum (LeetCode 494) | Full solution step by step | Dynamic Programming",
+    "channel": "Nikhil Lohia"
+  },
+  "task-scheduler": {
+    "videoId": "s8p8ukTyA2I",
+    "title": "Task Scheduler - Leetcode 621 - Python",
+    "channel": "NeetCode"
+  },
+  "top-k-frequent-elements": {
+    "videoId": "EBNPu0GgM64",
+    "title": "Top K Frequent Elements (LeetCode 347) | Full solution with examples | Interview",
+    "channel": "Nikhil Lohia"
+  },
+  "trapping-rain-water": {
+    "videoId": "09KF1hjWoSU",
+    "title": "Trapping Rain Water (LeetCode 42) | Interview Essential | Full visual solution",
+    "channel": "Nikhil Lohia"
+  },
+  "triangle-min-path": {
+    "videoId": "9kcZE8esf7Q",
+    "title": "Triangle (LeetCode 120) | Easy tutorial | Bottom-up Top-down dynamic programming",
+    "channel": "Nikhil Lohia"
+  },
+  "two-sum": {
+    "videoId": "7jDS9KQEDbI",
+    "title": "Two Sum (LeetCode #1) | 3 Solutions with animations",
+    "channel": "Nikhil Lohia"
+  },
+  "two-sum-ii-sorted": {
+    "videoId": "Bk6Im9h6ouA",
+    "title": "Two Sum 2 (LeetCode 167) — 3 Approaches from Brute Force to Optimal | Asked by 17+ Companies",
+    "channel": "Nikhil Lohia"
+  },
+  "unique-paths": {
+    "videoId": "Ee-rJmkwaTM",
+    "title": "Unique Paths (LeetCode 62) | Full Dynamic Programming method with Memoization",
+    "channel": "Nikhil Lohia"
+  },
+  "unique-paths-ii": {
+    "videoId": "TmhpgXScLyY",
+    "title": "DP 9. Unique Paths 2 | DP on Grid with Maze Obstacles",
+    "channel": "take U forward"
+  },
+  "valid-anagram": {
+    "videoId": "9UtInBqnCgA",
+    "title": "Valid Anagram - Leetcode 242 - Python",
+    "channel": "NeetCode"
+  },
+  "valid-palindrome": {
+    "videoId": "UXVHeXNO9AA",
+    "title": "Palindromes | Valid Palindrome (LeetCode 125, 9) | Simplified visuals and animations",
+    "channel": "Nikhil Lohia"
+  },
+  "valid-parentheses": {
+    "videoId": "TaWs8tIrnoA",
+    "title": "Valid Parentheses (LeetCode 20) | Full solution with visuals and animations | Stack Data Structure",
+    "channel": "Nikhil Lohia"
+  },
+  "valid-perfect-square": {
+    "videoId": "WkD6n1o-ngY",
+    "title": "Valid Perfect Square (LeetCode 367) | Binary Search and Mathematical Sequence | Fun",
+    "channel": "Nikhil Lohia"
+  },
+  "validate-binary-search-tree": {
+    "videoId": "sLoZJ2E4ZDs",
+    "title": "Validate Binary Search Tree (LeetCode 98) | Full solution with animations and visuals",
+    "channel": "Nikhil Lohia"
+  },
+  "word-break": {
+    "videoId": "hK6Git1o42c",
+    "title": "Word Break (LeetCode 139) | Full Solution using memoization and dynamic programming",
+    "channel": "Nikhil Lohia"
+  },
+  "word-ladder": {
+    "videoId": "kFKcWYCUpBg",
+    "title": "Word Ladder (LeetCode 127) | Interview Essential | BFS , Level Order Traversal",
+    "channel": "Nikhil Lohia"
+  },
+  "word-search": {
+    "videoId": "pfiQ_PS1g8E",
+    "title": "Word Search - Backtracking - Leetcode 79 - Python",
+    "channel": "NeetCode"
+  },
+  "zero-one-matrix": {
+    "videoId": "c2vrwa_gbOE",
+    "title": "01 Matrix (LeetCode 542) | Solution using BFS and Dynamic Programming | 2 sweeps simplified",
+    "channel": "Nikhil Lohia"
+  }
+}

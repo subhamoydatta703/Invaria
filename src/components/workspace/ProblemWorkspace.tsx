@@ -21,8 +21,15 @@ import {
   ShieldCheck,
   Sparkles,
   Unlock,
+  Video,
 } from "lucide-react";
 import { registerInvariaSnippets } from "@/lib/editor/snippets";
+import {
+  buildYouTubeSearchUrl,
+  buildYouTubeWatchUrl,
+  extractYouTubeVideoId,
+  getCuratedVideoForProblem,
+} from "@/lib/youtube";
 import type {
   AiMode,
   ExampleItem,
@@ -38,6 +45,7 @@ import {
   type UiAiMessage,
 } from "./AiTutorPanel";
 import { TestResultsPanel } from "./TestResultsPanel";
+import { VideoSolutionModal } from "./VideoSolutionModal";
 
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), {
   ssr: false,
@@ -87,6 +95,7 @@ export interface ProblemWorkspaceProps {
     status: SolveStatus;
     savedCode: Partial<Record<Language, string>>;
     scratchpadNotes: string;
+    customVideoUrl: string | null;
     struggleSeconds: number;
     hintsUnlocked: number;
     aiMessagesCount: number;
@@ -237,8 +246,19 @@ export function ProblemWorkspace({
   const [execResult, setExecResult] = useState<ExecutionResult | null>(null);
   const [attempts, setAttempts] = useState<WorkspaceAttempt[]>(initialAttempts);
   const [showApproach, setShowApproach] = useState(false);
+  const [videoModalOpen, setVideoModalOpen] = useState(false);
+  const [customVideoUrl, setCustomVideoUrl] = useState<string | null>(
+    initialProgress.customVideoUrl
+  );
   const [pendingAiPrompt, setPendingAiPrompt] =
     useState<PendingAiPrompt | null>(null);
+
+  const curatedVideo = getCuratedVideoForProblem(problem.slug);
+  const resolvedVideoId =
+    extractYouTubeVideoId(customVideoUrl) ?? curatedVideo?.videoId ?? null;
+  const fallbackYouTubeUrl = resolvedVideoId
+    ? buildYouTubeWatchUrl(resolvedVideoId)
+    : buildYouTubeSearchUrl(problem.title, problem.leetcodeNumber);
 
   const hasTriedCode = execResult !== null || attempts.length > 0;
 
@@ -483,6 +503,35 @@ export function ProblemWorkspace({
               <ExternalLink className="h-3 w-3" />
             </a>
           )}
+
+          <button
+            type="button"
+            onClick={() => setVideoModalOpen(true)}
+            title={
+              customVideoUrl
+                ? "Watch your custom YouTube video solution"
+                : curatedVideo
+                  ? `Watch video solution (${curatedVideo.channel})`
+                  : "Watch or link a YouTube video solution"
+            }
+            className="inline-flex items-center gap-1.5 rounded-md border border-[#A9DFD8]/35 bg-[#A9DFD8]/10 px-2 py-0.5 text-[11px] font-medium text-[#A9DFD8] transition hover:bg-[#A9DFD8]/20"
+          >
+            <Video className="h-3 w-3" />
+            Video
+            {customVideoUrl && (
+              <span className="h-1.5 w-1.5 rounded-full bg-[#20AEF3]" />
+            )}
+          </button>
+
+          <a
+            href={fallbackYouTubeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Open video directly on YouTube"
+            className="hidden items-center gap-1 text-[11px] text-zinc-500 transition hover:text-[#A9DFD8] sm:inline-flex"
+          >
+            <ExternalLink className="h-3 w-3" />
+          </a>
         </div>
 
         {/* Per-Problem Stopwatch */}
@@ -1112,6 +1161,16 @@ export function ProblemWorkspace({
           </div>
         </div>
       </div>
+
+      <VideoSolutionModal
+        open={videoModalOpen}
+        onClose={() => setVideoModalOpen(false)}
+        problemSlug={problem.slug}
+        problemTitle={problem.title}
+        leetcodeNumber={problem.leetcodeNumber}
+        customVideoUrl={customVideoUrl}
+        onCustomVideoSaved={setCustomVideoUrl}
+      />
     </div>
   );
 }

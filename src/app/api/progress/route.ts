@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { enforceRateLimit } from "@/lib/rate-limit";
+import { buildYouTubeWatchUrl, extractYouTubeVideoId } from "@/lib/youtube";
 import type { Language } from "@/types/dsa";
 
 function getLocalDateKey(date = new Date()): string {
@@ -24,6 +25,7 @@ export async function POST(req: Request) {
     const body = (await req.json()) as {
       problemSlug?: string;
       scratchpadNotes?: string;
+      customVideoUrl?: string | null;
       hintsUnlocked?: number;
       struggleSeconds?: number;
       studySecondsDelta?: number;
@@ -69,6 +71,22 @@ export async function POST(req: Request) {
         ? Math.max(body.struggleSeconds, prog?.struggleSeconds ?? 0)
         : prog?.struggleSeconds ?? 0;
 
+    let nextCustomVideoUrl: string | null | undefined = prog?.customVideoUrl ?? null;
+    if (body.customVideoUrl !== undefined) {
+      if (body.customVideoUrl === null || body.customVideoUrl.trim() === "") {
+        nextCustomVideoUrl = null;
+      } else {
+        const videoId = extractYouTubeVideoId(body.customVideoUrl);
+        if (!videoId) {
+          return NextResponse.json(
+            { error: "Please enter a valid YouTube video URL." },
+            { status: 400 }
+          );
+        }
+        nextCustomVideoUrl = buildYouTubeWatchUrl(videoId);
+      }
+    }
+
     const progress = await prisma.problemProgress.upsert({
       where: { userId_problemId: { userId, problemId: problem.id } },
       update: {
@@ -76,6 +94,7 @@ export async function POST(req: Request) {
           typeof body.scratchpadNotes === "string"
             ? body.scratchpadNotes
             : prog?.scratchpadNotes ?? "",
+        customVideoUrl: nextCustomVideoUrl,
         hintsUnlocked: nextHints,
         struggleSeconds: nextStruggle,
         savedCodeJson: JSON.stringify(savedCode),
@@ -88,6 +107,7 @@ export async function POST(req: Request) {
         problemId: problem.id,
         status: "in_progress",
         scratchpadNotes: body.scratchpadNotes ?? "",
+        customVideoUrl: nextCustomVideoUrl,
         hintsUnlocked: nextHints,
         struggleSeconds: nextStruggle,
         savedCodeJson: JSON.stringify(savedCode),
