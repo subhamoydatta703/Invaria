@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import {
   ArrowRight,
   Brain,
@@ -16,6 +17,7 @@ import {
 import { getAuthContext } from "@/lib/auth";
 import { getCachedCurriculumSummary } from "@/lib/curriculum-cache";
 import { prisma } from "@/lib/prisma";
+import DashboardLoading from "./loading";
 
 export const dynamic = "force-dynamic";
 
@@ -45,12 +47,22 @@ const ROW_ACCENTS = [
   },
 ];
 
-export default async function DashboardPage() {
-  const { userId, email } = await getAuthContext();
+export default function DashboardPage() {
+  return (
+    <Suspense fallback={<DashboardLoading />}>
+      <DashboardContent />
+    </Suspense>
+  );
+}
+
+async function DashboardContent() {
+  const [{ userId, email }, patterns] = await Promise.all([
+    getAuthContext(),
+    getCachedCurriculumSummary(),
+  ]);
   const activeUserId = userId ?? "local-dev-user";
 
-  const [patterns, progressRows, activities] = await Promise.all([
-    getCachedCurriculumSummary(),
+  const [progressRows, activities] = await Promise.all([
     prisma.problemProgress.findMany({
       where: { userId: activeUserId },
       select: {
