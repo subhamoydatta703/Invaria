@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import {
   Check,
   ExternalLink,
@@ -29,7 +29,7 @@ interface VideoSolutionModalProps {
   onCustomVideoSaved: (nextUrl: string | null) => void;
 }
 
-export function VideoSolutionModal({
+export const VideoSolutionModal = memo(function VideoSolutionModal({
   open,
   onClose,
   problemSlug,
@@ -42,6 +42,11 @@ export function VideoSolutionModal({
   const customVideoId = extractYouTubeVideoId(customVideoUrl);
   const activeVideoId = customVideoId ?? curated?.videoId ?? null;
   const isUsingCustom = Boolean(customVideoId);
+
+  const embedUrl = useMemo(
+    () => (activeVideoId ? buildYouTubeEmbedUrl(activeVideoId) : null),
+    [activeVideoId]
+  );
 
   const directYouTubeUrl = activeVideoId
     ? buildYouTubeWatchUrl(activeVideoId)
@@ -143,14 +148,14 @@ export function VideoSolutionModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-label={`Video solution for ${problemTitle}`}
     >
       <div
-        className="w-full max-w-4xl overflow-hidden rounded-2xl border border-[#2C2D3A] bg-[#21222D] shadow-2xl"
+        className="isolate w-full max-w-4xl overflow-hidden rounded-2xl border border-[#2C2D3A] bg-[#21222D] shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Modal Header */}
@@ -280,14 +285,14 @@ export function VideoSolutionModal({
 
         {/* Video Player Container */}
         <div className="bg-[#171821] p-4">
-          {activeVideoId && !embedFailed ? (
-            <div className="overflow-hidden rounded-xl border border-[#2C2D3A] bg-black">
+          {embedUrl && !embedFailed ? (
+            <div className="rounded-xl border border-[#2C2D3A] bg-black [transform:translateZ(0)]">
               <div className="relative aspect-video w-full">
                 <iframe
                   key={activeVideoId}
-                  src={buildYouTubeEmbedUrl(activeVideoId)}
+                  src={embedUrl}
                   title={`${problemTitle} YouTube Video Solution`}
-                  className="absolute inset-0 h-full w-full"
+                  className="absolute inset-0 h-full w-full rounded-[11px] border-0"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                   referrerPolicy="strict-origin-when-cross-origin"
                   allowFullScreen
@@ -339,4 +344,4 @@ export function VideoSolutionModal({
       </div>
     </div>
   );
-}
+});
