@@ -251,6 +251,7 @@ export function ProblemWorkspace({
   const [attempts, setAttempts] = useState<WorkspaceAttempt[]>(initialAttempts);
   const [showApproach, setShowApproach] = useState(false);
   const [videoModalOpen, setVideoModalOpen] = useState(false);
+  const handleCloseVideoModal = useCallback(() => setVideoModalOpen(false), []);
   const [celebrationOpen, setCelebrationOpen] = useState(false);
   const [customVideoUrl, setCustomVideoUrl] = useState<string | null>(
     initialProgress.customVideoUrl
@@ -1181,7 +1182,7 @@ export function ProblemWorkspace({
 
       <VideoSolutionModal
         open={videoModalOpen}
-        onClose={() => setVideoModalOpen(false)}
+        onClose={handleCloseVideoModal}
         problemSlug={problem.slug}
         problemTitle={problem.title}
         leetcodeNumber={problem.leetcodeNumber}
