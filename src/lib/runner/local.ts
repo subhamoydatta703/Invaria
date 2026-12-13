@@ -271,6 +271,10 @@ export class LocalCodeRunner implements CodeRunner {
       });
 
       const passedCount = results.filter((r) => r.passed).length;
+      const roundedTotalRuntimeMs =
+        totalRuntimeMs > 0
+          ? Math.max(0.01, Math.round(totalRuntimeMs * 100) / 100)
+          : 0;
 
       return {
         provider: "local",
@@ -279,7 +283,7 @@ export class LocalCodeRunner implements CodeRunner {
         allPassed: passedCount === results.length && results.length > 0,
         passedCount,
         totalCount: results.length,
-        totalRuntimeMs,
+        totalRuntimeMs: roundedTotalRuntimeMs,
         results,
       };
     } finally {

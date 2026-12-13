@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/lib/auth";
 import { enforceRateLimit } from "@/lib/rate-limit";
 
+export const maxDuration = 60;
+
 const WARMUP_COOLDOWN_MS = 5 * 60_000;
 
 const globalWarmup = globalThis as unknown as {
@@ -38,10 +40,14 @@ export async function POST(req: Request) {
   globalWarmup.__invariaLastRunnerWarmup = now;
 
   try {
-    await fetch(`${baseUrl}/api/system/status`, {
+    const res = await fetch(`${baseUrl}/api/system/status`, {
       method: "GET",
       signal: AbortSignal.timeout(50_000),
     });
+    if (!res.ok) {
+      globalWarmup.__invariaLastRunnerWarmup = 0;
+      return NextResponse.json({ warmed: false, status: res.status });
+    }
     return NextResponse.json({ warmed: true });
   } catch {
     // Allow immediate retry next time if wakeup timed out
