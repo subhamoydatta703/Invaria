@@ -19,12 +19,7 @@ export async function POST(req: Request) {
   try {
     const userId = await getAuthenticatedUserId();
     if (!userId) {
-      revalidatePath("/");
-    revalidatePath("/patterns");
-    revalidatePath(`/patterns/${problem.pattern.slug}`);
-    revalidatePath(`/problems/${problem.slug}`);
-
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const limited = enforceRateLimit(req, "execute", userId);
@@ -64,12 +59,7 @@ export async function POST(req: Request) {
     });
 
     if (!problem) {
-      revalidatePath("/");
-    revalidatePath("/patterns");
-    revalidatePath(`/patterns/${problem.pattern.slug}`);
-    revalidatePath(`/problems/${problem.slug}`);
-
-    return NextResponse.json({ error: "Problem not found." }, { status: 404 });
+      return NextResponse.json({ error: "Problem not found." }, { status: 404 });
     }
 
     const prog = problem.progress[0];
