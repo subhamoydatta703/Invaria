@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { ArrowRight, Sparkles, X } from "lucide-react";
+import { formatRuntimeMs } from "@/lib/format-runtime";
 import type { AiMode, ExecutionResult, Language } from "@/types/dsa";
 
 interface SubmissionSuccessModalProps {
@@ -155,7 +156,7 @@ export function SubmissionSuccessModal({
             <div className="px-3 py-2.5">
               <p className="text-[10px] font-medium text-[#87888C]">Runtime</p>
               <p className="mt-0.5 font-mono text-sm font-semibold text-white tabular-nums">
-                {result.totalRuntimeMs}ms
+                {formatRuntimeMs(result.totalRuntimeMs)}
               </p>
             </div>
 

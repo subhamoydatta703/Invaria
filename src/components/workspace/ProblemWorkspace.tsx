@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -24,6 +25,7 @@ import {
   Video,
 } from "lucide-react";
 import { registerInvariaSnippets } from "@/lib/editor/snippets";
+import { formatRuntimeMs } from "@/lib/format-runtime";
 import {
   buildYouTubeSearchUrl,
   buildYouTubeWatchUrl,
@@ -150,6 +152,7 @@ export function ProblemWorkspace({
   initialMessages,
   initialAttempts,
 }: ProblemWorkspaceProps) {
+  const router = useRouter();
   const [leftTab, setLeftTab] = useState<LeftTab>("problem");
   const [language, setLanguage] = useState<Language>("java");
   const [codeByLang, setCodeByLang] = useState<Record<Language, string>>({
@@ -424,6 +427,8 @@ export function ProblemWorkspace({
           },
           ...prev,
         ]);
+        // Invalidate Next.js client router cache so Dashboard & Pattern counts update immediately on back navigation
+        router.refresh();
       }
     } catch (err) {
       setExecResult({
@@ -952,7 +957,9 @@ export function ProblemWorkspace({
                         </div>
                         <p className="mt-1 font-mono text-[11px] text-zinc-500">
                           {att.passedTests}/{att.totalTests} passed ·{" "}
-                          {att.runtimeMs}ms
+                          {att.totalTests > 0
+                            ? formatRuntimeMs(att.runtimeMs)
+                            : "0 ms"}
                           {att.struggleSeconds > 0 && (
                             <> · solved in {formatClock(att.struggleSeconds)}</>
                           )}

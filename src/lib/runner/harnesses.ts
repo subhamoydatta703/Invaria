@@ -131,7 +131,7 @@ export function buildJavaFiles(
                 System.out.flush();
                 System.setOut(oldOut);
             }
-            long elapsedMs = Math.max(0, (System.nanoTime() - startNs) / 1_000_000);
+            double elapsedMs = Math.max(0.0, (System.nanoTime() - startNs) / 1_000_000.0);
             String captured = baos.toString();
             if (${idx} > 0) out.append(",");
             out.append("{");
@@ -139,7 +139,7 @@ export function buildJavaFiles(
             out.append("\\"actual\\":").append(actualJson).append(",");
             out.append("\\"stdout\\":").append(__quote(captured)).append(",");
             out.append("\\"error\\":").append(errorMsg == null ? "null" : __quote(errorMsg)).append(",");
-            out.append("\\"runtimeMs\\":").append(elapsedMs);
+            out.append("\\"runtimeMs\\":").append(String.format(java.util.Locale.US, "%.3f", elapsedMs));
             out.append("}");
         }`;
     })
@@ -483,7 +483,7 @@ for (const tc of testCases) {
   } finally {
     console.log = origLog;
   }
-  const runtimeMs = Math.max(0, Math.round(performance.now() - start));
+  const runtimeMs = Math.max(0, Math.round((performance.now() - start) * 1000) / 1000);
   results.push({
     id: tc.id,
     actual,
@@ -644,7 +644,7 @@ for tc in test_cases:
             actual = serialize_result(raw, driver_meta["returnType"])
     except Exception as e:
         error = f"{type(e).__name__}: {e}"
-    elapsed_ms = max(0, int((time.perf_counter() - start) * 1000))
+    elapsed_ms = max(0.0, round((time.perf_counter() - start) * 1000.0, 3))
     results.append({
         "id": tc["id"],
         "actual": actual,

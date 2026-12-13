@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -52,6 +53,7 @@ export async function POST(req: Request) {
     const problem = await prisma.problem.findUnique({
       where: { slug: problemSlug },
       include: {
+        pattern: { select: { slug: true } },
         progress: { where: { userId }, take: 1 },
       },
     });
@@ -126,6 +128,11 @@ export async function POST(req: Request) {
         recordedStatus = "in_progress";
       }
 
+      const persistedRuntimeMs =
+        execution.totalRuntimeMs > 0
+          ? Math.max(1, Math.round(execution.totalRuntimeMs))
+          : 0;
+
       await prisma.attempt.create({
         data: {
           userId,
@@ -138,7 +145,7 @@ export async function POST(req: Request) {
           struggleSeconds,
           passedTests: execution.passedCount,
           totalTests: execution.totalCount,
-          runtimeMs: execution.totalRuntimeMs,
+          runtimeMs: persistedRuntimeMs,
           errorSummary:
             execution.compileError ||
             execution.runtimeError ||
@@ -251,6 +258,11 @@ export async function POST(req: Request) {
         },
       });
     }
+
+    revalidatePath("/");
+    revalidatePath("/patterns");
+    revalidatePath(`/patterns/${problem.pattern.slug}`);
+    revalidatePath(`/problems/${problem.slug}`);
 
     return NextResponse.json({
       execution,

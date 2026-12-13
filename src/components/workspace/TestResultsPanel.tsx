@@ -15,6 +15,7 @@ import {
   Trophy,
   XCircle,
 } from "lucide-react";
+import { formatRuntimeMs } from "@/lib/format-runtime";
 import type { AiMode, ExecutionResult, Language } from "@/types/dsa";
 
 interface TestResultsPanelProps {
@@ -283,7 +284,11 @@ export function TestResultsPanel({
               Ask AI Why It Failed
             </button>
           )}
-          <span>{result.totalRuntimeMs} ms</span>
+          <span>
+            {result.compiled && result.results.length > 0
+              ? formatRuntimeMs(result.totalRuntimeMs)
+              : "0 ms"}
+          </span>
           <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] uppercase">
             {result.language}
           </span>
