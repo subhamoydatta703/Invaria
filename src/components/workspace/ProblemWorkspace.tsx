@@ -285,9 +285,20 @@ export function ProblemWorkspace({
     return () => window.removeEventListener("invaria-theme-change", syncTheme);
   }, []);
 
-  // Silently wake up the remote Render Docker runner while the user reads/codes
+  // Silently wake up the remote Render Docker runner while the user reads/codes,
+  // and keep it warm (Render free tier sleeps after ~15 min idle) while this tab is visible.
   useEffect(() => {
-    fetch("/api/runner/warmup", { method: "POST" }).catch(() => {});
+    const ping = () => {
+      if (document.visibilityState !== "visible") return;
+      fetch("/api/runner/warmup", { method: "POST" }).catch(() => {});
+    };
+    ping();
+    const id = window.setInterval(ping, 8 * 60_000);
+    document.addEventListener("visibilitychange", ping);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", ping);
+    };
   }, []);
 
   const currentCode = codeByLang[language];

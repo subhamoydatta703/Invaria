@@ -37,4 +37,4 @@ RUN DATABASE_URL="file:./data/build.db" bun run build
 EXPOSE 3000
 
 # Render injects $PORT automatically; bind to 0.0.0.0
-CMD ["sh", "-c", "npx next start -H 0.0.0.0 -p ${PORT:-3000}"]
+CMD ["sh", "-c", "./node_modules/.bin/next start -H 0.0.0.0 -p ${PORT:-3000}"]
