@@ -2,7 +2,7 @@
 
 Status: Proposal (not implemented)
 Owner: Invaria
-Last updated: 2026-12-19
+Last updated: 2026-12-20
 
 ---
 
@@ -83,6 +83,8 @@ Purpose: vocabulary and mental models required before LLD and HLD.
 | A8 | Async processing | Message queues, pub/sub, delivery semantics, idempotency, dead-letter queues | Latency vs reliability | Scenario |
 | A9 | Reliability | Retries with backoff, timeouts, circuit breakers, rate limiting, health checks | Resilience vs resource cost | Scenario + LLD link (Rate Limiter) |
 | A10 | Observability and security basics | Logging, metrics, tracing, authN vs authZ, secrets handling | Visibility vs overhead | Concept check |
+| A11 | Storage and search internals | B-Trees vs LSM-Trees, WAL, Bloom filters, inverted indexes, CDC | Write amplification vs read latency | Trade-off quiz + scenario |
+| A12 | Locking, idempotency, and transactions | Optimistic vs pessimistic locking, distributed locks, idempotency keys, Saga and Outbox pattern | Concurrency safety vs throughput | Scenario |
 
 Real-world anchor: Invaria itself is used as a running case study (see Section 9).
 
@@ -125,6 +127,8 @@ Each case study follows the same fixed template (Section 6.3).
 | C8 | Search Autocomplete | Trie, top-K, caching, data pipeline | Hashtag suggestions |
 | C9 | Distributed Key-Value Store | Partitioning, replication, quorum, consistent hashing | Distributed cache |
 | C10 | Online Code Judge | Sandboxing, job queues, worker pools, cold starts | Invaria itself (Section 9) |
+| C11 | Ticket Booking / Seat Reservation | Optimistic vs pessimistic locking, seat holds with TTL, distributed locks, double-booking prevention | Payment / Ledger System (idempotency keys, Saga/Outbox) |
+| C12 | Distributed Task Scheduler | Leases, heartbeats, fault tolerance, deduplication, cron execution at scale | Web Crawler (politeness queues, URL frontier, Bloom filters) |
 
 ### 4.4 Track D: Project-Based Learning
 
@@ -287,6 +291,8 @@ Every HLD case study uses the same structured submission template, which is also
 
 Completeness of each section is checked automatically (non-empty, minimum length, required keywords present where applicable) before AI review is allowed.
 
+**45-minute Interview Pacing Timer:** Every HLD exercise includes an optional 45-minute interview mode timer with section pacing checkpoints (~5m requirements, ~5m estimation, ~15m high-level design, ~15m deep dives, ~5m bottlenecks and trade-offs), mirroring the DSA 30m/45m struggle timer.
+
 ### 6.4 AI Interviewer (extension of the existing AI Tutor)
 
 Gating: locked until the user submits a complete first draft of the template.
@@ -340,7 +346,7 @@ The AI Interviewer reads the Mermaid text, or a component list extracted from th
 ### 7.3 Workspace behaviour
 
 - LLD problems open in the existing `ProblemWorkspace` with Practice and Interview modes, timer, hints, video modal, and AI Tutor, unchanged.
-- HLD workspace: left pane shows prompt, constraints, and resources (locked until draft submitted); right pane shows the template editor and diagram canvas.
+- HLD workspace: left pane shows prompt, constraints, 45-minute pacing checkpoints, and resources (locked until draft submitted); right pane shows the template editor and diagram canvas.
 - Video modal and per-user custom link override are reused for design lessons.
 
 ### 7.4 Dashboard integration
@@ -393,6 +399,19 @@ model DesignLesson {
   title        String
   contentMd    String
   orderIndex   Int
+  progress     DesignLessonProgress[]
+}
+
+model DesignLessonProgress {
+  id             String   @id @default(cuid())
+  userId         String
+  lessonId       String
+  lesson         DesignLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  completed      Boolean  @default(false)
+  customVideoUrl String?
+  updatedAt      DateTime @updatedAt
+  @@unique([userId, lessonId])
+  @@index([userId])
 }
 
 model DesignExercise {
@@ -409,16 +428,17 @@ model DesignExercise {
 }
 
 model DesignSubmission {
-  id            String   @id @default(cuid())
-  userId        String
-  exerciseId    String
-  exercise      DesignExercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
-  answerJson    String   // template sections, choices, numeric answers
-  diagramJson   String?
-  score         Float?
-  feedbackJson  String?  // structured AI rubric feedback
-  status        String   // "draft" | "submitted" | "reviewed_solo" | "reviewed_assisted"
-  createdAt     DateTime @default(now())
+  id              String   @id @default(cuid())
+  userId          String
+  exerciseId      String
+  exercise        DesignExercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  answerJson      String   // template sections, choices, numeric answers
+  diagramJson     String?
+  durationSeconds Int      @default(0)
+  score           Float?
+  feedbackJson    String?  // structured AI rubric feedback
+  status          String   // "draft" | "submitted" | "reviewed_solo" | "reviewed_assisted"
+  createdAt       DateTime @default(now())
   @@index([userId, exerciseId, createdAt])
 }
 
@@ -471,69 +491,55 @@ Invaria's own architecture is a strong, authentic teaching asset. A dedicated ca
 | Caching and invalidation | `unstable_cache` with tags, `revalidatePath` after submissions |
 | Shared-secret service auth | Runner endpoint protected by a timing-safe secret comparison |
 | Database at the edge | Prisma with libSQL adapter, SQLite locally and Turso in production |
-| Sandboxed execution | Temp directories, process timeouts, memory flags for JVM |
+| Sandboxed execution | Temp directories, process timeouts, memory flags for JVM and Node |
+| Concurrency & load shedding | Concurrency-1 execution queue (`withExecutionLock`) with bounded queue depth and HTTP 429 backpressure |
 
 Rules: case-study content never exposes secrets, environment values, or internal URLs. Only architecture and reasoning.
 
 ---
 
-## 10. Phased Roadmap
+## 10. Phased Roadmap (4 Phases)
 
 ```mermaid
 flowchart LR
-  P0["Phase 0: Foundations"] --> P1["Phase 1: LLD Pilot"]
-  P1 --> P2["Phase 2: Fundamentals"]
-  P2 --> P3["Phase 3: Mini-Builds"]
-  P3 --> P4["Phase 4: HLD + AI Interviewer"]
-  P4 --> P5["Phase 5: Capstones + Polish"]
+  P1["Phase 1: Foundations & LLD Pilot"] --> P2["Phase 2: Fundamentals & Mini-Builds"]
+  P2 --> P3["Phase 3: HLD & AI Interviewer"]
+  P3 --> P4["Phase 4: Full Expansion, Capstones & Dashboard"]
 ```
 
-### Phase 0: Foundations (prerequisite)
+### Phase 1: Foundations & LLD Pilot
 
-- Finish and stabilize the DSA track (runner reliability, content QA).
-- Add `track` field to `Pattern`, scope existing DSA queries.
-- Add `class_ops` driver mode to Java, TypeScript, and Python harnesses with tests.
+- Stabilize DSA track and add `track` field (`"dsa" | "lld"`) to `Pattern`, scoping existing DSA queries and updating `prisma/push-turso.ts`.
+- Implement `class_ops` driver mode in Java, TypeScript, and Python harnesses (`src/lib/runner/harnesses.ts`).
+- Add `System Design` navigation and `/design` hub scaffold.
+- Ship LLD pilot: module B6 (classic data-structure designs: LRU Cache, LFU Cache, Min Stack, Time-based KV Store) and 4 machine-coding problems from B8 (Parking Lot, Rate Limiter, Vending Machine, Splitwise) with hidden tests, curated free resources, and Pattern Twins.
 
-Exit criteria: all 189 DSA problems pass regression; one sample `class_ops` problem (LRU Cache) passes in all three languages.
+Exit criteria: all 189 DSA problems pass regression; 8 LLD problems live and passing in all three languages with verified resources and twins.
 
-### Phase 1: LLD Pilot
+### Phase 2: System Design Fundamentals & Pattern Mini-Builds
 
-- Ship modules B6 (classic data-structure designs) and B8 (3 machine-coding problems: Parking Lot, Rate Limiter, Vending Machine).
-- Curate and verify videos and reading per problem.
-- Enable Pattern Twins for LLD.
+- Add `DesignModule`, `DesignLesson`, `DesignLessonProgress`, `DesignExercise`, `DesignSubmission`, `Project`, and `ProjectSubmission` Prisma models, Turso migration, curriculum caching, and JSON seed pipeline.
+- Ship Fundamentals modules A1 to A12 (including Storage & Search Internals and Locking/Idempotency/Transactions) with lessons, curated free videos/reading (`src/data/design-resources.json` + per-user link overrides), "In Invaria" architecture callouts, auto-graded concept checks, tolerance-based numeric estimations, and trade-off scenarios.
+- Ship `/projects` catalog and 4 runnable Pattern Mini-Builds (Sliding Window, Heap, Trie, Graphs) verified through linked runner problems with solo/assisted tracking.
 
-Exit criteria: 8 to 10 LLD problems live with hidden tests, curated resources, and twins.
+Exit criteria: all 12 Fundamentals modules live with auto-graded checks and estimations; 4 mini-builds live and verified end to end.
 
-### Phase 2: System Design Fundamentals
+### Phase 3: High-Level Design (HLD) & AI Interviewer
 
-- Ship modules A1 to A10 with lessons, concept checks, numeric estimation, and scenarios.
-- Add "In Invaria" callouts.
-- Add design lessons to the video modal and per-user override.
+- Ship the HLD workspace (`/design/practice/[slug]`) with the 9-section structured template, 45-minute interview pacing timer, automated completeness validation, and diagram support.
+- Ship the gated AI Interviewer (Interviewer, Rubric Review with structured JSON feedback, Trade-off Probe, Concept Explain) locked until a complete first draft is submitted.
+- Ship first 4 HLD case studies with Design Twins: C1 URL Shortener, C2 Rate Limiter Service, C3 Notification System, and C10 Online Code Judge (Invaria case study).
 
-Exit criteria: all 10 modules live; estimation auto-grading working with tolerance ranges.
+Exit criteria: 4 HLD case studies live; structured rubric feedback stored and displayed; Design Twins enabled.
 
-### Phase 3: Pattern Mini-Builds
+### Phase 4: Full Track Expansion, Capstones & Dashboard Integration
 
-- Ship 4 pilot mini-builds (Sliding Window, Heap, Trie, Graphs) runnable in the editor.
-- Add `/projects` catalog and mini-build verification through linked problems.
+- Expand LLD with B1 to B5 (OOP, SOLID, design patterns) and B7 (concurrency in Java and Python).
+- Expand HLD with C4 to C9 and C11 to C12 (Chat, News Feed, Video Streaming, Ride Matching, Search Autocomplete, Distributed KV Store, Ticket Booking, Distributed Task Scheduler) and add mini-builds for remaining DSA patterns.
+- Ship 2 to 3 track Capstones with requirement checklists and optional AI GitHub repository review.
+- Upgrade Dashboard with separate mastery gauges (DSA Solo, LLD Solo, HLD Readiness), unified activity heatmap, and "Next up" mini-build recommendations.
 
-Exit criteria: 4 mini-builds live; completion tracked as solo or assisted.
-
-### Phase 4: HLD and AI Interviewer
-
-- Ship HLD template workspace with diagram support.
-- Ship AI Interviewer modes with gating and structured rubric feedback.
-- Ship first 4 case studies (C1 URL Shortener, C2 Rate Limiter, C3 Notification System, C10 Online Code Judge).
-
-Exit criteria: 4 case studies live; rubric feedback stored and displayed; Design Twins enabled.
-
-### Phase 5: Capstones and Polish
-
-- Ship 2 to 3 capstones with checklists and optional repository review.
-- Expand LLD (B1 to B5, B7) and HLD (C4 to C9).
-- Dashboard: separate mastery gauges and unified activity heatmap.
-
-Exit criteria: full track coverage; dashboard integration complete.
+Exit criteria: full coverage across all four tracks, capstones live, and unified dashboard integration complete.
 
 ---
 
@@ -554,7 +560,7 @@ Exit criteria: full track coverage; dashboard integration complete.
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Scope creep dilutes DSA quality | High | Phase 0 gate: DSA must be stable first; phased rollout with exit criteria |
+| Scope creep dilutes DSA quality | High | Phase 1 gate: DSA must stay green under regression; phased rollout with exit criteria |
 | Open-ended HLD grading is inconsistent | Medium | Fixed template, rubric with structured output, completeness checks before AI, AI labelled as guidance |
 | Content production workload | High | Start with small high-quality pilots; reuse JSON seed pipeline |
 | Free resources disappear or change | Medium | Periodic link verification script (extend `scripts/resolve-youtube-videos.ts`); per-user override |
@@ -568,7 +574,7 @@ Exit criteria: full track coverage; dashboard integration complete.
 ## 13. Open Decisions
 
 1. Diagram tool: Excalidraw embed versus Mermaid-only for the first HLD release.
-2. Whether LLD concurrency (B7) ships in Phase 1 or is deferred to Phase 5.
+2. Whether LLD concurrency (B7) ships in Phase 1 or is deferred to Phase 4.
 3. Whether capstone repository review is AI-only or also supports peer review later.
 4. Tolerance policy for estimation answers (fixed multiplier versus per-question range).
 5. Whether System Design gets its own Settings preferences (default track, interview mode for HLD).
