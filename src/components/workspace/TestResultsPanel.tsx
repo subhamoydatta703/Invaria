@@ -16,7 +16,12 @@ import {
   XCircle,
 } from "lucide-react";
 import { formatRuntimeMs } from "@/lib/format-runtime";
-import type { AiMode, ExecutionResult, Language } from "@/types/dsa";
+import type {
+  AdjacentProblemLink,
+  AiMode,
+  ExecutionResult,
+  Language,
+} from "@/types/dsa";
 
 interface TestResultsPanelProps {
   result: ExecutionResult | null;
@@ -24,6 +29,7 @@ interface TestResultsPanelProps {
   language: Language;
   lastMode: "run" | "submit" | null;
   attemptStatus: string | null;
+  nextProblem: AdjacentProblemLink | null;
   twinProblem: { slug: string; title: string } | null;
   onAskAi: (prompt: string, mode: AiMode) => void;
 }
@@ -168,6 +174,7 @@ export function TestResultsPanel({
   language,
   lastMode,
   attemptStatus,
+  nextProblem,
   twinProblem,
   onAskAi,
 }: TestResultsPanelProps) {
@@ -226,15 +233,38 @@ export function TestResultsPanel({
             </div>
           </div>
 
-          {twinProblem && (
-            <Link
-              href={`/problems/${twinProblem.slug}`}
-              className="inline-flex items-center gap-1.5 rounded-md bg-amber-400 px-3 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-amber-300"
-            >
-              Try Twin: {twinProblem.title}
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {attemptStatus !== "solved_solo" &&
+              twinProblem &&
+              twinProblem.slug !== nextProblem?.slug && (
+                <Link
+                  href={`/problems/${twinProblem.slug}`}
+                  className="inline-flex items-center gap-1.5 rounded-md border border-amber-400/40 bg-amber-400/15 px-2.5 py-1.5 text-xs font-medium text-amber-300 transition hover:bg-amber-400/25"
+                >
+                  Try Twin
+                  <ArrowRight className="h-3 w-3" />
+                </Link>
+              )}
+
+            {nextProblem && (
+              <Link
+                href={`/problems/${nextProblem.slug}`}
+                title={`${
+                  nextProblem.isDifferentPattern
+                    ? `Next Pattern (${nextProblem.patternName}): `
+                    : "Next Problem: "
+                }${nextProblem.title}`}
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#A9DFD8] px-3 py-1.5 text-xs font-semibold text-[#171821] transition hover:opacity-90"
+              >
+                <span className="max-w-[180px] truncate">
+                  {nextProblem.isDifferentPattern
+                    ? `Next Pattern: ${nextProblem.title}`
+                    : `Next: ${nextProblem.title}`}
+                </span>
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+              </Link>
+            )}
+          </div>
         </div>
       )}
 

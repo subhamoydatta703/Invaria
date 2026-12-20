@@ -7,6 +7,7 @@ import type {
   StarterCodeMap,
   TestCase,
 } from "../src/types/dsa";
+import { DSA_CLARIFICATIONS } from "./clarifications";
 
 export interface CatalogProblem {
   slug: string;
@@ -243,21 +244,13 @@ export interface CompactProblemInput {
   starterCode?: StarterCodeMap;
 }
 
-function buildExampleExplanation(
-  input: CompactProblemInput,
-  ex: ExampleItem,
-  idx: number
-): string {
-  if (ex.explanation && ex.explanation.trim().length > 0) {
-    return ex.explanation.trim();
-  }
-  const paramNames = input.driverMeta.params.map((p) => p.name).join(", ");
-  return `Given ${ex.input}, evaluating the ${input.subPattern.toLowerCase()} condition across (${paramNames}) yields ${ex.output} (Example ${idx + 1}).`;
-}
-
 export function makeProblem(input: CompactProblemInput): CatalogProblem {
-  // Ensure every problem has at least 2 concrete examples with Input, Output & Explanation
-  const baseExamples: ExampleItem[] = [...input.examples];
+  const clarity = DSA_CLARIFICATIONS[input.slug];
+
+  // Preserve authentic hand-written examples and explanations (never inject robotic boilerplate)
+  const baseExamples: ExampleItem[] = clarity
+    ? [...clarity.examples]
+    : [...input.examples];
   if (baseExamples.length < 2 && input.tests.length >= 2) {
     for (const tc of input.tests) {
       if (baseExamples.length >= 2) break;
@@ -273,15 +266,16 @@ export function makeProblem(input: CompactProblemInput): CatalogProblem {
         baseExamples.push({
           input: formattedInput,
           output: formattedOutput,
-          explanation: `For the "${tc.label}" case (${formattedInput}), the expected valid result is ${formattedOutput}.`,
         });
       }
     }
   }
 
-  const enrichedExamples: ExampleItem[] = baseExamples.map((ex, idx) => ({
+  const enrichedExamples: ExampleItem[] = baseExamples.map((ex) => ({
     ...ex,
-    explanation: buildExampleExplanation(input, ex, idx),
+    ...(ex.explanation && ex.explanation.trim().length > 0
+      ? { explanation: ex.explanation.trim() }
+      : {}),
   }));
 
   return {
@@ -294,7 +288,7 @@ export function makeProblem(input: CompactProblemInput): CatalogProblem {
     difficulty: input.difficulty,
     orderInPattern: input.order,
     twinProblemSlug: input.twin,
-    statementMd: input.statement,
+    statementMd: clarity ? clarity.statement : input.statement,
     constraints: input.constraints,
     examples: enrichedExamples,
     hints: [

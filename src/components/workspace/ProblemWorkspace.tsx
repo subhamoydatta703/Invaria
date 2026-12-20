@@ -6,8 +6,11 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
+  ArrowRight,
   BookOpen,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Clock,
   Code2,
   ExternalLink,
@@ -24,6 +27,7 @@ import {
   Unlock,
   Video,
 } from "lucide-react";
+import { RichMarkdown } from "@/components/design/RichMarkdown";
 import { registerInvariaSnippets } from "@/lib/editor/snippets";
 import { formatRuntimeMs } from "@/lib/format-runtime";
 import {
@@ -33,6 +37,7 @@ import {
   getCuratedVideoForProblem,
 } from "@/lib/youtube";
 import type {
+  AdjacentProblemLink,
   AiMode,
   ExampleItem,
   ExecutionResult,
@@ -94,6 +99,9 @@ export interface ProblemWorkspaceProps {
     };
   };
   twinProblem: { slug: string; title: string } | null;
+  prevProblem: AdjacentProblemLink | null;
+  nextProblem: AdjacentProblemLink | null;
+  problemPosition: { index: number; total: number } | null;
   initialProgress: {
     status: SolveStatus;
     savedCode: Partial<Record<Language, string>>;
@@ -148,6 +156,9 @@ function renderInlineMarkdown(text: string) {
 export function ProblemWorkspace({
   problem,
   twinProblem,
+  prevProblem,
+  nextProblem,
+  problemPosition,
   initialProgress,
   initialMessages,
   initialAttempts,
@@ -486,6 +497,65 @@ export function ProblemWorkspace({
             {problem.pattern.name}
           </Link>
 
+          {(prevProblem || nextProblem) && (
+            <div className="inline-flex items-center overflow-hidden rounded-lg border border-[#2C2D3A] bg-[#171821]">
+              {prevProblem ? (
+                <Link
+                  href={`/problems/${prevProblem.slug}`}
+                  title={`Previous: ${prevProblem.title}${
+                    prevProblem.isDifferentPattern
+                      ? ` (${prevProblem.patternName})`
+                      : ""
+                  }`}
+                  aria-label={`Previous problem: ${prevProblem.title}`}
+                  className="inline-flex items-center px-1.5 py-1 text-[#87888C] transition hover:bg-[#21222D] hover:text-white"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                </Link>
+              ) : (
+                <span className="inline-flex cursor-not-allowed items-center px-1.5 py-1 text-zinc-700">
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                </span>
+              )}
+
+              {problemPosition && (
+                <span className="border-x border-[#2C2D3A] px-2 py-1 font-mono text-[10px] text-[#87888C] tabular-nums">
+                  {problemPosition.index}/{problemPosition.total}
+                </span>
+              )}
+
+              {nextProblem ? (
+                <Link
+                  href={`/problems/${nextProblem.slug}`}
+                  title={`${
+                    nextProblem.isDifferentPattern
+                      ? `Next Pattern (${nextProblem.patternName}): `
+                      : "Next Problem: "
+                  }${nextProblem.title}`}
+                  aria-label={`Next problem: ${nextProblem.title}`}
+                  className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium transition ${
+                    status.startsWith("solved")
+                      ? "bg-[#A9DFD8]/15 text-[#A9DFD8] hover:bg-[#A9DFD8]/25"
+                      : "text-[#87888C] hover:bg-[#21222D] hover:text-white"
+                  }`}
+                >
+                  {status.startsWith("solved") ? (
+                    <>
+                      <span>Next</span>
+                      <ArrowRight className="h-3 w-3" />
+                    </>
+                  ) : (
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  )}
+                </Link>
+              ) : (
+                <span className="inline-flex cursor-not-allowed items-center px-1.5 py-1 text-zinc-700">
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </span>
+              )}
+            </div>
+          )}
+
           <h1 className="text-sm font-semibold text-zinc-100">
             {problem.leetcodeNumber ? `${problem.leetcodeNumber}. ` : ""}
             {problem.title}
@@ -682,11 +752,9 @@ export function ProblemWorkspace({
                   </span>
                 </div>
 
-                {/* Formatted Problem Statement */}
-                <div className="space-y-2.5 text-[13.5px] leading-relaxed">
-                  {problem.statementMd.split(/\n\n+/).map((para, idx) => (
-                    <p key={idx}>{renderInlineMarkdown(para)}</p>
-                  ))}
+                {/* Formatted Problem Statement (supports paragraphs, bullet rules, inline code) */}
+                <div className="text-[13.5px] leading-relaxed">
+                  <RichMarkdown content={problem.statementMd} />
                 </div>
 
                 {/* LeetCode / NeetCode-style Numbered Examples with Explanations */}
@@ -1184,6 +1252,7 @@ export function ProblemWorkspace({
               language={language}
               lastMode={lastMode}
               attemptStatus={lastAttemptStatus}
+              nextProblem={nextProblem}
               twinProblem={twinProblem}
               onAskAi={triggerAskAi}
             />
@@ -1212,6 +1281,7 @@ export function ProblemWorkspace({
         result={execResult}
         language={language}
         struggleSeconds={struggleSeconds}
+        nextProblem={nextProblem}
         twinProblem={twinProblem}
         onAskAi={triggerAskAi}
       />

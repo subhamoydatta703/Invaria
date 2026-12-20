@@ -2,9 +2,14 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { ArrowRight, Sparkles, X } from "lucide-react";
+import { ArrowRight, Repeat2, Sparkles, X } from "lucide-react";
 import { formatRuntimeMs } from "@/lib/format-runtime";
-import type { AiMode, ExecutionResult, Language } from "@/types/dsa";
+import type {
+  AdjacentProblemLink,
+  AiMode,
+  ExecutionResult,
+  Language,
+} from "@/types/dsa";
 
 interface SubmissionSuccessModalProps {
   open: boolean;
@@ -17,6 +22,7 @@ interface SubmissionSuccessModalProps {
   result: ExecutionResult | null;
   language: Language;
   struggleSeconds: number;
+  nextProblem: AdjacentProblemLink | null;
   twinProblem: { slug: string; title: string } | null;
   onAskAi: (prompt: string, mode: AiMode) => void;
 }
@@ -39,6 +45,7 @@ export function SubmissionSuccessModal({
   result,
   language,
   struggleSeconds,
+  nextProblem,
   twinProblem,
   onAskAi,
 }: SubmissionSuccessModalProps) {
@@ -55,6 +62,8 @@ export function SubmissionSuccessModal({
 
   const isSolo = attemptStatus === "solved_solo";
   const accentHex = isSolo ? "#A9DFD8" : "#FEB95A";
+  const showDistinctTwin =
+    !isSolo && Boolean(twinProblem) && twinProblem?.slug !== nextProblem?.slug;
   const langLabel =
     language === "java"
       ? "Java"
@@ -141,7 +150,9 @@ export function SubmissionSuccessModal({
           <p className="mt-4 text-xs leading-relaxed text-zinc-400">
             {isSolo
               ? "Zero hints and zero AI used. Recorded on your activity heatmap as an independent solve."
-              : "All test cases passed. Solve the twin problem below without hints or AI to verify pattern transfer."}
+              : showDistinctTwin
+                ? "All test cases passed. Continue to the next problem or solve the twin solo to verify pattern transfer."
+                : "All test cases passed. Ready for the next problem in your curriculum."}
           </p>
 
           {/* Clean Horizontal Metric Strip */}
@@ -174,20 +185,30 @@ export function SubmissionSuccessModal({
 
           {/* Actions */}
           <div className="mt-5 flex flex-col gap-2">
-            {twinProblem ? (
+            {nextProblem ? (
               <Link
-                href={`/problems/${twinProblem.slug}`}
+                href={`/problems/${nextProblem.slug}`}
                 onClick={onClose}
-                className={`inline-flex w-full items-center justify-between rounded-xl px-4 py-2.5 text-xs font-semibold text-[#171821] transition active:scale-[0.99] hover:opacity-90 ${
-                  isSolo ? "bg-[#A9DFD8]" : "bg-[#FEB95A]"
-                }`}
+                className="group inline-flex w-full items-center justify-between gap-3 rounded-xl bg-[#A9DFD8] px-4 py-2.5 text-[#171821] transition active:scale-[0.99] hover:opacity-95"
               >
-                <span className="truncate">
-                  {isSolo
-                    ? `Next Twin: ${twinProblem.title}`
-                    : `Step 10 Twin: ${twinProblem.title}`}
-                </span>
-                <ArrowRight className="ml-2 h-3.5 w-3.5 shrink-0" />
+                <div className="min-w-0 text-left">
+                  <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-[#171821]/75">
+                    <span>
+                      {nextProblem.isDifferentPattern
+                        ? `Next Pattern · ${nextProblem.patternName}`
+                        : "Next Problem"}
+                    </span>
+                    <span>·</span>
+                    <span>{nextProblem.difficulty}</span>
+                  </div>
+                  <p className="truncate text-xs font-bold text-[#171821]">
+                    {nextProblem.leetcodeNumber
+                      ? `${nextProblem.leetcodeNumber}. `
+                      : ""}
+                    {nextProblem.title}
+                  </p>
+                </div>
+                <ArrowRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5" />
               </Link>
             ) : (
               <Link
@@ -197,6 +218,22 @@ export function SubmissionSuccessModal({
               >
                 <span>Back to {patternName}</span>
                 <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+              </Link>
+            )}
+
+            {showDistinctTwin && twinProblem && (
+              <Link
+                href={`/problems/${twinProblem.slug}`}
+                onClick={onClose}
+                className="inline-flex w-full items-center justify-between rounded-xl border border-[#FEB95A]/35 bg-[#FEB95A]/10 px-3.5 py-2 text-xs font-medium text-[#FEB95A] transition hover:bg-[#FEB95A]/20"
+              >
+                <span className="inline-flex min-w-0 items-center gap-1.5">
+                  <Repeat2 className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">
+                    Practice Twin Solo: {twinProblem.title}
+                  </span>
+                </span>
+                <ArrowRight className="ml-2 h-3.5 w-3.5 shrink-0" />
               </Link>
             )}
 

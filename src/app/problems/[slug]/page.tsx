@@ -1,10 +1,14 @@
 import { notFound, redirect } from "next/navigation";
 import { ProblemWorkspace } from "@/components/workspace/ProblemWorkspace";
 import { getAuthContext } from "@/lib/auth";
-import { getCachedCurriculumSummary } from "@/lib/curriculum-cache";
+import {
+  getCachedCurriculumSummary,
+  getCachedLldCurriculumSummary,
+} from "@/lib/curriculum-cache";
 import { isSystemDesignEnabled } from "@/lib/feature-flags";
 import { prisma } from "@/lib/prisma";
 import type {
+  AdjacentProblemLink,
   ExampleItem,
   HintItem,
   Language,
@@ -106,9 +110,63 @@ export default async function ProblemPage({
 
   const prog = problem.progress[0];
 
+  const trackCurriculum =
+    problem.pattern.track === "lld"
+      ? await getCachedLldCurriculumSummary()
+      : curriculum;
+
+  // Flatten ordered track problems to resolve exact Prev / Next problem links (including next pattern handoff)
+  const orderedTrackProblems = trackCurriculum.flatMap((pat) =>
+    pat.problems.map((p) => ({
+      slug: p.slug,
+      title: p.title,
+      difficulty: p.difficulty,
+      leetcodeNumber: p.leetcodeNumber,
+      patternSlug: pat.slug,
+      patternName: pat.name,
+    }))
+  );
+
+  const flatIdx = orderedTrackProblems.findIndex(
+    (p) => p.slug === problem.slug
+  );
+  const currentPatternEntry = trackCurriculum.find(
+    (pat) => pat.slug === problem.pattern.slug
+  );
+  const indexInPattern = currentPatternEntry
+    ? currentPatternEntry.problems.findIndex((p) => p.slug === problem.slug)
+    : -1;
+  const problemPosition =
+    currentPatternEntry && indexInPattern >= 0
+      ? {
+          index: indexInPattern + 1,
+          total: currentPatternEntry.problems.length,
+        }
+      : null;
+
+  const prevEntry = flatIdx > 0 ? orderedTrackProblems[flatIdx - 1] : null;
+  const nextEntry =
+    flatIdx >= 0 && flatIdx + 1 < orderedTrackProblems.length
+      ? orderedTrackProblems[flatIdx + 1]
+      : null;
+
+  const prevProblem: AdjacentProblemLink | null = prevEntry
+    ? {
+        ...prevEntry,
+        isDifferentPattern: prevEntry.patternSlug !== problem.pattern.slug,
+      }
+    : null;
+
+  const nextProblem: AdjacentProblemLink | null = nextEntry
+    ? {
+        ...nextEntry,
+        isDifferentPattern: nextEntry.patternSlug !== problem.pattern.slug,
+      }
+    : null;
+
   let twin: { slug: string; title: string } | null = null;
   if (problem.twinProblemSlug) {
-    for (const pat of curriculum) {
+    for (const pat of trackCurriculum) {
       const found = pat.problems.find(
         (p) => p.slug === problem.twinProblemSlug
       );
@@ -153,6 +211,9 @@ export default async function ProblemPage({
         },
       }}
       twinProblem={twin}
+      prevProblem={prevProblem}
+      nextProblem={nextProblem}
+      problemPosition={problemPosition}
       initialProgress={{
         status: (prog?.status as SolveStatus) ?? "not_started",
         savedCode,
