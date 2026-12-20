@@ -5,6 +5,54 @@ import type { DriverMeta, Language, TestCase } from "@/types/dsa";
 
 export const runtime = "nodejs";
 
+const MAX_QUEUED_JOBS = 8;
+
+type RunnerQueueState = {
+  tail: Promise<void>;
+  pending: number;
+};
+
+const globalQueue = globalThis as unknown as {
+  __invariaRunnerQueue?: RunnerQueueState;
+};
+
+function getQueueState(): RunnerQueueState {
+  if (!globalQueue.__invariaRunnerQueue) {
+    globalQueue.__invariaRunnerQueue = {
+      tail: Promise.resolve(),
+      pending: 0,
+    };
+  }
+  return globalQueue.__invariaRunnerQueue;
+}
+
+/**
+ * Serializes code executions inside the runner container (concurrency = 1)
+ * so overlapping Run/Submit requests never spawn parallel JVMs and OOM
+ * a 512 MB Render container.
+ */
+async function withExecutionLock<T>(fn: () => Promise<T>): Promise<T> {
+  const queue = getQueueState();
+  if (queue.pending >= MAX_QUEUED_JOBS) {
+    throw new Error("RUNNER_BUSY");
+  }
+
+  queue.pending++;
+  const prev = queue.tail;
+  let release!: () => void;
+  queue.tail = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+
+  await prev;
+  try {
+    return await fn();
+  } finally {
+    queue.pending--;
+    release();
+  }
+}
+
 function verifyRunnerSecret(provided: string | null, expected: string): boolean {
   if (!provided) return false;
   const a = createHash("sha256").update(provided).digest();
@@ -63,19 +111,27 @@ export async function POST(req: Request) {
     }
 
     const runner = new LocalCodeRunner();
-    const result = await runner.execute({
-      language,
-      code,
-      testCases,
-      driverMeta,
-      timeoutMs:
-        typeof timeoutMs === "number"
-          ? Math.min(Math.max(timeoutMs, 1000), 15_000)
-          : undefined,
-    });
+    const result = await withExecutionLock(() =>
+      runner.execute({
+        language,
+        code,
+        testCases,
+        driverMeta,
+        timeoutMs:
+          typeof timeoutMs === "number"
+            ? Math.min(Math.max(timeoutMs, 1000), 15_000)
+            : undefined,
+      })
+    );
 
     return NextResponse.json(result);
   } catch (err) {
+    if (err instanceof Error && err.message === "RUNNER_BUSY") {
+      return NextResponse.json(
+        { error: "Code runner is busy — please try again in a few seconds." },
+        { status: 429 }
+      );
+    }
     console.error("Remote runner execution error:", err);
     return NextResponse.json(
       { error: "Code execution failed." },

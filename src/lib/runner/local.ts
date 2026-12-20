@@ -132,8 +132,9 @@ export class LocalCodeRunner implements CodeRunner {
         const compileRes = await runProcess(
           javacBin,
           [
-            "-J-Xms32m",
-            "-J-Xmx192m",
+            "-J-Xms24m",
+            "-J-Xmx160m",
+            "-J-XX:MaxMetaspaceSize=96m",
             "-J-XX:TieredStopAtLevel=1",
             "-J-XX:+UseSerialGC",
             "ListNode.java",
@@ -165,7 +166,8 @@ export class LocalCodeRunner implements CodeRunner {
           javaBin,
           [
             "-Xms16m",
-            "-Xmx160m",
+            "-Xmx128m",
+            "-XX:MaxMetaspaceSize=64m",
             "-XX:TieredStopAtLevel=1",
             "-XX:+UseSerialGC",
             "-cp",
@@ -314,24 +316,32 @@ export async function detectLocalRuntimes(): Promise<RuntimeStatus[]> {
   }
 
   const checks: Array<{ name: string; cmd: string; args: string[] }> = [
-    { name: "Java (javac)", cmd: process.env.JAVAC_BIN || "javac", args: ["-version"] },
-    { name: "Java (java)", cmd: process.env.JAVA_BIN || "java", args: ["-version"] },
+    {
+      name: "Java (javac)",
+      cmd: process.env.JAVAC_BIN || "javac",
+      args: ["-J-Xmx64m", "-J-XX:TieredStopAtLevel=1", "-J-XX:+UseSerialGC", "-version"],
+    },
+    {
+      name: "Java (java)",
+      cmd: process.env.JAVA_BIN || "java",
+      args: ["-Xmx64m", "-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC", "-version"],
+    },
     { name: "Python", cmd: process.env.PYTHON_BIN || "python", args: ["--version"] },
     { name: "Node.js (TS)", cmd: process.env.NODE_BIN || "node", args: ["-v"] },
   ];
 
+  // Run sequentially to avoid spawning multiple JVMs simultaneously on 512 MB containers
   const cwd = os.tmpdir();
-  const value = await Promise.all(
-    checks.map(async (c) => {
-      const res = await runProcess(c.cmd, c.args, cwd, 3000);
-      const raw = (res.stdout || res.stderr).trim().split(/\r?\n/)[0] || "";
-      return {
-        name: c.name,
-        available: res.code === 0,
-        version: res.code === 0 ? raw : "Not detected",
-      };
-    })
-  );
+  const value: RuntimeStatus[] = [];
+  for (const c of checks) {
+    const res = await runProcess(c.cmd, c.args, cwd, 3000);
+    const raw = (res.stdout || res.stderr).trim().split(/\r?\n/)[0] || "";
+    value.push({
+      name: c.name,
+      available: res.code === 0,
+      version: res.code === 0 ? raw : "Not detected",
+    });
+  }
 
   globalRuntimeCache.__invariaRuntimesCache = {
     expiresAt: Date.now() + RUNTIME_CACHE_TTL_MS,

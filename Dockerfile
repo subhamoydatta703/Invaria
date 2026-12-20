@@ -34,6 +34,10 @@ ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN DATABASE_URL="file:./data/build.db" bun run build
 
+# Cap Node.js heap so Next.js + Java (javac/java) fit comfortably inside 512 MB
+# (set after `bun run build` so the build step still has full memory)
+ENV NODE_OPTIONS="--max-old-space-size=192"
+
 EXPOSE 3000
 
 # Render injects $PORT automatically; bind to 0.0.0.0

@@ -40,7 +40,7 @@ export async function POST(req: Request) {
   globalWarmup.__invariaLastRunnerWarmup = now;
 
   try {
-    const res = await fetch(`${baseUrl}/api/system/status`, {
+    const res = await fetch(`${baseUrl}/api/system/status?ping=1`, {
       method: "GET",
       signal: AbortSignal.timeout(50_000),
     });
