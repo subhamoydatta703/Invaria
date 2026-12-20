@@ -7,7 +7,12 @@ import { detectLocalRuntimes } from "@/lib/runner";
  * Never exposes API keys, environment variable names, internal model strings,
  * or host binary versions.
  */
-export async function GET() {
+export async function GET(req: Request) {
+  const { searchParams } = new URL(req.url);
+  if (searchParams.get("ping") === "1") {
+    return NextResponse.json({ ok: true });
+  }
+
   const runnerProvider = (
     process.env.CODE_RUNNER_PROVIDER || "local"
   ).toLowerCase();
