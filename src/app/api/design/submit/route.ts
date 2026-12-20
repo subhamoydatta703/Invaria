@@ -3,7 +3,23 @@ import { NextResponse } from "next/server";
 import { getAuthenticatedUserId } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { enforceRateLimit } from "@/lib/rate-limit";
-import type { DesignExercisePayload } from "@/types/design";
+import type {
+  DesignExercisePayload,
+  HldSectionKey,
+  HldTemplateDraft,
+} from "@/types/design";
+
+const HLD_REQUIRED_SECTIONS: Array<{ key: HldSectionKey; label: string }> = [
+  { key: "functionalReqs", label: "Functional Requirements" },
+  { key: "nonFunctionalReqs", label: "Non-Functional Requirements" },
+  { key: "estimation", label: "Back-of-Envelope Estimation" },
+  { key: "apiDesign", label: "API Design" },
+  { key: "dataModel", label: "Data Model & Storage" },
+  { key: "architectureDiagram", label: "Architecture Diagram" },
+  { key: "deepDive", label: "Deep Dive" },
+  { key: "bottlenecks", label: "Bottlenecks & Failure Modes" },
+  { key: "tradeoffs", label: "Trade-Offs" },
+];
 
 function getLocalDateKey(date = new Date()): string {
   const y = date.getFullYear();
@@ -27,6 +43,8 @@ export async function POST(req: Request) {
       selectedOptionId?: string;
       numericEstimate?: number;
       justification?: string;
+      hldDraft?: Partial<HldTemplateDraft>;
+      isDraftOnly?: boolean;
       durationSeconds?: number;
     };
 
@@ -102,6 +120,59 @@ export async function POST(req: Request) {
       feedback = chosen
         ? chosen.rationale
         : "Review the reference breakdown below.";
+    } else if (payload.kind === "hld") {
+      const draft = body.hldDraft ?? {};
+      const cleaned: Record<string, string> = {};
+      const missing: string[] = [];
+
+      for (const sec of HLD_REQUIRED_SECTIONS) {
+        const val = String(draft[sec.key] ?? "").trim();
+        cleaned[sec.key] = val;
+        if (!body.isDraftOnly && val.length < 15) {
+          missing.push(sec.label);
+        }
+      }
+
+      if (!body.isDraftOnly && missing.length > 0) {
+        return NextResponse.json(
+          {
+            error: `Complete all 9 sections (at least 15 chars each) before submitting. Missing: ${missing.slice(0, 3).join(", ")}${missing.length > 3 ? ` (+${missing.length - 3} more)` : ""}.`,
+          },
+          { status: 400 }
+        );
+      }
+
+      const submission = await prisma.designSubmission.create({
+        data: {
+          userId,
+          exerciseId: exercise.id,
+          answerJson: JSON.stringify(cleaned),
+          diagramJson: cleaned.architectureDiagram || null,
+          durationSeconds: Math.max(0, Math.round(body.durationSeconds ?? 0)),
+          status: body.isDraftOnly ? "draft" : "submitted",
+        },
+      });
+
+      if (!body.isDraftOnly) {
+        const today = getLocalDateKey();
+        await prisma.dailyActivity.upsert({
+          where: { userId_date: { userId, date: today } },
+          update: { submissionsCount: { increment: 1 } },
+          create: { userId, date: today, submissionsCount: 1 },
+        });
+      }
+
+      revalidatePath("/design");
+      revalidatePath(`/design/practice/${exercise.slug}`);
+
+      return NextResponse.json({
+        submission,
+        passed: !body.isDraftOnly,
+        feedback: body.isDraftOnly
+          ? "Draft saved."
+          : "Design submitted! Reference architecture and AI Interviewer are now unlocked.",
+        referenceMd: body.isDraftOnly ? null : exercise.referenceMd,
+      });
     }
 
     const status = passed ? "reviewed_solo" : "submitted";

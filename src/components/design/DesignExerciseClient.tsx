@@ -99,7 +99,11 @@ export function DesignExerciseClient({
         onSubmit={handleSubmit}
         className="space-y-4 rounded-2xl border border-[#2C2D3A] bg-[#21222D] p-6"
       >
-        <p className="text-sm font-semibold text-white">{payload.question}</p>
+        <p className="text-sm font-semibold text-white">
+          {payload.kind === "hld"
+            ? "Complete the 9-section HLD template in the HLD Workspace."
+            : payload.question}
+        </p>
 
         {/* Concept or Scenario Options */}
         {(payload.kind === "concept" || payload.kind === "scenario") && (

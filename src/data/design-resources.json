@@ -340,5 +340,117 @@
         "source": "Microservices.io"
       }
     ]
+  },
+  "c1-url-shortener": {
+    "videos": [
+      {
+        "videoId": "HHUi8F_qAXM",
+        "title": "How Does a URL Shortener Work?",
+        "channel": "ByteByteGo",
+        "searchQuery": "ByteByteGo Design URL Shortener"
+      },
+      {
+        "videoId": "qSJAvd5Mgio",
+        "title": "Design a URL Shortener (Bitly) - System Design Interview",
+        "channel": "NeetCodeIO",
+        "searchQuery": "ByteByteGo Design URL Shortener"
+      }
+    ],
+    "reading": [
+      {
+        "title": "System Design Primer — Design Pastebin / URL Shortener",
+        "url": "https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/pastebin/README.md",
+        "source": "System Design Primer"
+      },
+      {
+        "title": "Hello Interview — Design Bit.ly (URL Shortener)",
+        "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/bitly",
+        "source": "Hello Interview"
+      }
+    ]
+  },
+  "c2-rate-limiter-service": {
+    "videos": [
+      {
+        "videoId": "YXkOdWBwqaA",
+        "title": "Rate Limiter System Design: Token Bucket, Leaky Bucket, Scaling",
+        "channel": "ByteByteGo",
+        "searchQuery": "ByteByteGo Rate Limiter System Design"
+      },
+      {
+        "videoId": "MIJFyUPG4Z4",
+        "title": "Design a Distributed Rate Limiter w/ a Ex-Meta Staff Engineer: System Design Breakdown",
+        "channel": "Hello Interview",
+        "searchQuery": "ByteByteGo Rate Limiter System Design"
+      }
+    ],
+    "reading": [
+      {
+        "title": "Hello Interview — Design a Distributed Rate Limiter",
+        "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-rate-limiter",
+        "source": "Hello Interview"
+      },
+      {
+        "title": "Cloudflare — How We Built Rate Limiting",
+        "url": "https://blog.cloudflare.com/counting-things-a-lot-of-different-things/",
+        "source": "Cloudflare Engineering"
+      }
+    ]
+  },
+  "c3-notification-system": {
+    "videos": [
+      {
+        "videoId": "e8cX9pQdu7Y",
+        "title": "Design Notifications System Design",
+        "channel": "Piyush Garg",
+        "searchQuery": "ByteByteGo Notification System Design"
+      },
+      {
+        "videoId": "Yv9q8d11Y7k",
+        "title": "✅ System Design 15: Design Scalable Notifications System | SMS | OTP | Email & Push | HLD | LLD",
+        "channel": "InterviewWithBunny",
+        "searchQuery": "ByteByteGo Notification System Design"
+      }
+    ],
+    "reading": [
+      {
+        "title": "AWS Builders Library — Avoiding Insurmountable Queue Backlogs",
+        "url": "https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/",
+        "source": "AWS Builders Library"
+      },
+      {
+        "title": "System Design Primer — Asynchronism & Queues",
+        "url": "https://github.com/donnemartin/system-design-primer#asynchronism",
+        "source": "System Design Primer"
+      }
+    ]
+  },
+  "c10-online-code-judge": {
+    "videos": [
+      {
+        "videoId": "1xHADtekTNg",
+        "title": "System Design Interview: Design LeetCode (Online Judge) w/ a Ex-Meta Staff Engineer",
+        "channel": "Hello Interview",
+        "searchQuery": "Hello Interview Design LeetCode"
+      },
+      {
+        "videoId": "QBHTbtWSECg",
+        "title": "System Design Mock Interview: Design Leetcode ft. Ex Google Engineer",
+        "channel": "Anubhav Sethi",
+        "searchQuery": "Hello Interview Design LeetCode"
+      }
+    ],
+    "reading": [
+      {
+        "title": "Hello Interview — Design LeetCode (Online Code Judge)",
+        "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/leetcode",
+        "source": "Hello Interview"
+      },
+      {
+        "title": "AWS Firecracker — Lightweight MicroVMs for Serverless",
+        "url": "https://firecracker-microvm.github.io/",
+        "source": "AWS Open Source"
+      }
+    ]
   }
 }

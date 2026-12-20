@@ -534,7 +534,9 @@ export function DesignModuleWorkspace({
 
           <form onSubmit={handleExerciseSubmit} className="space-y-5">
             <p className="text-xs font-semibold text-white">
-              {exercise.payload.question}
+              {exercise.payload.kind === "hld"
+                ? "Complete the 9-section HLD template in the HLD Workspace."
+                : exercise.payload.question}
             </p>
 
             {(exercise.payload.kind === "concept" ||

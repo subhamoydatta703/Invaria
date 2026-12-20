@@ -126,47 +126,58 @@ export const getCachedPatternDetail = unstable_cache(
 
 export const DESIGN_CACHE_TAG = "design-curriculum";
 
-export const getCachedDesignModules = unstable_cache(
-  async (track: "fundamentals" | "hld" = "fundamentals") => {
-    return prisma.designModule.findMany({
-      where: { track },
-      orderBy: { orderIndex: "asc" },
-      select: {
-        id: true,
-        slug: true,
-        track: true,
-        code: true,
-        name: true,
-        description: true,
-        coreTradeoff: true,
-        invariaNote: true,
-        linkedLldSlug: true,
-        orderIndex: true,
-        lessons: {
-          orderBy: { orderIndex: "asc" },
-          select: {
-            id: true,
-            slug: true,
-            title: true,
-            orderIndex: true,
-          },
-        },
-        exercises: {
-          orderBy: { orderIndex: "asc" },
-          select: {
-            id: true,
-            slug: true,
-            title: true,
-            kind: true,
-            orderIndex: true,
-          },
+async function queryDesignModules(track: "fundamentals" | "hld" = "fundamentals") {
+  return prisma.designModule.findMany({
+    where: { track },
+    orderBy: { orderIndex: "asc" },
+    select: {
+      id: true,
+      slug: true,
+      track: true,
+      code: true,
+      name: true,
+      description: true,
+      coreTradeoff: true,
+      invariaNote: true,
+      linkedLldSlug: true,
+      orderIndex: true,
+      lessons: {
+        orderBy: { orderIndex: "asc" },
+        select: {
+          id: true,
+          slug: true,
+          title: true,
+          orderIndex: true,
         },
       },
-    });
-  },
-  ["design-modules-v1"],
+      exercises: {
+        orderBy: { orderIndex: "asc" },
+        select: {
+          id: true,
+          slug: true,
+          title: true,
+          kind: true,
+          orderIndex: true,
+        },
+      },
+    },
+  });
+}
+
+const getCachedDesignModulesProd = unstable_cache(
+  queryDesignModules,
+  ["design-modules-v2"],
   { revalidate: 300, tags: [DESIGN_CACHE_TAG] }
 );
+
+export function getCachedDesignModules(
+  track: "fundamentals" | "hld" = "fundamentals"
+) {
+  if (process.env.NODE_ENV === "development") {
+    return queryDesignModules(track);
+  }
+  return getCachedDesignModulesProd(track);
+}
 
 export const getCachedDesignModuleDetail = unstable_cache(
   async (slug: string) => {

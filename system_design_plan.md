@@ -1,6 +1,6 @@
 # Invaria System Design Integration Plan
 
-Status: In Progress — Phases 1 & 2 Complete (gated in production), Phase 3 Next
+Status: In Progress — Phases 1, 2 & 3 Complete (gated in production), Phase 4 Next
 Owner: Invaria
 Last updated: 2026-12-20
 
@@ -526,15 +526,14 @@ Note: All 8 LLD problem videos + 4 Mini-Build videos were resolved and oEmbed-ve
 - [x] Shipped `/projects` and `/projects/[slug]` with 4 runnable Pattern Mini-Builds (Sliding Window Rate Limiter, Live Leaderboard, Search Autocomplete, Package Dependency Resolver) verified 12/12 across Java, TypeScript, and Python.
 - [x] Kept all `/design/*` and `/projects/*` routes live in local dev and gated ("Coming Soon") in production via `isSystemDesignEnabled()`.
 
-### Phase 3: High-Level Design (HLD) & AI Interviewer (Next)
+### Phase 3: High-Level Design (HLD) & AI Interviewer — COMPLETED
 
-- Ship the HLD workspace (`/design/practice/[slug]`) with the 9-section structured template, 45-minute interview pacing timer, automated completeness validation, and diagram support.
-- Ship the gated AI Interviewer (Interviewer, Rubric Review with structured JSON feedback, Trade-off Probe, Concept Explain) locked until a complete first draft is submitted.
-- Ship first 4 HLD case studies with Design Twins: C1 URL Shortener, C2 Rate Limiter Service, C3 Notification System, and C10 Online Code Judge (Invaria case study).
+- [x] Shipped the two-mode HLD workspace (`/design/practice/[slug]` via `HldWorkspaceClient.tsx`): **`1. Study Playbook & Videos`** (embedded verified YouTube lectures, clickable A1–A12 prerequisite links, production reference Mermaid diagram, scale math, API/DB schema, failure modes, and copyable project code) and **`2. Design & AI Interview`** (9-section structured template, `x/9 ready` completeness tracker, 45-minute pacing timer with checkpoints, live `<MermaidDiagram />` preview, draft save, and reference architecture unlock).
+- [x] Shipped the gated Staff-Engineer **AI Interviewer** API (`/api/design/interview`) reusing `generateAiTutorReply` (Groq primary / OpenRouter fallback), `enforceRateLimit(req, "ai_chat", userId)`, and `sanitizeAssistantOutput` — locked with HTTP `403` until a complete design is submitted; supports `rubric` (persisted structured JSON scorecard + `score` + `reviewed_solo`/`reviewed_assisted`), `interviewer`, `tradeoff`, and `concept` modes.
+- [x] Authored, seeded into Turso (`prisma/seed-hld.ts`), and verified 8 oEmbed YouTube lectures (`src/data/design-resources.json`) for the first 4 HLD case studies with Design Twins: **C1 URL Shortener**, **C2 Distributed Rate Limiter**, **C3 Notification System**, and **C10 Online Code Judge (Invaria architecture case study)**.
+- [x] Wired High-Level Design (HLD) and a clickable **4-Step Learning Path** into `/design` (`DesignCatalogClient.tsx`), auto-collapsed sidebar on `/design/practice/*` (`AppShell.tsx`), bypassed `unstable_cache` for design modules in local dev (`curriculum-cache.ts`), and kept production gated behind "Coming Soon" via `isSystemDesignEnabled()`.
 
-Exit criteria: 4 HLD case studies live; structured rubric feedback stored and displayed; Design Twins enabled.
-
-### Phase 4: Full Track Expansion, Capstones & Dashboard Integration
+### Phase 4: Full Track Expansion, Capstones & Dashboard Integration (Next)
 
 - Expand LLD with B1 to B5 (OOP, SOLID, design patterns) and B7 (concurrency in Java and Python).
 - Expand HLD with C4 to C9 and C11 to C12 (Chat, News Feed, Video Streaming, Ride Matching, Search Autocomplete, Distributed KV Store, Ticket Booking, Distributed Task Scheduler) and add mini-builds for remaining DSA patterns.
@@ -583,9 +582,9 @@ Exit criteria: full coverage across all four tracks, capstones live, and unified
 
 ---
 
-## 14. Immediate Next Steps (Phase 3)
+## 14. Immediate Next Steps (Phase 4)
 
-1. Build the HLD case-study workspace (`/design/practice/[slug]` for `kind: "hld"`) with the 9-section structured submission template, automated completeness validation, Mermaid diagram editor/preview, and 45-minute interview pacing timer.
-2. Build the gated **AI Interviewer** API (`/api/design/interview`) reusing Groq primary / OpenRouter fallback + rate limiting + guardrails, supporting `Interviewer`, `Rubric Review` (structured JSON per-section scores), `Trade-off Probe`, and `Concept Explain` modes — locked until a complete first draft is submitted.
-3. Author, verify videos for, and seed the first 4 HLD case studies with Design Twins: **C1 URL Shortener**, **C2 Distributed Rate Limiter**, **C3 Notification System**, and **C10 Online Code Judge (Invaria case study)**.
-4. Add an HLD tab/section to `/design` (`DesignCatalogClient.tsx`) matching the DSA `/patterns` design, keeping production gated until Phase 4 is ready.
+1. Expand LLD with B1–B5 (OOP, SOLID, design patterns) and B7 (concurrency in Java & Python).
+2. Expand HLD with C4–C9 and C11–C12 (Chat, News Feed, Video Streaming, Ride Matching, Search Autocomplete, Distributed KV Store, Ticket Booking, Distributed Task Scheduler) and add mini-builds for remaining DSA patterns.
+3. Ship 2–3 track Capstones on `/projects` with requirement checklists and optional AI GitHub repository review.
+4. Upgrade the Dashboard with separate mastery gauges (DSA Solo, LLD Solo, HLD Readiness), unified activity heatmap, and "Next up" mini-build recommendations, then remove the production "Coming Soon" gate when ready to launch.

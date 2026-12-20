@@ -2,11 +2,18 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { DesignExerciseClient } from "@/components/design/DesignExerciseClient";
+import { HldWorkspaceClient } from "@/components/design/HldWorkspaceClient";
 import { getAuthContext } from "@/lib/auth";
 import { getCachedDesignModules } from "@/lib/curriculum-cache";
+import { getDesignResources } from "@/lib/design-resources";
 import { isSystemDesignEnabled } from "@/lib/feature-flags";
 import { prisma } from "@/lib/prisma";
-import type { DesignExercisePayload } from "@/types/design";
+import type {
+  DesignExercisePayload,
+  HldExercisePayload,
+  HldRubricFeedback,
+  HldTemplateDraft,
+} from "@/types/design";
 
 export const dynamic = "force-dynamic";
 
@@ -27,12 +34,17 @@ export default async function DesignPracticePage({
       where: { slug },
       include: {
         module: {
-          select: { slug: true, code: true, name: true },
+          select: {
+            slug: true,
+            code: true,
+            name: true,
+            coreTradeoff: true,
+          },
         },
         submissions: {
           where: { userId: activeUserId },
           orderBy: { createdAt: "desc" },
-          take: 1,
+          take: 5,
         },
       },
     }),
@@ -44,6 +56,59 @@ export default async function DesignPracticePage({
   }
 
   const payload = JSON.parse(exercise.payloadJson) as DesignExercisePayload;
+
+  // Render full split HLD Workspace for kind === "hld"
+  if (payload.kind === "hld") {
+    const latestAny = exercise.submissions[0] ?? null;
+    const latestSubmitted =
+      exercise.submissions.find((s) => s.status !== "draft") ?? null;
+
+    let twinExercise: { slug: string; title: string } | null = null;
+    if (exercise.twinSlug) {
+      twinExercise = await prisma.designExercise.findUnique({
+        where: { slug: exercise.twinSlug },
+        select: { slug: true, title: true },
+      });
+    }
+
+    const initialDraft = latestAny?.answerJson
+      ? (JSON.parse(latestAny.answerJson) as Partial<HldTemplateDraft>)
+      : null;
+
+    let initialRubric: HldRubricFeedback | null = null;
+    if (latestSubmitted?.feedbackJson) {
+      try {
+        const parsed = JSON.parse(
+          latestSubmitted.feedbackJson
+        ) as HldRubricFeedback;
+        if (typeof parsed.overallScore === "number") {
+          initialRubric = parsed;
+        }
+      } catch {
+        // Ignore non-rubric feedback
+      }
+    }
+
+    return (
+      <HldWorkspaceClient
+        exerciseSlug={exercise.slug}
+        moduleCode={exercise.module.code}
+        moduleName={exercise.module.name}
+        coreTradeoff={exercise.module.coreTradeoff}
+        title={exercise.title}
+        promptMd={exercise.promptMd}
+        payload={payload as HldExercisePayload}
+        resources={getDesignResources(exercise.module.slug)}
+        twinExercise={twinExercise}
+        initialDraft={initialDraft}
+        initialHasSubmitted={Boolean(latestSubmitted)}
+        initialReferenceMd={latestSubmitted ? exercise.referenceMd : null}
+        initialRubric={initialRubric}
+        initialDurationSeconds={latestAny?.durationSeconds ?? 0}
+      />
+    );
+  }
+
   const latest = exercise.submissions[0];
   const initialPassed =
     latest?.status === "reviewed_solo" || (latest?.score ?? 0) >= 100;

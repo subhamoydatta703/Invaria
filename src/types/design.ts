@@ -26,10 +26,64 @@ export interface ScenarioExercisePayload {
   minJustificationChars?: number;
 }
 
+export type HldSectionKey =
+  | "functionalReqs"
+  | "nonFunctionalReqs"
+  | "estimation"
+  | "apiDesign"
+  | "dataModel"
+  | "architectureDiagram"
+  | "deepDive"
+  | "bottlenecks"
+  | "tradeoffs";
+
+export type HldTemplateDraft = Record<HldSectionKey, string>;
+
+export type HldInterviewerMode =
+  | "rubric"
+  | "interviewer"
+  | "tradeoff"
+  | "concept";
+
+export interface HldSectionRubricItem {
+  section: HldSectionKey;
+  label: string;
+  score: number; // 0-10
+  feedback: string;
+}
+
+export interface HldRubricFeedback {
+  overallScore: number; // 0-100
+  summary: string;
+  strengths: string[];
+  gaps: string[];
+  sections: HldSectionRubricItem[];
+  followUpQuestion: string;
+}
+
+export interface HldPrerequisiteLink {
+  code: string;
+  slug: string;
+  title: string;
+  why: string;
+}
+
+export interface HldExercisePayload {
+  kind: "hld";
+  scaleTargets: string[];
+  keyRequirements: string[];
+  starterMermaid: string;
+  referenceMermaid?: string;
+  rubricFocus: string[];
+  prerequisites?: HldPrerequisiteLink[];
+  studyGuideMd?: string;
+}
+
 export type DesignExercisePayload =
   | ConceptExercisePayload
   | EstimateExercisePayload
-  | ScenarioExercisePayload;
+  | ScenarioExercisePayload
+  | HldExercisePayload;
 
 export interface DesignResourceLink {
   title: string;

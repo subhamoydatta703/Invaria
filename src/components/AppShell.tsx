@@ -44,7 +44,8 @@ export function AppShell({
   const isAuthPage =
     pathname.startsWith("/sign-in") || pathname.startsWith("/sign-up");
   const isWorkspacePage =
-    pathname.startsWith("/problems/") && pathname !== "/problems/new";
+    (pathname.startsWith("/problems/") && pathname !== "/problems/new") ||
+    pathname.startsWith("/design/practice/");
 
   const [collapsed, setCollapsed] = useState(false);
   const [searchText, setSearchText] = useState("");
