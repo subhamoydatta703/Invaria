@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowRight,
   CheckCircle2,
@@ -35,11 +35,6 @@ export function PatternLadderClient({
 }) {
   const [query, setQuery] = useState("");
   const [level, setLevel] = useState<(typeof LEVELS)[number]>("All");
-
-  // Silently wake up the remote Render Docker runner while the user browses the pattern
-  useEffect(() => {
-    fetch("/api/runner/warmup", { method: "POST" }).catch(() => {});
-  }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();

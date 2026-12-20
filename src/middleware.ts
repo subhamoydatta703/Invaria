@@ -10,7 +10,8 @@ function isPublicPath(pathname: string): boolean {
   return (
     isAuthPath(pathname) ||
     pathname === "/api/system/status" ||
-    pathname === "/api/runner/execute"
+    pathname === "/api/runner/execute" ||
+    pathname === "/api/runner/warmup"
   );
 }
 

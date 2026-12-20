@@ -79,6 +79,19 @@ export async function POST(req: Request) {
       driverMeta,
     });
 
+    // If the remote runner is still cold-starting, return without polluting
+    // attempt history or daily submission stats so the client can seamlessly retry.
+    if (execution.coldStartPending) {
+      return NextResponse.json({
+        execution,
+        attemptStatus: null,
+        recordedStatus:
+          (prog?.status as SolveStatus | undefined) || "not_started",
+        needsTwinVerification: prog?.needsTwinVerification ?? false,
+        twinProblemSlug: problem.twinProblemSlug,
+      });
+    }
+
     const existingSaved = prog?.savedCodeJson
       ? (JSON.parse(prog.savedCodeJson) as Partial<Record<Language, string>>)
       : {};

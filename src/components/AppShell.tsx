@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Show, UserButton } from "@clerk/nextjs";
 import {
   ArrowUpRight,
@@ -68,6 +68,72 @@ export function AppShell({
       setCollapsed(true);
     }
   }, [isWorkspacePage]);
+
+  // Proactively wake up the remote Render Docker code runner as soon as the user
+  // opens Invaria (including /sign-in), immediately upon completing authentication,
+  // when returning to the tab, and keep it warm while active (Render sleeps after ~15m).
+  const wasAuthPageRef = useRef(isAuthPage);
+  const warmupBusyRef = useRef(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    let followUpTimer: number | null = null;
+
+    const triggerWarmup = async (allowFollowUp: boolean) => {
+      if (cancelled || warmupBusyRef.current) return;
+      if (document.visibilityState !== "visible") return;
+      warmupBusyRef.current = true;
+      try {
+        const res = await fetch("/api/runner/warmup", {
+          method: "POST",
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as { warmed?: boolean };
+        // If Render needed >48s to finish cold booting, trigger one follow-up wakeup
+        if (allowFollowUp && !cancelled && data.warmed === false) {
+          followUpTimer = window.setTimeout(() => {
+            void triggerWarmup(false);
+          }, 3_000);
+        }
+      } catch {
+        // Silent background warmup — never disturb UI
+      } finally {
+        warmupBusyRef.current = false;
+      }
+    };
+
+    void triggerWarmup(true);
+
+    const intervalId = window.setInterval(() => {
+      void triggerWarmup(false);
+    }, 6 * 60_000);
+
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") {
+        void triggerWarmup(true);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
+      if (followUpTimer !== null) window.clearTimeout(followUpTimer);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
+  // Also kick warmup immediately when transitioning out of /sign-in or /sign-up after authentication
+  useEffect(() => {
+    const wasAuth = wasAuthPageRef.current;
+    wasAuthPageRef.current = isAuthPage;
+    if (wasAuth && !isAuthPage) {
+      fetch("/api/runner/warmup", { method: "POST", cache: "no-store" }).catch(
+        () => {}
+      );
+    }
+  }, [isAuthPage]);
 
   const toggleTheme = () => {
     const next = theme === "dark" ? "light" : "dark";
