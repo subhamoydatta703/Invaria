@@ -2,9 +2,9 @@
 
 # Invaria
 
-**Pattern-Wise Data Structures & Algorithms Mastery Platform**
+**Deliberate DSA, Low-Level Design & High-Level System Design Mastery Platform**
 
-*Stop memorizing solutions. Master the invariant through deliberate struggle, progressive hints, Socratic AI deep-dives, and transfer verification.*
+*Stop memorizing solutions. Master the invariant through structured playbooks, solo struggle, multi-language code execution, 45-minute architecture simulations, and gated AI deep-dives.*
 
 [![Next.js 15](https://img.shields.io/badge/Next.js-15-black?logo=next.js)](https://nextjs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -12,6 +12,7 @@
 [![Bun](https://img.shields.io/badge/Bun-Runtime-000000?logo=bun&logoColor=white)](https://bun.sh/)
 [![Clerk Auth](https://img.shields.io/badge/Auth-Clerk-6C47FF?logo=clerk&logoColor=white)](https://clerk.com/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Mermaid](https://img.shields.io/badge/Diagrams-Mermaid_13-FF3670?logo=mermaid&logoColor=white)](https://mermaid.js.org/)
 
 </div>
 
@@ -19,54 +20,88 @@
 
 ## Why Invaria?
 
-Most DSA platforms hand you a giant checklist and let you peek at the solution after 5 minutes. **Invaria** is engineered around a disciplined **10-step deliberate practice loop** that actually builds pattern recognition:
+Most interview prep platforms hand you a giant checklist and let you peek at the answer after 5 minutes — and treat DSA, OOP/LLD, System Design, and real-world projects as disconnected worlds. **Invaria** unifies all four inside one deliberate practice philosophy:
 
-1. **Read the problem** with clear examples, explanations, and constraints.
-2. **Think on pen & paper** (or use the built-in pre-flight checklist & scratchpad).
-3. **Struggle solo for 30–45 minutes** with a per-problem stopwatch & focus target.
-4. **Unlock progressive hints** (Tier 1 Nudge → Tier 2 Key Invariant → Tier 3 Step-by-Step) with an early-unlock safeguard.
-5. **Retry independently** after each hint.
-6. **Code & verify** against visible + hidden test cases in **Java**, **TypeScript**, or **Python**.
-7. **Unlock the AI Deep-Dive Tutor** *(gated until you run at least 1 test case — no freeloading!)*.
-8. **Understand the invariant** with Intuition, Invariant Proof, Dry-Run Trace, Debug, and Quiz modes.
-9. **Interrogate deeply** with multi-turn follow-ups until the pattern clicks completely.
-10. **Prove mastery on a Pattern Twin** — any problem solved with hints or AI automatically queues a sibling problem on the exact same pattern to solve **solo**.
+- **Struggle first, unlock later:** Solo timers, progressive hints, and gated AI (locked until your first test run or complete 9-section HLD draft).
+- **Master the invariant & core trade-off:** Every DSA pattern teaches its mental model; every System Design module teaches its core trade-off, real production failure modes, and copyable implementation code.
+- **Prove it solo:** Problems solved with hints or AI automatically queue a **Pattern Twin** or **Design Twin** to verify independent transfer.
+- **Verified, not self-reported:** Hidden test suites for DSA, LLD, and Pattern Mini-Builds; structured 9-section rubric scoring for HLD; checklists + optional AI GitHub repository review for Capstones.
+- **100% Free Curated Resources:** 68+ verified YouTube engineering lectures, official docs, and engineering blogs embedded directly alongside every module, with per-user custom video overrides.
+
+---
+
+## Platform Overview
+
+| Track | Scope | Verification |
+| :--- | :--- | :--- |
+| **DSA Patterns** | **16 Patterns · 189 Problems** (`Basic` → `Hard`) | Visible + hidden tests (Java, TypeScript, Python) · Pattern Twins |
+| **System Design Fundamentals** | **13 Playbooks (`A1`–`A13`)** — Networking to Microservices & S3 | Mermaid diagrams · Concept, Numeric Estimation & Scenario checks |
+| **Low-Level Design (LLD)** | **6 Java Playbooks (`B1`–`B5`, `B7`) + 8 Runnable Problems (`B6`, `B8`)** | UML diagrams · Operation-sequence hidden tests (`class_ops` runner) |
+| **High-Level Design (HLD)** | **12 Full Case Studies (`C1`–`C12`)** with Study Playbook & 45m Simulator | 9-section template · Live Mermaid preview · Gated Staff-Engineer AI Interviewer |
+| **Projects & Capstones** | **4 Runnable Pattern Mini-Builds + 3 Track Capstones** | Hidden runner tests (Mini-Builds) · Checklists + AI GitHub Repo Review (Capstones) |
 
 ---
 
 ## Key Features
 
-- **16 Patterns · 189 Progressive Problems** — Weighted by pattern difficulty (`Basic` → `Easy` → `Medium` → `Hard`) with sub-pattern variety tags, multi-example explanations, and instant search & filtering.
-- **Multi-Language Code Engine (Java, TypeScript, Python)** — Pluggable `CodeRunner` interface supporting zero-cost `local` execution (`javac`/`java`, `node --experimental-strip-types`, `python`), `remote` execution (Vercel serverless frontend → Render Docker runner), and `judge0` adapters.
-- **Practice & Interview Editor Modes** — Monaco Editor with receiver- and type-aware syntax and standard-library snippets for Java, TypeScript, and Python in **Practice Mode** (no algorithm spoilers), plus a one-click **Interview Mode** toggle that disables all suggestions for strict Step 10 verification and timed mock prep.
-- **One-Click LeetCode & NeetCode URL Importer** — Paste any `leetcode.com/problems/...` or `neetcode.io/problems/...` link to automatically generate an original problem statement, 3-tier hints, Java/TS/Python starter templates, and executable test cases.
-- **Hardened AI Deep-Dive Tutor (Groq + OpenRouter Fallback)** — Automatic provider failover protected by **3-layer security guardrails** (zero-token pre-LLM jailbreak/off-topic/codebase-gen blocker, hardened XML-delimited system prompt, and post-LLM secret scrubber) plus tiered rate limiting.
-- **Universal Study Dock & Per-Problem Stopwatch** — Persistent across every page with Stopwatch, customizable Reverse Countdown, Break timer with Web Audio API chimes, and daily session tracking.
-- **365-Day Consistency Heatmap & Analytics** — Track daily streaks, Solo vs. Assisted ratio gauge, 7-day momentum wave chart, Pattern Levels bar chart, and your Step 10 Verification Queue.
-- **Multi-User Auth & Dark/Light Theme** — Dedicated split-screen authentication landing page with Google OAuth (zero-latency Clerk JWT), per-user Prisma 7 database isolation, and a Figma-inspired Dark/Light theme switcher synced across the app and Monaco Editor.
+### 1. DSA Deliberate Practice Workspace
+- **10-Step Mastery Loop:** Read → Scratchpad → Solo Struggle Timer (`30m`/`45m`) → 3-Tier Progressive Hints → Multi-Language Run/Submit → Gated Socratic AI Deep-Dive Tutor → Step 10 Verification Twin.
+- **Practice & Interview Editor Modes:** Monaco Editor with language-aware snippets in Practice Mode, plus a strict one-click **Interview Mode** that disables suggestions.
+- **One-Click URL Importer:** Paste a `leetcode.com/problems/...` or `neetcode.io/problems/...` URL to generate an original problem statement, 3-tier hints, Java/TS/Python starter templates, and executable tests.
+
+### 2. Structured System Design & LLD Track (`/design`)
+- **4-Step Learning Path & Symptom Search:** Search by concept or production symptom (`high latency`, `load balancing`, `race condition`, `slow query`, `502`, `sharding`, `S3`).
+- **Learn-First Playbooks (`A1`–`A13` & `B1`–`B5`, `B7`):** Every module follows **Watch (verified lectures) → Visualize (Mermaid diagram) → Concept & How It Works → Real Problems & Fixes → Copyable Project Code → Auto-Graded Check**.
+- **Two-Mode HLD Workspace (`C1`–`C12`):**
+  1. **`1. Study Playbook & Videos`:** Verified walkthrough lectures, clickable A1–A12 prerequisite building blocks, production reference Mermaid diagram, scale math, API/DB schema, failure modes, and real backend code.
+  2. **`2. Design & AI Interview`:** 45-minute interview pacing timer (`0–5m` to `40–45m`), 9-section structured template, live Mermaid diagram preview, draft persistence, and a gated **Staff-Engineer AI Interviewer** (structured JSON rubric scoring out of 100, follow-up probes, and trade-off challenges).
+
+### 3. Project-Based Learning (`/projects`)
+- **4 Runnable Pattern Mini-Builds:** Sliding Window Rate Limiter, Live Leaderboard, Search Autocomplete Engine, and Package Dependency Resolver — executed against hidden tests in Java, TypeScript, and Python.
+- **3 End-to-End Track Capstones:** In-Memory KV Store (TTL + LRU + WAL), Production URL Shortener (Free-Tier Stack), and Real-Time Chat with WebSockets & Presence — featuring persisted requirement checklists and an optional **AI GitHub Repository Review**.
+
+### 4. Multi-Language Code Execution & Analytics
+- **Pluggable Code Runner (Java, TypeScript, Python):** Supports `function` and `class_ops` (multi-operation stateful class) harnesses, sub-millisecond in-harness timing, bounded concurrency queueing with HTTP `429` load shedding, and cold-start warmup/retry resilience.
+- **Unified Dashboard & Study Dock:** 365-day activity heatmap, streaks, Solo vs. Assisted ratio, Pattern Levels chart, System Design & Projects Readiness metrics, Step 10 Verification Queue, persistent Pomodoro/Stopwatch Study Dock, and Dark/Light theme.
 
 ---
 
-## Curriculum Overview (16 Patterns · 189 Problems)
+## Curriculum Map
 
-| # | Pattern | Problems | Progression & Varieties |
+<details>
+<summary><strong>DSA Track — 16 Patterns · 189 Problems</strong></summary>
+
+| # | Pattern | Problems | Key Varieties |
 | :-: | :--- | :-: | :--- |
 | 01 | **Two Pointers** | 12 | Converging ends, fast/slow partition, Dutch Flag, 3Sum, Trapping Rain Water |
 | 02 | **Sliding Window** | 12 | Fixed window, at-most-K budget/distinct, frequency signatures, Min Window |
 | 03 | **Hash Map & Frequency** | 15 | Membership, complements, bijections, bucket sort, prefix sum + modulo maps |
-| 04 | **Stack & Monotonic Stack** | 10 | Brackets, RPN, next greater, collisions, decode string, Histogram |
+| 04 | **Stack & Monotonic Stack** | 10 | Brackets, RPN, next greater, collisions, decode string, Largest Histogram |
 | 05 | **Binary Search & Search on Answer** | 11 | Lower/upper bound, 2D matrix, rotated arrays, Koko, Ship Capacity |
-| 06 | **Linked List & Fast/Slow Pointers** | 10 | In-place reversal, dummy splice, Floyd's cycle, reorder list, duplicate entry |
+| 06 | **Linked List & Fast/Slow Pointers** | 10 | In-place reversal, dummy splice, Floyd's cycle, reorder list |
 | 07 | **Trees (DFS & BFS)** | 12 | Post-order DFS, dual-tree mirror, diameter, level-order BFS, BST bounds |
 | 08 | **Graphs (DFS, BFS & Topo Sort)** | 10 | Flood fill, connected components, multi-source BFS, Kahn's topological sort |
-| 09 | **Dynamic Programming (1D & Unbounded)** | 12 | Linear recurrence, pick-or-skip, coin change I/II, LIS, word break, 0/1 knapsack |
+| 09 | **Dynamic Programming (1D & Unbounded)** | 12 | Linear recurrence, pick-or-skip, coin change I/II, LIS, word break, knapsack |
 | 10 | **Intervals & Greedy** | 11 | Kadane, jump games, gas station, merge/insert/non-overlapping intervals |
 | 11 | **Heaps & Priority Queue** | 12 | Top-K min-heap, cooldown scheduling, lazy regret heap, K-way merge, IPO |
 | 12 | **Backtracking & Decision Trees** | 14 | Subsets I/II, combination sum I/II/III, permutations I/II, word search, N-Queens |
-| 13 | **2D, String & State-Machine DP** | 16 | Grid paths, maximal square, LCS, palindromes, stock cooldown/fee, Edit Distance, Burst Balloons |
-| 14 | **Advanced Graphs (DSU, Shortest Path, MST)** | 14 | Union-Find, 01-matrix, bipartite, Dijkstra, Bellman-Ford K-stops, Prim's MST, Word Ladder |
-| 15 | **Tries & Prefix Trees** | 8 | Prefix counts, shortest root replacement, reversed suffix trie, autocomplete, Trie + DP |
+| 13 | **2D, String & State-Machine DP** | 16 | Grid paths, maximal square, LCS, palindromes, stock cooldown/fee, Edit Distance |
+| 14 | **Advanced Graphs (DSU, Shortest Path, MST)** | 14 | Union-Find, 01-matrix, bipartite, Dijkstra, Bellman-Ford, Prim's MST |
+| 15 | **Tries & Prefix Trees** | 8 | Prefix counts, shortest root replacement, autocomplete, Trie + DP |
 | 16 | **Bit Manipulation & Binary Math** | 10 | XOR cancellation, Kernighan's trick, Single Number I/II/III, bitwise range AND |
+
+</details>
+
+<details>
+<summary><strong>System Design & LLD Track — 31 Modules · 8 Runnable LLD Problems · 7 Projects</strong></summary>
+
+- **Fundamentals (`A1`–`A13`):** How the Web Works · Back-of-Envelope Estimation · Scaling & Load Balancing · Caching & CDNs · Databases & Indexing · Replication & Sharding · Consistency & CAP · Async Processing & Queues · Reliability & Rate Limiting · Observability & Security · Storage & Search Internals (B-Tree, LSM, WAL, Bloom) · Locking, Idempotency & Transactions · Microservices, API Gateway & Object Storage (S3).
+- **Java LLD Foundations (`B1`–`B5`, `B7`):** Java OOP & UML Relationships · SOLID Principles (Before → After Java) · Creational Patterns (Singleton, Factory, Builder) · Structural Patterns (Adapter, Decorator, Proxy, Facade) · Behavioral Patterns (Strategy, Observer, State, Command) · Java Concurrency & Thread Safety (`AtomicInteger`, `ReentrantLock`, `ReadWriteLock`, `ExecutorService`, `BoundedBlockingQueue`).
+- **Runnable LLD Coding (`B6`, `B8`):** LRU Cache · LFU Cache · Min Stack · Time-Based KV Store · Parking Lot · Rate Limiter · Vending Machine · Splitwise Expense Manager.
+- **High-Level Design (`C1`–`C12`):** URL Shortener · Distributed Rate Limiter · Notification System · Real-Time Chat · Social News Feed · Video Streaming · Ride Matching (Uber) · Search Autocomplete · Distributed KV Store · Online Code Judge · Ticket Booking (BookMyShow) · Distributed Task Scheduler.
+- **Projects:** 4 Runnable Pattern Mini-Builds + 3 End-to-End Track Capstones.
+
+</details>
 
 ---
 
@@ -75,11 +110,11 @@ Most DSA platforms hand you a giant checklist and let you peek at the solution a
 | Layer | Technology |
 | :--- | :--- |
 | **Framework** | Next.js 15 (App Router) · React 19 · TypeScript 5 |
-| **Styling & Editor** | Tailwind CSS v4 · Monaco Editor · Lucide Icons |
-| **Database & ORM** | Prisma ORM v7 · `@prisma/adapter-libsql` (SQLite locally, Turso-ready in production) |
-| **Authentication** | Clerk (`@clerk/nextjs`) with local JWT verification (`userId` + `email`) |
+| **Styling, Editor & Diagrams** | Tailwind CSS v4 · Monaco Editor · Mermaid 13 · Lucide Icons |
+| **Database & ORM** | Prisma ORM v7 · `@prisma/adapter-libsql` (SQLite locally, Turso in production) |
+| **Authentication** | Clerk (`@clerk/nextjs`) with JWT verification |
 | **Code Execution** | Pluggable `CodeRunner` — `local` (`javac`/`java`, `node`, `python`), `remote` (Docker worker), and `judge0` |
-| **AI Tutor** | Groq (`openai/gpt-oss-20b`) + OpenRouter `:free` fallback with 3-layer guardrails |
+| **AI Tutor & Interviewer** | Groq primary + OpenRouter fallback with 3-layer security guardrails |
 | **Package Manager** | Bun |
 
 ---
@@ -93,23 +128,23 @@ Most DSA platforms hand you a giant checklist and let you peek at the solution a
 
 ### 1. Clone & Install
 ```bash
-git clone https://github.com/<your-username>/invaria.git
-cd invaria
+git clone https://github.com/<your-username>/Invaria.git
+cd Invaria
 bun install
 ```
 
 ### 2. Configure Environment Variables
-Copy `.env.example` to `.env.local` and fill in your keys:
+Copy `.env.example` to `.env.local` and supply your own keys (never commit `.env.local`):
 ```env
 DATABASE_URL="file:./data/invaria.db"
 
-# Clerk Authentication (enable Google OAuth in Clerk Dashboard)
+# Clerk Authentication
 CLERK_PUBLISHABLE_KEY=
 CLERK_SECRET_KEY=
 CLERK_SIGN_IN_URL=/sign-in
 CLERK_SIGN_UP_URL=/sign-up
 
-# AI Deep-Dive Tutor (Groq primary + OpenRouter free-tier fallback)
+# AI Tutor & HLD Interviewer (Groq primary + OpenRouter fallback)
 AI_PRIMARY_PROVIDER=groq
 GROQ_API_KEY=
 GROQ_MODEL=openai/gpt-oss-20b
@@ -120,59 +155,49 @@ OPENROUTER_MODEL=openrouter/free
 CODE_RUNNER_PROVIDER=local
 ```
 
-*(Optional — for zero-latency email in JWT, add `{ "email": "{{user.primary_email_address}}" }` in Clerk Dashboard → Sessions → Customize session token.)*
-
-### 3. Push Database Schema & Seed 189 Problems
+### 3. Push Schema & Seed the Full Curriculum
 ```bash
 bun run db:generate
 bun run db:push
 bun run db:seed
 ```
 
-### 4. Start the Dev Server
+### 4. Run Locally
 ```bash
 bun run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) and start mastering patterns!
+Open [http://localhost:3000](http://localhost:3000).
 
 ---
 
-## Deploying to Production (Free Tier · No Card Required)
+## Deploying to Production (Free-Tier Friendly)
 
-### 1. Cloud Database (Turso)
-Create a free [Turso](https://turso.tech/) database, set `DATABASE_URL="libsql://..."` and `TURSO_AUTH_TOKEN="..."` in `.env.local`, and push + seed the 16 patterns and 189 problems:
-```bash
-bun run db:push:turso
-bun run db:seed
-```
-
-### 2. Docker Code Execution Backend (Render)
-Deploy this repository on [Render](https://render.com/) as a **Docker** Web Service using the included `Dockerfile` (includes Node 22, Bun, OpenJDK, and Python 3):
-- Set `PORT=10000`, `CODE_RUNNER_PROVIDER=local`, `REMOTE_RUNNER_SECRET=<random-secret>`, plus your Turso, Clerk, Groq, and OpenRouter env vars.
-
-### 3. Fast Serverless Frontend (Vercel) — Optional Hybrid Setup
-To serve the UI from Vercel with zero cold starts while delegating Java/TypeScript/Python execution to your Render Docker container:
-1. Import this same GitHub repository into [Vercel](https://vercel.com/) (keep default Next.js build settings).
-2. Add your Turso, Clerk, Groq, and OpenRouter env vars (skip `PORT` and `NODE_ENV`).
-3. Add the remote runner variables:
+1. **Cloud Database (Turso):** Provision a [Turso](https://turso.tech/) database, configure `DATABASE_URL` and `TURSO_AUTH_TOKEN` in your deployment environment, and run:
+   ```bash
+   bun run db:push:turso
+   bun run db:seed
+   ```
+2. **Docker Code Execution Worker (Render):** Deploy this repo as a Docker Web Service using the included `Dockerfile` (`PORT=10000`, `CODE_RUNNER_PROVIDER=local`, and a strong random `REMOTE_RUNNER_SECRET`).
+3. **Serverless Frontend (Vercel):** Import the repo into [Vercel](https://vercel.com/), set your database, Clerk, and AI environment variables, and point execution to your worker:
    ```env
    CODE_RUNNER_PROVIDER=remote
-   REMOTE_RUNNER_URL=https://<your-render-service>.onrender.com
-   REMOTE_RUNNER_SECRET=<same-secret-as-render>
+   REMOTE_RUNNER_URL=https://<your-runner-host>
+   REMOTE_RUNNER_SECRET=<shared-secret>
    ```
-   *(Server-to-server execution is authenticated via a timing-safe `x-runner-secret` header and disabled unless `REMOTE_RUNNER_SECRET` is configured.)*
+   *(Server-to-server execution is authenticated via timing-safe secret comparison and disabled unless `REMOTE_RUNNER_SECRET` is set.)*
 
 ---
 
-## Security & Rate Limiting
+## Security & Reliability
 
-- **Tiered Rate Limiting:** `120 req/min` general API · `20 runs/min` code execution · `5 msgs/10 min` & `20 msgs/day` AI Tutor (plus global RPM guard) · `3 URL imports/hr`.
-- **3-Layer AI Guardrails:** Pre-LLM zero-token jailbreak/secret/off-topic/codebase-gen filter, XML-isolated system prompt boundaries, and post-LLM secret redaction.
-- **Zero Credential Exposure:** Public APIs and UI never expose API key status, environment variable names, internal model strings, or host binary versions.
+- **Tiered Rate Limiting:** Per-user & per-IP rate limits across general APIs, code execution, AI Tutor / HLD Interviewer / Capstone Reviews, and URL imports.
+- **3-Layer AI Guardrails:** Pre-LLM prompt-injection/off-topic filter, isolated system prompt boundaries, and post-LLM secret redaction.
+- **Hardened Execution & APIs:** Stripped child-process environments, strict timeouts, bounded concurrency queues with HTTP `429` load shedding, SSRF-safe public GitHub URL validation for Capstone reviews, and sanitized error responses.
+- **Zero Credential Exposure:** No API keys, database URLs, auth tokens, or host details are exposed to the client or committed to version control.
 
 ---
 
 <div align="center">
-  <sub>Engineered by <a href="https://subhamoydatta.vercel.app/"><strong>Subhamoy Datta</strong></a> · If Invaria helps you master DSA patterns, consider giving it a ⭐ on GitHub!</sub>
+  <sub>Engineered by <a href="https://subhamoydatta.vercel.app/"><strong>Subhamoy Datta</strong></a> · If Invaria helps you master DSA &amp; System Design, consider giving it a ⭐ on GitHub!</sub>
 </div>
