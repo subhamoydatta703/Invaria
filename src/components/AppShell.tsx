@@ -120,7 +120,7 @@ export function AppShell({
                   Invaria
                 </span>
                 <span className="mt-1 block text-[10px] font-medium tracking-widest text-[#87888C] uppercase">
-                  DSA Mastery
+                  DSA &amp; System Design
                 </span>
               </div>
             )}
@@ -304,7 +304,7 @@ export function AppShell({
         {!isWorkspacePage && (
           <footer className="border-t border-[#2C2D3A]/60 px-4 py-3 sm:px-6">
             <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 text-xs text-[#87888C] sm:flex-row">
-              <span>Invaria · Pattern-Wise DSA Mastery</span>
+              <span>Invaria · DSA &amp; System Design Mastery</span>
               <a
                 href="https://subhamoydatta.vercel.app/"
                 target="_blank"

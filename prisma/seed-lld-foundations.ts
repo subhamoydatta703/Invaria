@@ -442,7 +442,7 @@ public final class RateLimitRule {
     coreTradeoff:
       "Clean separation of cross-cutting concerns vs. deeper call stacks when debugging wrapped objects",
     invariaNote:
-      "Invaria's remote runner (`src/lib/runner/remote.ts`) acts as a Proxy/Adapter over the local runner interface — adding HTTP transport, shared-secret auth, and 502 retry-with-backoff transparently.",
+      "Invaria's remote runner acts as a Proxy/Adapter over the local runner interface — adding HTTP transport, shared-secret auth, and 502 retry-with-backoff transparently.",
     linkedLldSlug: "lru-cache-lld",
     orderIndex: 4,
     lesson: {
@@ -654,7 +654,7 @@ class CommandHistory {
     coreTradeoff:
       "Coarse-grained locking (simple, lower throughput) vs. fine-grained / lock-free concurrency (higher throughput, deadlock & complexity risk)",
     invariaNote:
-      "Invaria's Render runner uses a bounded FIFO concurrency lock (`withExecutionLock`, max 8 waiting, HTTP 429) so concurrent Java compiles never race for RAM and OOM-crash the container.",
+      "Invaria's code runner uses a bounded FIFO concurrency lock with HTTP 429 backpressure so concurrent Java compiles never race for RAM and OOM-crash the container.",
     linkedLldSlug: "rate-limiter-lld",
     orderIndex: 6,
     lesson: {

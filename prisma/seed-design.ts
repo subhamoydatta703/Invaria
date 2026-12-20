@@ -115,7 +115,7 @@ export async function GET() {
       "Quickly estimate QPS, peak traffic, storage, and bandwidth using powers of two and standard latency numbers.",
     coreTradeoff: "Speed of order-of-magnitude reasoning vs. false precision",
     invariaNote:
-      "Before deploying Invaria's code runner on a 512 MB Render container, rough memory math (~200 MB Node + ~250 MB javac = ~450 MB) immediately proved that 2 concurrent Java compiles would OOM — leading directly to the concurrency-1 queue.",
+      "Before deploying Invaria's code runner on a memory-constrained container, rough memory math (runtime + JVM compiler overhead) immediately showed that concurrent Java compiles could OOM — leading directly to a bounded execution queue.",
     orderIndex: 2,
     lesson: {
       slug: "a2-back-of-envelope-estimation-lesson",
@@ -534,7 +534,7 @@ Decide consistency **per feature**, not once for the whole app:
       "Decouple slow or spiky work with message queues, pub/sub topics, at-least-once delivery, idempotent consumers, and DLQs.",
     coreTradeoff: "Immediate synchronous feedback vs. burst absorption and fault isolation",
     invariaNote:
-      "Invaria's runner uses an in-process bounded queue (`withExecutionLock`, max 8 pending) to absorb bursts without OOM-ing Render. At larger scale (Case Study C10), that in-process queue graduates into a durable Redis/SQS/Kafka job queue feeding worker pools.",
+      "Invaria's runner uses an in-process bounded queue to absorb bursts without OOM-ing the container. At larger scale (Case Study C10), that in-process queue graduates into a durable Redis/SQS/Kafka job queue feeding worker pools.",
     orderIndex: 8,
     lesson: {
       slug: "a8-async-processing-and-queues-lesson",
@@ -601,7 +601,7 @@ async function handleOrderEmailJob(event: { eventId: string; orderId: string }) 
       "Protect services from overload and cascading failures using timeouts, retries with jitter, circuit breakers, and rate limiters.",
     coreTradeoff: "Resilience and overload protection vs. added latency and complexity",
     invariaNote:
-      "Invaria combines three real reliability mechanisms: middleware + per-route rate limiting (`src/lib/rate-limit.ts`), bounded backoff retries on Render 502/503/504 (`src/lib/runner/remote.ts`), and HTTP 429 load shedding when the runner queue is full.",
+      "Invaria combines three real reliability mechanisms: middleware + per-route rate limiting, bounded backoff retries on transient runner 502/503/504 errors, and HTTP 429 load shedding when the runner queue is full.",
     linkedLldSlug: "lld-rate-limiter",
     orderIndex: 9,
     lesson: {
@@ -670,7 +670,7 @@ async function fetchWithRetry(url: string, init: RequestInit, maxRetries = 3) {
       "Diagnose production systems with logs, metrics, and traces, and secure APIs with AuthN, AuthZ, and timing-safe secret checks.",
     coreTradeoff: "Deep runtime visibility & defense-in-depth vs. telemetry storage cost and latency overhead",
     invariaNote:
-      "Invaria protects its internal Render runner endpoint with SHA-256 + `timingSafeEqual` secret verification (`src/app/api/runner/execute/route.ts`), Clerk middleware auth, and AI output secret redaction (`src/lib/ai/guardrails.ts`).",
+      "Invaria protects its internal runner service with timing-safe secret verification, Clerk middleware auth, and AI output secret redaction.",
     orderIndex: 10,
     lesson: {
       slug: "a10-observability-and-security-lesson",
