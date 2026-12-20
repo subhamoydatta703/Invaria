@@ -9,8 +9,14 @@ import { CATALOG_PART_3 } from "./seed-catalog-3";
 import { CATALOG_PART_4 } from "./seed-catalog-4";
 import { CATALOG_PART_5 } from "./seed-catalog-5";
 import { CATALOG_PART_6 } from "./seed-catalog-6";
+import { FUNDAMENTALS_MODULES } from "./seed-design";
 import { LLD_PATTERNS, LLD_PROBLEMS } from "./seed-lld";
 import { PATTERNS } from "./seed-patterns";
+import {
+  MINI_BUILD_PROBLEMS,
+  PROJECT_PATTERN,
+  PROJECTS_SEED,
+} from "./seed-projects";
 
 const envLocalPath = path.resolve(process.cwd(), ".env.local");
 if (fs.existsSync(envLocalPath)) {
@@ -48,6 +54,7 @@ async function main() {
   const allPatterns = [
     ...PATTERNS.map((p) => ({ ...p, track: "dsa" as const })),
     ...LLD_PATTERNS,
+    PROJECT_PATTERN,
   ];
 
   for (const p of allPatterns) {
@@ -90,6 +97,7 @@ async function main() {
     ...CATALOG_PART_5,
     ...CATALOG_PART_6,
     ...LLD_PROBLEMS,
+    ...MINI_BUILD_PROBLEMS,
   ];
 
   for (const prob of allProblems) {
@@ -144,13 +152,119 @@ async function main() {
     });
   }
 
+  // Seed System Design Fundamentals (A1-A12)
+  for (const mod of FUNDAMENTALS_MODULES) {
+    const modRecord = await prisma.designModule.upsert({
+      where: { slug: mod.slug },
+      update: {
+        track: mod.track,
+        code: mod.code,
+        name: mod.name,
+        description: mod.description,
+        coreTradeoff: mod.coreTradeoff,
+        invariaNote: mod.invariaNote,
+        linkedLldSlug: mod.linkedLldSlug ?? null,
+        orderIndex: mod.orderIndex,
+      },
+      create: {
+        slug: mod.slug,
+        track: mod.track,
+        code: mod.code,
+        name: mod.name,
+        description: mod.description,
+        coreTradeoff: mod.coreTradeoff,
+        invariaNote: mod.invariaNote,
+        linkedLldSlug: mod.linkedLldSlug ?? null,
+        orderIndex: mod.orderIndex,
+      },
+    });
+
+    await prisma.designLesson.upsert({
+      where: { slug: mod.lesson.slug },
+      update: {
+        moduleId: modRecord.id,
+        title: mod.lesson.title,
+        contentMd: mod.lesson.contentMd,
+        diagramMermaid: mod.lesson.diagramMermaid,
+        orderIndex: 1,
+      },
+      create: {
+        slug: mod.lesson.slug,
+        moduleId: modRecord.id,
+        title: mod.lesson.title,
+        contentMd: mod.lesson.contentMd,
+        diagramMermaid: mod.lesson.diagramMermaid,
+        orderIndex: 1,
+      },
+    });
+
+    await prisma.designExercise.upsert({
+      where: { slug: mod.exercise.slug },
+      update: {
+        moduleId: modRecord.id,
+        title: mod.exercise.title,
+        kind: mod.exercise.kind,
+        promptMd: mod.exercise.promptMd,
+        payloadJson: JSON.stringify(mod.exercise.payload),
+        referenceMd: mod.exercise.referenceMd,
+        orderIndex: 1,
+      },
+      create: {
+        slug: mod.exercise.slug,
+        moduleId: modRecord.id,
+        title: mod.exercise.title,
+        kind: mod.exercise.kind,
+        promptMd: mod.exercise.promptMd,
+        payloadJson: JSON.stringify(mod.exercise.payload),
+        referenceMd: mod.exercise.referenceMd,
+        orderIndex: 1,
+      },
+    });
+  }
+
+  // Seed Pattern Mini-Builds (Projects)
+  for (const proj of PROJECTS_SEED) {
+    await prisma.project.upsert({
+      where: { slug: proj.slug },
+      update: {
+        kind: proj.kind,
+        track: proj.track,
+        linkedPatternSlug: proj.linkedPatternSlug,
+        title: proj.title,
+        description: proj.description,
+        specMd: proj.specMd,
+        checklistJson: JSON.stringify(proj.checklist),
+        problemSlug: proj.problemSlug,
+        referenceMd: proj.referenceMd,
+        orderIndex: proj.orderIndex,
+      },
+      create: {
+        slug: proj.slug,
+        kind: proj.kind,
+        track: proj.track,
+        linkedPatternSlug: proj.linkedPatternSlug,
+        title: proj.title,
+        description: proj.description,
+        specMd: proj.specMd,
+        checklistJson: JSON.stringify(proj.checklist),
+        problemSlug: proj.problemSlug,
+        referenceMd: proj.referenceMd,
+        orderIndex: proj.orderIndex,
+      },
+    });
+  }
+
   const patternCount = await prisma.pattern.count();
   const problemCount = await prisma.problem.count();
+  const designModCount = await prisma.designModule.count();
+  const projectCount = await prisma.project.count();
   const byPattern = await prisma.pattern.findMany({
     orderBy: { orderIndex: "asc" },
     select: { name: true, _count: { select: { problems: true } } },
   });
-  console.log(`Seed complete: ${patternCount} patterns, ${problemCount} problems.`);
+  console.log(
+    `Seed complete: ${patternCount} patterns, ${problemCount} problems, ${designModCount} design modules, ${projectCount} projects.`
+  );
   for (const row of byPattern) {
     console.log(`  - ${row.name}: ${row._count.problems} problems`);
   }

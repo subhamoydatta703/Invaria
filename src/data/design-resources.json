@@ -1,0 +1,344 @@
+{
+  "a1-how-the-web-works": {
+    "videos": [
+      {
+        "title": "What Is REST API? Examples And How To Use It: Crash Course System Design #3",
+        "channel": "ByteByteGo",
+        "searchQuery": "ByteByteGo REST GraphQL gRPC WebSockets",
+        "videoId": "-mN3VyJuCjM"
+      },
+      {
+        "title": "TCP vs UDP Crash Course",
+        "channel": "Hussein Nasser",
+        "searchQuery": "ByteByteGo REST GraphQL gRPC WebSockets",
+        "videoId": "qqRYkcta6IE"
+      }
+    ],
+    "reading": [
+      {
+        "title": "An Overview of HTTP",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview",
+        "source": "MDN Web Docs"
+      },
+      {
+        "title": "System Design Primer — Communication & Protocols",
+        "url": "https://github.com/donnemartin/system-design-primer#communication",
+        "source": "GitHub (donnemartin)"
+      }
+    ]
+  },
+  "a2-back-of-envelope-estimation": {
+    "videos": [
+      {
+        "title": "Back-Of-The-Envelope Estimation / Capacity Planning",
+        "channel": "ByteByteGo",
+        "searchQuery": "ByteByteGo back of the envelope estimation",
+        "videoId": "UC5xf8FbdJc"
+      },
+      {
+        "title": "Capacity Planning and Estimation: How much data does YouTube store daily?",
+        "channel": "Gaurav Sen",
+        "searchQuery": "ByteByteGo back of the envelope estimation",
+        "videoId": "0myM0k1mjZw"
+      }
+    ],
+    "reading": [
+      {
+        "title": "Latency Numbers Every Programmer Should Know",
+        "url": "https://github.com/donnemartin/system-design-primer#latency-numbers-every-programmer-should-know",
+        "source": "System Design Primer"
+      },
+      {
+        "title": "Powers of Two Table for Estimation",
+        "url": "https://github.com/donnemartin/system-design-primer#powers-of-two-table",
+        "source": "System Design Primer"
+      }
+    ]
+  },
+  "a3-scaling-and-load-balancing": {
+    "videos": [
+      {
+        "title": "Load balancing in Layer 4 vs Layer 7 with HAPROXY Examples",
+        "channel": "Hussein Nasser",
+        "searchQuery": "ByteByteGo load balancing algorithms",
+        "videoId": "aKMLgFVxZYk"
+      },
+      {
+        "title": "Top 6 Load Balancing Algorithms Every Developer Should Know",
+        "channel": "ByteByteGo",
+        "searchQuery": "ByteByteGo load balancing algorithms",
+        "videoId": "dBmxNsS3BGE"
+      }
+    ],
+    "reading": [
+      {
+        "title": "System Design Primer — Load Balancer & Reverse Proxy",
+        "url": "https://github.com/donnemartin/system-design-primer#load-balancer",
+        "source": "System Design Primer"
+      },
+      {
+        "title": "Cloudflare — What is Load Balancing?",
+        "url": "https://www.cloudflare.com/learning/performance/what-is-load-balancing/",
+        "source": "Cloudflare Learning"
+      }
+    ]
+  },
+  "a4-caching-and-cdns": {
+    "videos": [
+      {
+        "title": "Cache Systems Every Developer Should Know",
+        "channel": "ByteByteGo",
+        "searchQuery": "ByteByteGo caching strategies",
+        "videoId": "dGAgxozNWFE"
+      },
+      {
+        "title": "What are Distributed CACHES and how do they manage DATA CONSISTENCY?",
+        "channel": "Gaurav Sen",
+        "searchQuery": "ByteByteGo caching strategies",
+        "videoId": "U3RkDLtS7uY"
+      }
+    ],
+    "reading": [
+      {
+        "title": "System Design Primer — Cache & CDN",
+        "url": "https://github.com/donnemartin/system-design-primer#cache",
+        "source": "System Design Primer"
+      },
+      {
+        "title": "AWS Builders' Library — Caching Challenges and Strategies",
+        "url": "https://aws.amazon.com/builders-library/caching-challenges-and-strategies/",
+        "source": "AWS Builders' Library"
+      }
+    ]
+  },
+  "a5-databases-and-indexing": {
+    "videos": [
+      {
+        "title": "SQL vs NoSQL - Tradeoffs",
+        "channel": "Gaurav Sen",
+        "searchQuery": "Hussein Nasser database indexing explained",
+        "videoId": "QzLhb1WBFjQ"
+      },
+      {
+        "title": "what is a database index?",
+        "channel": "Hussein Nasser",
+        "searchQuery": "Hussein Nasser database indexing explained",
+        "videoId": "Jemuod4wKWo"
+      }
+    ],
+    "reading": [
+      {
+        "title": "System Design Primer — SQL vs NoSQL",
+        "url": "https://github.com/donnemartin/system-design-primer#sql-or-nosql",
+        "source": "System Design Primer"
+      },
+      {
+        "title": "Use The Index, Luke — Guide to Database Performance",
+        "url": "https://use-the-index-luke.com/",
+        "source": "Markus Winand"
+      }
+    ]
+  },
+  "a6-replication-and-partitioning": {
+    "videos": [
+      {
+        "title": "Database Sharding and Partitioning",
+        "channel": "Arpit Bhayani",
+        "searchQuery": "Gaurav Sen consistent hashing",
+        "videoId": "wXvljefXyEo"
+      },
+      {
+        "title": "Consistent Hashing | Algorithms You Should Know #1",
+        "channel": "ByteByteGo",
+        "searchQuery": "Gaurav Sen consistent hashing",
+        "videoId": "UF9Iqmg94tk"
+      }
+    ],
+    "reading": [
+      {
+        "title": "System Design Primer — Replication, Sharding & Federation",
+        "url": "https://github.com/donnemartin/system-design-primer#database",
+        "source": "System Design Primer"
+      },
+      {
+        "title": "AWS Builders' Library — Workload Isolation Using Shuffle Sharding",
+        "url": "https://aws.amazon.com/builders-library/workload-isolation-using-shuffle-sharding/",
+        "source": "AWS Builders' Library"
+      }
+    ]
+  },
+  "a7-consistency-and-cap": {
+    "videos": [
+      {
+        "title": "Data Consistency and Tradeoffs in Distributed Systems",
+        "channel": "Gaurav Sen",
+        "searchQuery": "Gaurav Sen CAP theorem",
+        "videoId": "m4q7VkgDWrM"
+      },
+      {
+        "title": "Distributed Systems 7.3: Eventual consistency",
+        "channel": "Martin Kleppmann",
+        "searchQuery": "Gaurav Sen CAP theorem",
+        "videoId": "9uCP3qHNbWw"
+      }
+    ],
+    "reading": [
+      {
+        "title": "System Design Primer — Consistency Patterns & CAP",
+        "url": "https://github.com/donnemartin/system-design-primer#consistency-patterns",
+        "source": "System Design Primer"
+      },
+      {
+        "title": "Jepsen — Consistency Models Overview",
+        "url": "https://jepsen.io/consistency",
+        "source": "Jepsen"
+      }
+    ]
+  },
+  "a8-async-processing-and-queues": {
+    "videos": [
+      {
+        "title": "What is a MESSAGE QUEUE and Where is it used?",
+        "channel": "Gaurav Sen",
+        "searchQuery": "ByteByteGo message queue kafka",
+        "videoId": "oUJbuFMyBDk"
+      },
+      {
+        "title": "Message Queues in System Design Interviews w/ Meta Staff Engineer",
+        "channel": "Hello Interview",
+        "searchQuery": "ByteByteGo message queue kafka",
+        "videoId": "1ISRd0bS714"
+      }
+    ],
+    "reading": [
+      {
+        "title": "System Design Primer — Asynchronism & Message Queues",
+        "url": "https://github.com/donnemartin/system-design-primer#asynchronism",
+        "source": "System Design Primer"
+      },
+      {
+        "title": "AWS Builders' Library — Avoiding Insurmountable Queue Backlogs",
+        "url": "https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/",
+        "source": "AWS Builders' Library"
+      }
+    ]
+  },
+  "a9-reliability-and-rate-limiting": {
+    "videos": [
+      {
+        "title": "Rate Limiter System Design: Token Bucket, Leaky Bucket, Scaling",
+        "channel": "ByteByteGo",
+        "searchQuery": "ByteByteGo rate limiter",
+        "videoId": "YXkOdWBwqaA"
+      },
+      {
+        "title": "Design a Distributed Rate Limiter w/ a Ex-Meta Staff Engineer: System Design Breakdown",
+        "channel": "Hello Interview",
+        "searchQuery": "ByteByteGo rate limiter",
+        "videoId": "MIJFyUPG4Z4"
+      }
+    ],
+    "reading": [
+      {
+        "title": "AWS Builders' Library — Timeouts, Retries, and Backoff with Jitter",
+        "url": "https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/",
+        "source": "AWS Builders' Library"
+      },
+      {
+        "title": "Google SRE Book — Handling Overload & Cascading Failures",
+        "url": "https://sre.google/sre-book/handling-overload/",
+        "source": "Google SRE Book"
+      }
+    ]
+  },
+  "a10-observability-and-security": {
+    "videos": [
+      {
+        "title": "OAuth 2 Explained In Simple Terms",
+        "channel": "ByteByteGo",
+        "searchQuery": "ByteByteGo observability logging metrics tracing",
+        "videoId": "ZV5yTm4pT8g"
+      },
+      {
+        "title": "Distributed Tracing in-depth | Micrometer and Open Telemetry",
+        "channel": "Concept && Coding - by Shrayansh",
+        "searchQuery": "ByteByteGo observability logging metrics tracing",
+        "videoId": "nf-kyselLHs"
+      }
+    ],
+    "reading": [
+      {
+        "title": "Google SRE Book — Monitoring Distributed Systems",
+        "url": "https://sre.google/sre-book/monitoring-distributed-systems/",
+        "source": "Google SRE Book"
+      },
+      {
+        "title": "OWASP Top 10 Web Application Security Risks",
+        "url": "https://owasp.org/www-project-top-ten/",
+        "source": "OWASP"
+      }
+    ]
+  },
+  "a11-storage-and-search-internals": {
+    "videos": [
+      {
+        "title": "The Secret Sauce Behind NoSQL: LSM Tree",
+        "channel": "ByteByteGo",
+        "searchQuery": "ByteByteGo LSM tree",
+        "videoId": "I6jB0nM9SKU"
+      },
+      {
+        "title": "What are Bloom Filters? - Hashing",
+        "channel": "Gaurav Sen",
+        "searchQuery": "ByteByteGo LSM tree",
+        "videoId": "bgzUdBVr5tE"
+      }
+    ],
+    "reading": [
+      {
+        "title": "PostgreSQL Docs — Write-Ahead Logging (WAL)",
+        "url": "https://www.postgresql.org/docs/current/wal-intro.html",
+        "source": "PostgreSQL Documentation"
+      },
+      {
+        "title": "Elasticsearch Guide — Inverted Index Overview",
+        "url": "https://www.elastic.co/guide/en/elasticsearch/reference/current/index-modules.html",
+        "source": "Elastic Docs"
+      }
+    ]
+  },
+  "a12-locking-idempotency-transactions": {
+    "videos": [
+      {
+        "title": "System Design: Concurrency Control in Distributed System | Optimistic & Pessimistic Concurrency Lock",
+        "channel": "Concept && Coding - by Shrayansh",
+        "searchQuery": "ByteByteGo idempotency",
+        "videoId": "D3XhDu--uoI"
+      },
+      {
+        "title": "Build a robust Payments service using Idempotency Keys",
+        "channel": "Arpit Bhayani",
+        "searchQuery": "Arpit Bhayani idempotency keys payments",
+        "videoId": "m6DtqSb1BDM"
+      },
+      {
+        "title": "Distributed Transactions Explained",
+        "channel": "Hello Interview",
+        "searchQuery": "Hello Interview distributed transactions",
+        "videoId": "DOFflggE_0Q"
+      }
+    ],
+    "reading": [
+      {
+        "title": "AWS Builders' Library — Making Retries Safe with Idempotent APIs",
+        "url": "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/",
+        "source": "AWS Builders' Library"
+      },
+      {
+        "title": "Microservices.io — Transactional Outbox & Saga Patterns",
+        "url": "https://microservices.io/patterns/data/transactional-outbox.html",
+        "source": "Microservices.io"
+      }
+    ]
+  }
+}

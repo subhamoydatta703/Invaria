@@ -146,3 +146,123 @@ model DailyActivity {
   @@id([userId, date])
   @@index([userId])
 }
+
+// ==================== SYSTEM DESIGN & PROJECTS ====================
+
+model DesignModule {
+  id            String           @id @default(cuid())
+  slug          String           @unique
+  track         String           // "fundamentals" | "hld"
+  code          String           // e.g. "A1", "A2", "C1"
+  name          String
+  description   String
+  coreTradeoff  String
+  invariaNote   String           @default("")
+  linkedLldSlug String?
+  orderIndex    Int
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  lessons       DesignLesson[]
+  exercises     DesignExercise[]
+
+  @@index([track, orderIndex])
+}
+
+model DesignLesson {
+  id             String                 @id @default(cuid())
+  slug           String                 @unique
+  moduleId       String
+  module         DesignModule           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  title          String
+  contentMd      String
+  diagramMermaid String?
+  orderIndex     Int
+
+  progress       DesignLessonProgress[]
+
+  @@index([moduleId, orderIndex])
+}
+
+model DesignLessonProgress {
+  id             String       @id @default(cuid())
+  userId         String
+  lessonId       String
+  lesson         DesignLesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+  completed      Boolean      @default(false)
+  customVideoUrl String?
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([userId, lessonId])
+  @@index([userId])
+}
+
+model DesignExercise {
+  id          String             @id @default(cuid())
+  slug        String             @unique
+  moduleId    String
+  module      DesignModule       @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  title       String
+  kind        String             // "concept" | "estimate" | "scenario" | "hld"
+  promptMd    String
+  payloadJson String             // options, tolerance ranges, rubric, template config
+  referenceMd String             // unlocked only after first attempt
+  twinSlug    String?
+  orderIndex  Int                @default(1)
+
+  submissions DesignSubmission[]
+
+  @@index([moduleId, orderIndex])
+}
+
+model DesignSubmission {
+  id              String         @id @default(cuid())
+  userId          String
+  exerciseId      String
+  exercise        DesignExercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  answerJson      String
+  diagramJson     String?
+  durationSeconds Int            @default(0)
+  score           Float?
+  feedbackJson    String?
+  status          String         // "draft" | "submitted" | "reviewed_solo" | "reviewed_assisted"
+  createdAt       DateTime       @default(now())
+
+  @@index([userId, exerciseId, createdAt])
+  @@index([userId, status])
+}
+
+model Project {
+  id                String              @id @default(cuid())
+  slug              String              @unique
+  kind              String              // "mini_build" | "capstone"
+  track             String              // "dsa" | "lld" | "hld"
+  linkedPatternSlug String?
+  title             String
+  description       String
+  specMd            String
+  checklistJson     String
+  problemSlug       String?             // mini-builds verified via existing Problem + runner
+  referenceMd       String
+  orderIndex        Int                 @default(1)
+
+  submissions       ProjectSubmission[]
+
+  @@index([kind, orderIndex])
+}
+
+model ProjectSubmission {
+  id            String   @id @default(cuid())
+  userId        String
+  projectId     String
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  repoUrl       String?
+  checklistJson String   @default("[]")
+  aiReviewJson  String?
+  status        String   @default("in_progress") // "in_progress" | "completed_solo" | "completed_assisted"
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([userId, projectId])
+  @@index([userId])
+}
