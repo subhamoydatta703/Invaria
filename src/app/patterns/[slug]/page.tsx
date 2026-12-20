@@ -1,10 +1,18 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { ArrowLeft, Compass, Lightbulb } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  Compass,
+  GraduationCap,
+  Lightbulb,
+} from "lucide-react";
 import { PatternLadderClient } from "@/components/PatternLadderClient";
 import { PatternTemplateTabs } from "@/components/PatternTemplateTabs";
 import { getAuthContext } from "@/lib/auth";
 import { getCachedPatternDetail } from "@/lib/curriculum-cache";
+import { PATTERN_BEGINNER_PRIMERS } from "@/lib/dsa-foundations";
 import { isSystemDesignEnabled } from "@/lib/feature-flags";
 import { prisma } from "@/lib/prisma";
 
@@ -37,6 +45,7 @@ export default async function PatternDetailPage({
   const statusByProblemId = new Map(
     progressRows.map((row) => [row.problemId, row.status])
   );
+  const beginnerPrimer = PATTERN_BEGINNER_PRIMERS[pattern.slug] ?? null;
 
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
@@ -60,6 +69,35 @@ export default async function PatternDetailPage({
         </h1>
         <p className="mt-1.5 text-sm text-zinc-400">{pattern.description}</p>
       </div>
+
+      {/* Beginner Concept Primer */}
+      {beginnerPrimer && (
+        <div className="rounded-xl border border-[#2C2D3A] bg-[#21222D] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-xs font-semibold text-[#A9DFD8]">
+              <GraduationCap className="h-4 w-4" />
+              New to this topic? Plain-English Concept Primer
+            </div>
+            <Link
+              href={`/patterns/foundations?module=${beginnerPrimer.prerequisiteCode}`}
+              className="inline-flex items-center gap-1 rounded-md border border-[#2C2D3A] bg-[#171821] px-2.5 py-1 text-[11px] font-medium text-zinc-300 transition hover:border-[#A9DFD8]/45 hover:text-white"
+            >
+              Prerequisite: {beginnerPrimer.prerequisiteLabel}
+              <ArrowRight className="h-3 w-3 text-[#A9DFD8]" />
+            </Link>
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-zinc-300">
+            {beginnerPrimer.plainEnglish}
+          </p>
+          <p className="mt-2 flex items-start gap-1.5 text-[11px] leading-relaxed text-[#FEB95A]">
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <span>
+              <strong className="font-semibold">Watch out:</strong>{" "}
+              {beginnerPrimer.keyPitfall}
+            </span>
+          </p>
+        </div>
+      )}
 
       {/* Mental Model + When To Use */}
       <div className="grid gap-4 md:grid-cols-2">
