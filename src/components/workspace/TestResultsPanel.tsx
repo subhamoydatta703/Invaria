@@ -26,6 +26,7 @@ import type {
 interface TestResultsPanelProps {
   result: ExecutionResult | null;
   running: boolean;
+  coldStartRetrying?: boolean;
   language: Language;
   lastMode: "run" | "submit" | null;
   attemptStatus: string | null;
@@ -37,9 +38,11 @@ interface TestResultsPanelProps {
 function ExecutionProgressView({
   mode,
   language,
+  coldStartRetrying,
 }: {
   mode: "run" | "submit" | null;
   language: Language;
+  coldStartRetrying?: boolean;
 }) {
   const [elapsedMs, setElapsedMs] = useState(0);
 
@@ -157,9 +160,11 @@ function ExecutionProgressView({
 
         <div className="flex items-center justify-between rounded-lg border border-[#2C2D3A] bg-[#171821] px-3 py-2 font-mono text-[11px] text-[#87888C]">
           <span className="truncate">
-            {elapsedMs >= 7000
-              ? "Warming up execution environment..."
-              : `${stages[activeStage]}...`}
+            {coldStartRetrying
+              ? "Finishing cloud code runner startup — retrying automatically..."
+              : elapsedMs >= 7000
+                ? "Waking up cloud code runner..."
+                : `${stages[activeStage]}...`}
           </span>
           <span className="ml-3 h-2 w-16 animate-pulse rounded bg-[#2B2B36]" />
         </div>
@@ -171,6 +176,7 @@ function ExecutionProgressView({
 export function TestResultsPanel({
   result,
   running,
+  coldStartRetrying,
   language,
   lastMode,
   attemptStatus,
@@ -181,7 +187,13 @@ export function TestResultsPanel({
   const [selectedIdx, setSelectedIdx] = useState(0);
 
   if (running) {
-    return <ExecutionProgressView mode={lastMode} language={language} />;
+    return (
+      <ExecutionProgressView
+        mode={lastMode}
+        language={language}
+        coldStartRetrying={coldStartRetrying}
+      />
+    );
   }
 
   if (!result) {

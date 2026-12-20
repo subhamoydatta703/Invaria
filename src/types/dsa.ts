@@ -106,6 +106,7 @@ export interface ExecutionResult {
   totalCount: number;
   totalRuntimeMs: number;
   results: TestCaseResult[];
+  coldStartPending?: boolean;
 }
 
 export interface AdjacentProblemLink {

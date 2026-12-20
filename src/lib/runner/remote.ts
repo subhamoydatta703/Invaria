@@ -3,8 +3,9 @@ import type { CodeRunner, CodeRunnerRequest } from "./types";
 
 // Total time budget for reaching the remote runner (must stay under the
 // /api/execute route's maxDuration of 60s on Vercel).
-const TOTAL_BUDGET_MS = 52_000;
-const RETRY_DELAYS_MS = [1500, 2500, 4000, 5000];
+const TOTAL_BUDGET_MS = 50_000;
+const PER_ATTEMPT_TIMEOUT_MS = 25_000;
+const RETRY_DELAYS_MS = [1500, 2500, 3500, 4500];
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -27,7 +28,8 @@ export class RemoteCodeRunner implements CodeRunner {
 
   private failure(
     request: CodeRunnerRequest,
-    runtimeError: string
+    runtimeError: string,
+    coldStartPending = false
   ): ExecutionResult {
     return {
       provider: this.provider,
@@ -39,6 +41,7 @@ export class RemoteCodeRunner implements CodeRunner {
       totalCount: request.testCases.length,
       totalRuntimeMs: 0,
       results: [],
+      ...(coldStartPending ? { coldStartPending: true } : {}),
     };
   }
 
@@ -67,7 +70,7 @@ export class RemoteCodeRunner implements CodeRunner {
 
     while (true) {
       const remaining = deadline - Date.now();
-      if (remaining < 2_000) break;
+      if (remaining < 2_500) break;
 
       try {
         const response = await fetch(`${baseUrl}/api/runner/execute`, {
@@ -77,12 +80,29 @@ export class RemoteCodeRunner implements CodeRunner {
             "x-runner-secret": secret,
           },
           body,
-          signal: AbortSignal.timeout(remaining),
+          cache: "no-store",
+          signal: AbortSignal.timeout(
+            Math.min(remaining, PER_ATTEMPT_TIMEOUT_MS)
+          ),
         });
 
         if (response.ok) {
           const result = (await response.json()) as ExecutionResult;
           return { ...result, provider: this.provider };
+        }
+
+        // Distinguish our own app's JSON 503 ("Remote runner endpoint is not enabled.")
+        // from Render's HTML/plain proxy 502/503/504 during container cold starts.
+        const contentType = response.headers.get("content-type") || "";
+        if (response.status === 503 && contentType.includes("application/json")) {
+          try {
+            const errBody = (await response.json()) as { error?: string };
+            if (errBody?.error) {
+              return this.failure(request, errBody.error);
+            }
+          } catch {
+            // Fall through to cold-start retry if not valid JSON
+          }
         }
 
         if (!isRetryableStatus(response.status)) {
@@ -101,20 +121,18 @@ export class RemoteCodeRunner implements CodeRunner {
         const isTimeout =
           err instanceof Error &&
           (err.name === "TimeoutError" || err.name === "AbortError");
-        if (isTimeout) {
-          return this.failure(
-            request,
-            "Code runner took too long to respond. Please try again in a few seconds."
-          );
-        }
-        // Connection reset / refused while the container restarts: retry
+        // Individual attempt timeout or connection reset while Render spins up:
+        // keep retrying until the overall 50s budget is exhausted.
         lastWasColdStart = true;
+        if (isTimeout && deadline - Date.now() < 4_000) {
+          break;
+        }
       }
 
       const delay =
         RETRY_DELAYS_MS[Math.min(attempt, RETRY_DELAYS_MS.length - 1)];
       attempt++;
-      if (deadline - Date.now() <= delay + 2_000) break;
+      if (deadline - Date.now() <= delay + 2_500) break;
       await sleep(delay);
     }
 
@@ -122,7 +140,8 @@ export class RemoteCodeRunner implements CodeRunner {
       request,
       lastWasColdStart
         ? "Code runner is still starting up. Please run again in a few seconds."
-        : "Could not reach the remote code runner. Please try again."
+        : "Could not reach the remote code runner. Please try again.",
+      lastWasColdStart
     );
   }
 }

@@ -254,6 +254,7 @@ export function ProblemWorkspace({
     initialProgress.aiMessagesCount
   );
   const [running, setRunning] = useState(false);
+  const [coldStartRetrying, setColdStartRetrying] = useState(false);
   const [lastMode, setLastMode] = useState<"run" | "submit" | null>(null);
   const [lastAttemptStatus, setLastAttemptStatus] = useState<string | null>(
     null
@@ -294,22 +295,6 @@ export function ProblemWorkspace({
     syncTheme();
     window.addEventListener("invaria-theme-change", syncTheme);
     return () => window.removeEventListener("invaria-theme-change", syncTheme);
-  }, []);
-
-  // Silently wake up the remote Render Docker runner while the user reads/codes,
-  // and keep it warm (Render free tier sleeps after ~15 min idle) while this tab is visible.
-  useEffect(() => {
-    const ping = () => {
-      if (document.visibilityState !== "visible") return;
-      fetch("/api/runner/warmup", { method: "POST" }).catch(() => {});
-    };
-    ping();
-    const id = window.setInterval(ping, 8 * 60_000);
-    document.addEventListener("visibilitychange", ping);
-    return () => {
-      window.clearInterval(id);
-      document.removeEventListener("visibilitychange", ping);
-    };
   }, []);
 
   const currentCode = codeByLang[language];
@@ -399,6 +384,7 @@ export function ProblemWorkspace({
   const handleExecute = async (mode: "run" | "submit") => {
     if (running) return;
     setRunning(true);
+    setColdStartRetrying(false);
     setLastMode(mode);
 
     // Flush any pending timer delta
@@ -408,7 +394,7 @@ export function ProblemWorkspace({
       await syncProgress({ studySecondsDelta: delta });
     }
 
-    try {
+    const runOnce = async () => {
       const res = await fetch("/api/execute", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -421,18 +407,47 @@ export function ProblemWorkspace({
           hintsUsedCount: hintsUnlocked,
         }),
       });
+      if (res.status === 502 || res.status === 503 || res.status === 504) {
+        return {
+          gatewayTimeout: true as const,
+          data: null,
+        };
+      }
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data.error || "Execution failed.");
       }
+      return { gatewayTimeout: false as const, data };
+    };
 
+    try {
+      let attemptRes = await runOnce();
+
+      // If Render Docker needed >50s to cold boot, silently retry once so the
+      // user gets seamless execution instead of having to manually click Run again.
+      if (
+        attemptRes.gatewayTimeout ||
+        attemptRes.data?.execution?.coldStartPending
+      ) {
+        setColdStartRetrying(true);
+        await new Promise((r) => setTimeout(r, 2_000));
+        attemptRes = await runOnce();
+      }
+
+      if (attemptRes.gatewayTimeout || !attemptRes.data) {
+        throw new Error(
+          "Code runner is still starting up. Please run again in a few seconds."
+        );
+      }
+
+      const { data } = attemptRes;
       setExecResult(data.execution);
       setLastAttemptStatus(data.attemptStatus ?? null);
       if (data.recordedStatus) {
         setStatus(data.recordedStatus);
       }
 
-      if (mode === "submit") {
+      if (mode === "submit" && !data.execution?.coldStartPending) {
         if (data.execution?.allPassed) {
           setCelebrationOpen(true);
         }
@@ -466,6 +481,7 @@ export function ProblemWorkspace({
         results: [],
       });
     } finally {
+      setColdStartRetrying(false);
       setRunning(false);
     }
   };
@@ -1249,6 +1265,7 @@ export function ProblemWorkspace({
             <TestResultsPanel
               result={execResult}
               running={running}
+              coldStartRetrying={coldStartRetrying}
               language={language}
               lastMode={lastMode}
               attemptStatus={lastAttemptStatus}
