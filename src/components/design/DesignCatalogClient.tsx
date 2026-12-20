@@ -53,10 +53,21 @@ export interface DesignProjectRow {
   status: string;
 }
 
+export interface DesignHldRow {
+  id: string;
+  code: string;
+  name: string;
+  description: string;
+  exerciseSlug: string;
+  status: string;
+  score: number | null;
+}
+
 const TRACK_TABS = [
   { id: "all", label: "All Tracks" },
   { id: "fundamentals", label: "Fundamentals (A1–A12)" },
   { id: "lld", label: "Low-Level Design (LLD)" },
+  { id: "hld", label: "High-Level Design (HLD)" },
   { id: "projects", label: "Pattern Mini-Builds" },
 ] as const;
 
@@ -73,10 +84,12 @@ const QUICK_SYMPTOMS = [
 export function DesignCatalogClient({
   fundamentals,
   lldModules,
+  hldCaseStudies,
   projects,
 }: {
   fundamentals: DesignFundamentalRow[];
   lldModules: DesignLldModuleCard[];
+  hldCaseStudies: DesignHldRow[];
   projects: DesignProjectRow[];
 }) {
   const [query, setQuery] = useState("");
@@ -118,6 +131,17 @@ export function DesignCatalogClient({
       .filter((mod) => mod.problems.length > 0);
   }, [lldModules, track, q]);
 
+  const filteredHld = useMemo(() => {
+    if (track !== "all" && track !== "hld") return [];
+    if (!q) return hldCaseStudies;
+    return hldCaseStudies.filter(
+      (c) =>
+        c.code.toLowerCase().includes(q) ||
+        c.name.toLowerCase().includes(q) ||
+        c.description.toLowerCase().includes(q)
+    );
+  }, [hldCaseStudies, track, q]);
+
   const filteredProjects = useMemo(() => {
     if (track !== "all" && track !== "projects") return [];
     if (!q) return projects;
@@ -133,10 +157,65 @@ export function DesignCatalogClient({
   const totalMatches =
     filteredFundamentals.length +
     filteredLld.reduce((s, m) => s + m.problems.length, 0) +
+    filteredHld.length +
     filteredProjects.length;
 
   return (
     <div className="space-y-6">
+      {/* Structured 4-Step Learning Path */}
+      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        {[
+          {
+            step: "STEP 01",
+            id: "fundamentals" as const,
+            title: "Fundamentals (A1–A12)",
+            desc: "Learn networking, caching, DBs, sharding, queues & locking with videos, diagrams & code.",
+          },
+          {
+            step: "STEP 02",
+            id: "lld" as const,
+            title: "Low-Level Design (LLD)",
+            desc: "Implement real classes (LRU, Parking Lot, Rate Limiter, Splitwise) in Java, TS & Python.",
+          },
+          {
+            step: "STEP 03",
+            id: "hld" as const,
+            title: "High-Level Design (HLD)",
+            desc: "Study full architecture playbooks + videos, then draft 9-section designs for AI grading.",
+          },
+          {
+            step: "STEP 04",
+            id: "projects" as const,
+            title: "Pattern Mini-Builds",
+            desc: "Build runnable backend components verified by hidden tests to solidify real-world skills.",
+          },
+        ].map((item) => {
+          const active = track === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setTrack(active ? "all" : item.id)}
+              className={`rounded-xl border p-3.5 text-left transition ${
+                active
+                  ? "border-emerald-500/40 bg-emerald-500/10"
+                  : "border-[#2C2D3A] bg-[#21222D] hover:border-zinc-600"
+              }`}
+            >
+              <span className="font-mono text-[10px] font-semibold text-emerald-400">
+                {item.step}
+              </span>
+              <p className="mt-0.5 text-xs font-semibold text-zinc-100">
+                {item.title}
+              </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
+                {item.desc}
+              </p>
+            </button>
+          );
+        })}
+      </div>
+
       {/* Search & Filter Bar — matches /patterns exactly */}
       <div className="space-y-3 rounded-2xl bg-[#21222D] p-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -373,13 +452,77 @@ export function DesignCatalogClient({
         );
       })}
 
-      {/* Section 3: Pattern Mini-Builds */}
-      {filteredProjects.length > 0 && (
+      {/* Section 3: High-Level Design Case Studies (HLD + Gated AI Interviewer) */}
+      {filteredHld.length > 0 && (
         <section className="rounded-2xl bg-[#21222D] p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-mono text-xs text-emerald-400">#04</span>
+                <span className="rounded bg-zinc-800 px-2 py-0.5 text-[10px] text-zinc-400 uppercase">
+                  High-Level Design · 45m Interview Simulator
+                </span>
+              </div>
+              <h2 className="mt-1 text-lg font-semibold text-zinc-100">
+                HLD Case Studies &amp; AI Interviewer
+              </h2>
+              <p className="mt-1 max-w-2xl text-xs text-zinc-400">
+                Each case study includes verified video lectures, prerequisite
+                A1–A12 links, scale math, API/DB schema, production code, and a
+                45-minute 9-section Design Workspace with Staff-Engineer AI
+                rubric grading.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 divide-y divide-zinc-800/70 rounded-lg border border-zinc-800/80 bg-zinc-950/60">
+            {filteredHld.map((cs) => {
+              const reviewed =
+                cs.status === "reviewed_solo" ||
+                cs.status === "reviewed_assisted";
+              const submitted = cs.status === "submitted";
+              return (
+                <Link
+                  key={cs.id}
+                  href={`/design/practice/${cs.exerciseSlug}`}
+                  className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs transition hover:bg-zinc-900/80"
+                >
+                  <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+                    {reviewed ? (
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                    ) : submitted ? (
+                      <Sparkles className="h-4 w-4 shrink-0 text-amber-400" />
+                    ) : (
+                      <Circle className="h-4 w-4 shrink-0 text-zinc-600" />
+                    )}
+                    <span className="w-7 font-mono text-[11px] text-zinc-500">
+                      {cs.code}
+                    </span>
+                    <span className="font-medium text-zinc-200">{cs.name}</span>
+                    {cs.score !== null && (
+                      <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] text-emerald-300">
+                        {Math.round(cs.score)}/100
+                      </span>
+                    )}
+                  </div>
+                  <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-zinc-400">
+                    Study Playbook &amp; Design
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* Section 4: Pattern Mini-Builds */}
+      {filteredProjects.length > 0 && (
+        <section className="rounded-2xl bg-[#21222D] p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-xs text-emerald-400">#05</span>
                 <span className="rounded bg-zinc-800 px-2 py-0.5 text-[10px] text-zinc-400 uppercase">
                   Projects · Runnable Mini-Builds
                 </span>

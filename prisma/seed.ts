@@ -10,6 +10,7 @@ import { CATALOG_PART_4 } from "./seed-catalog-4";
 import { CATALOG_PART_5 } from "./seed-catalog-5";
 import { CATALOG_PART_6 } from "./seed-catalog-6";
 import { FUNDAMENTALS_MODULES } from "./seed-design";
+import { HLD_CASE_STUDIES } from "./seed-hld";
 import { LLD_PATTERNS, LLD_PROBLEMS } from "./seed-lld";
 import { PATTERNS } from "./seed-patterns";
 import {
@@ -217,6 +218,59 @@ async function main() {
         promptMd: mod.exercise.promptMd,
         payloadJson: JSON.stringify(mod.exercise.payload),
         referenceMd: mod.exercise.referenceMd,
+        orderIndex: 1,
+      },
+    });
+  }
+
+  // Seed High-Level Design Case Studies (C1, C2, C3, C10)
+  for (const cs of HLD_CASE_STUDIES) {
+    const modRecord = await prisma.designModule.upsert({
+      where: { slug: cs.slug },
+      update: {
+        track: "hld",
+        code: cs.code,
+        name: cs.name,
+        description: cs.description,
+        coreTradeoff: cs.coreTradeoff,
+        invariaNote: cs.invariaNote,
+        linkedLldSlug: null,
+        orderIndex: cs.orderIndex,
+      },
+      create: {
+        slug: cs.slug,
+        track: "hld",
+        code: cs.code,
+        name: cs.name,
+        description: cs.description,
+        coreTradeoff: cs.coreTradeoff,
+        invariaNote: cs.invariaNote,
+        linkedLldSlug: null,
+        orderIndex: cs.orderIndex,
+      },
+    });
+
+    await prisma.designExercise.upsert({
+      where: { slug: cs.exercise.slug },
+      update: {
+        moduleId: modRecord.id,
+        title: cs.exercise.title,
+        kind: "hld",
+        promptMd: cs.exercise.promptMd,
+        payloadJson: JSON.stringify(cs.exercise.payload),
+        referenceMd: cs.exercise.referenceMd,
+        twinSlug: cs.exercise.twinSlug,
+        orderIndex: 1,
+      },
+      create: {
+        slug: cs.exercise.slug,
+        moduleId: modRecord.id,
+        title: cs.exercise.title,
+        kind: "hld",
+        promptMd: cs.exercise.promptMd,
+        payloadJson: JSON.stringify(cs.exercise.payload),
+        referenceMd: cs.exercise.referenceMd,
+        twinSlug: cs.exercise.twinSlug,
         orderIndex: 1,
       },
     });

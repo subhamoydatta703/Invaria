@@ -68,19 +68,22 @@ export default async function SystemDesignHubPage() {
     );
   }
 
-  const [{ userId }, fundamentalsRaw, lldRaw, projectsRaw] = await Promise.all([
-    getAuthContext(),
-    getCachedDesignModules("fundamentals"),
-    getCachedLldCurriculumSummary(),
-    getCachedProjects(),
-  ]);
+  const [{ userId }, fundamentalsRaw, hldRaw, lldRaw, projectsRaw] =
+    await Promise.all([
+      getAuthContext(),
+      getCachedDesignModules("fundamentals"),
+      getCachedDesignModules("hld"),
+      getCachedLldCurriculumSummary(),
+      getCachedProjects(),
+    ]);
   const activeUserId = userId ?? "local-dev-user";
 
   const lldProblemIds = lldRaw.flatMap((m) => m.problems.map((p) => p.id));
   const lessonIds = fundamentalsRaw.flatMap((m) => m.lessons.map((l) => l.id));
-  const exerciseIds = fundamentalsRaw.flatMap((m) =>
-    m.exercises.map((e) => e.id)
-  );
+  const exerciseIds = [
+    ...fundamentalsRaw.flatMap((m) => m.exercises.map((e) => e.id)),
+    ...hldRaw.flatMap((m) => m.exercises.map((e) => e.id)),
+  ];
   const projectSlugs = projectsRaw
     .map((p) => p.problemSlug)
     .filter((s): s is string => Boolean(s));
@@ -102,6 +105,7 @@ export default async function SystemDesignHubPage() {
       exerciseIds.length > 0
         ? prisma.designSubmission.findMany({
             where: { userId: activeUserId, exerciseId: { in: exerciseIds } },
+            orderBy: { createdAt: "desc" },
             select: { exerciseId: true, status: true, score: true },
           })
         : [],
@@ -167,6 +171,35 @@ export default async function SystemDesignHubPage() {
     })),
   }));
 
+  const latestSubByExerciseId = new Map<
+    string,
+    { status: string; score: number | null }
+  >();
+  for (const s of designSubs) {
+    if (!latestSubByExerciseId.has(s.exerciseId)) {
+      latestSubByExerciseId.set(s.exerciseId, {
+        status: s.status,
+        score: s.score,
+      });
+    }
+  }
+
+  const hldCaseStudies = hldRaw
+    .filter((m) => m.exercises.length > 0)
+    .map((m) => {
+      const ex = m.exercises[0];
+      const sub = latestSubByExerciseId.get(ex.id);
+      return {
+        id: m.id,
+        code: m.code,
+        name: m.name,
+        description: m.description,
+        exerciseSlug: ex.slug,
+        status: sub?.status ?? "not_started",
+        score: sub?.score ?? null,
+      };
+    });
+
   const projects = projectsRaw.map((p) => ({
     id: p.id,
     slug: p.slug,
@@ -185,14 +218,15 @@ export default async function SystemDesignHubPage() {
           System Design Curriculum
         </h1>
         <p className="mt-1 text-sm text-[#87888C]">
-          12 practical playbooks (Problem → Fix → Project Code) · 8 runnable LLD
-          problems · 4 Pattern Mini-Builds.
+          12 practical playbooks · 8 runnable LLD problems · 4 HLD case studies
+          with AI Interviewer · 4 Pattern Mini-Builds.
         </p>
       </div>
 
       <DesignCatalogClient
         fundamentals={fundamentals}
         lldModules={lldModules}
+        hldCaseStudies={hldCaseStudies}
         projects={projects}
       />
     </main>
