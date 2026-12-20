@@ -193,7 +193,7 @@ export async function resolveShortCode(code: string) {
     coreTradeoff:
       "Strict global accuracy (centralized atomic Redis Lua script) vs. ultra-low latency & fault tolerance (local in-memory counters with async sync)",
     invariaNote:
-      "Invaria enforces per-user & per-IP rate limiting in middleware and API routes (`src/lib/rate-limit.ts`) plus bounded queue load shedding (HTTP 429) on the Render runner.",
+      "Invaria enforces per-user & per-IP rate limiting in middleware and API routes plus bounded queue load shedding (HTTP 429) on the code runner.",
     orderIndex: 2,
     exercise: {
       slug: "hld-rate-limiter-service",
@@ -491,7 +491,7 @@ export async function processNotificationJob(job: NotificationJob) {
     coreTradeoff:
       "Strong OS-level sandbox isolation (Firecracker microVM / rootless containers) vs. sub-second execution latency and infrastructure cost",
     invariaNote:
-      "This is Invaria's real architecture: Vercel Next.js frontend + Render Docker runner, concurrency-1 execution queue (`withExecutionLock`, HTTP 429 load shedding), zero-JVM warmup pings, retry-with-backoff on 502/503, and sub-ms harness timing.",
+      "This is Invaria's high-level architecture: serverless Next.js frontend + isolated Docker code runner, bounded execution queue with HTTP 429 load shedding, lightweight warmup pings, retry-with-backoff on transient 502/503s, and sub-ms harness timing.",
     orderIndex: 4,
     exercise: {
       slug: "hld-online-code-judge",

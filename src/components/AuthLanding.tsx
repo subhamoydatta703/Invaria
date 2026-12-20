@@ -18,38 +18,38 @@ const HIGHLIGHTS = [
   {
     icon: Layers,
     accent: "text-[#A9DFD8] bg-[#A9DFD8]/10 border-[#A9DFD8]/20",
-    title: "16 Core Patterns · 189 Problems",
+    title: "16 DSA Patterns · 189 Problems",
     description:
-      "Structured progression from Basic to Hard across Sliding Window, Two Pointers, Graphs, DP, Trees, and more.",
+      "Structured Basic to Hard progression with solo struggle timer, 3-tier hints, and Verification Twins.",
   },
   {
     icon: Timer,
     accent: "text-[#FEB95A] bg-[#FEB95A]/10 border-[#FEB95A]/20",
-    title: "10-Step Deliberate Practice Loop",
+    title: "31 System Design & LLD Modules",
     description:
-      "Built-in solo struggle timer, 3-tier progressive hints, and automatic Verification Twins to lock in retention.",
+      "13 Fundamentals, 6 Java OOP/SOLID/Patterns/Concurrency playbooks, 8 runnable LLD problems, and 12 HLD case studies.",
   },
   {
     icon: Code2,
     accent: "text-[#20AEF3] bg-[#20AEF3]/10 border-[#20AEF3]/20",
     title: "Java, TypeScript & Python Runner",
     description:
-      "Write, compile, and test solutions against visible and hidden test cases with instant runtime feedback.",
+      "Write, compile, and test DSA, LLD classes, and Pattern Mini-Builds against visible and hidden test cases.",
   },
   {
     icon: BrainCircuit,
     accent: "text-[#F2C8ED] bg-[#F2C8ED]/10 border-[#F2C8ED]/20",
-    title: "Context-Aware AI Deep-Dive Tutor",
+    title: "Gated AI Tutor & HLD Interviewer",
     description:
-      "Unlocks after your first test run to walk through intuition, edge cases, and optimal time/space complexity.",
+      "Unlocks after your first test run or 9-section design draft for Socratic deep dives, rubric scoring, and trade-off probes.",
   },
 ];
 
 const METRICS = [
-  { value: "16", label: "Core Patterns" },
-  { value: "189", label: "Curated Problems" },
-  { value: "3", label: "Languages" },
-  { value: "10-Step", label: "Mastery Loop" },
+  { value: "201", label: "DSA, LLD & Builds" },
+  { value: "31", label: "Design Modules" },
+  { value: "12", label: "HLD Case Studies" },
+  { value: "7", label: "Projects & Capstones" },
 ];
 
 export function AuthLanding({ mode }: { mode: "sign-in" | "sign-up" }) {
@@ -130,7 +130,7 @@ export function AuthLanding({ mode }: { mode: "sign-in" | "sign-up" }) {
                 Invaria
               </span>
               <span className="mt-0.5 block text-[10px] font-medium tracking-widest text-[#87888C] uppercase">
-                DSA Mastery
+                DSA &amp; System Design
               </span>
             </div>
           </div>
@@ -166,20 +166,20 @@ export function AuthLanding({ mode }: { mode: "sign-in" | "sign-up" }) {
           <section className="space-y-4 lg:col-span-7">
             <div className="space-y-2.5">
               <p className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[#A9DFD8] uppercase">
-                Pattern-Wise Deliberate Practice
+                Deliberate Engineering Mastery
               </p>
 
               <h1 className="text-2xl font-bold tracking-[-0.025em] text-white sm:text-3xl lg:text-[34px] lg:leading-[1.15]">
-                Master Data Structures &amp; Algorithms by{" "}
-                <span className="text-[#A9DFD8]">pattern</span>, not by
+                Master DSA &amp; System Design by{" "}
+                <span className="text-[#A9DFD8]">invariant</span>, not by
                 memorization.
               </h1>
 
               <p className="max-w-xl text-xs leading-relaxed text-[#87888C] sm:text-[13.5px]">
-                Invaria is a focused DSA training workspace built around a
-                structured 10-step practice loop. Build genuine intuition across
-                core algorithmic patterns, test your code in real time, and
-                verify retention with twin problems.
+                Invaria is a focused interview and engineering workspace
+                combining pattern-wise DSA, Java OOP &amp; runnable Low-Level
+                Design, High-Level System Design with a 45-minute AI
+                Interviewer, and real-world projects.
               </p>
             </div>
 
@@ -236,8 +236,8 @@ export function AuthLanding({ mode }: { mode: "sign-in" | "sign-up" }) {
                 </h2>
                 <p className="text-xs leading-relaxed text-[#87888C]">
                   {mode === "sign-in"
-                    ? "Continue with Google to sync your pattern progress, daily activity heatmap, saved code, and study sessions."
-                    : "Sign up with Google to start tracking your 10-step DSA mastery loop across devices."}
+                    ? "Continue with Google to sync your DSA & System Design progress, activity heatmap, saved code, and design drafts."
+                    : "Sign up with Google to track your DSA, LLD, HLD, and project mastery across devices."}
                 </p>
               </div>
 
@@ -275,7 +275,7 @@ export function AuthLanding({ mode }: { mode: "sign-in" | "sign-up" }) {
       <footer className="relative z-10 shrink-0 border-t border-[#2C2D3A]/60 bg-[#171821]/90 backdrop-blur-md">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-2.5 text-xs text-[#87888C] sm:flex-row sm:px-6 lg:px-8">
           <span className="text-xs font-medium text-[#87888C]">
-            Invaria · Pattern-Wise DSA Mastery
+            Invaria · DSA &amp; System Design Mastery
           </span>
           <a
             href="https://subhamoydatta.vercel.app/"

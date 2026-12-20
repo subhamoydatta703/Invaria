@@ -18,9 +18,9 @@ const fontMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Invaria — Pattern-Wise DSA Mastery",
+  title: "Invaria — DSA & System Design Mastery",
   description:
-    "Pattern-wise DSA mastery workspace built around deep struggle, progressive hints, Socratic AI deep-dives, multi-language execution (Java, TypeScript, Python), and transfer verification.",
+    "Deliberate engineering mastery workspace for pattern-wise DSA, Java OOP & runnable Low-Level Design, High-Level System Design with a gated Staff-Engineer AI Interviewer, and real-world projects.",
 };
 
 export default function RootLayout({
