@@ -5,6 +5,7 @@ import {
   Brain,
   Clock,
   Flame,
+  GraduationCap,
   ShieldCheck,
   Trophy,
 } from "lucide-react";
@@ -293,6 +294,70 @@ async function DashboardContent() {
 
   return (
     <main className="mx-auto max-w-[1400px] space-y-5 p-4 sm:p-6">
+      {/* Beginner Guided Onboarding Banner (auto-hides once user has solved 5+ problems) */}
+      {totalSolved < 5 && (
+        <section className="rounded-2xl border border-[#A9DFD8]/25 bg-[#21222D] p-5">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[#A9DFD8]/30 bg-[#A9DFD8]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#A9DFD8]">
+                <GraduationCap className="h-3.5 w-3.5" />
+                New to DSA? Start Here
+              </div>
+              <h2 className="mt-1.5 text-sm font-bold text-white">
+                Your 3-Step Zero-to-DSA Starter Path
+              </h2>
+            </div>
+            <Link
+              href="/patterns/foundations"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#A9DFD8] px-3.5 py-1.5 text-xs font-semibold text-[#171821] transition hover:opacity-90"
+            >
+              Start Step 0 Foundations
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            {[
+              {
+                step: "Step 0 · 20 min",
+                title: "Read DSA Foundations (F1–F6)",
+                desc: "Big-O, Collections, Arrays, Recursion, Linked Lists, Trees & Graphs from scratch.",
+                href: "/patterns/foundations",
+              },
+              {
+                step: "Step 1 · Blueprint",
+                title: "Open Pattern #1: Two Pointers",
+                desc: "Learn the mental model and Java/TS/Python template before coding.",
+                href: "/patterns/two-pointers",
+              },
+              {
+                step: "Step 2 · First Solve",
+                title: "Solve Valid Palindrome (Basic)",
+                desc: "Run tests, use hints only if stuck, and build your solo solve streak.",
+                href: "/problems/valid-palindrome",
+              },
+            ].map((card) => (
+              <Link
+                key={card.step}
+                href={card.href}
+                className="group rounded-xl border border-[#2C2D3A] bg-[#171821] p-3.5 transition hover:border-[#A9DFD8]/45"
+              >
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-wide text-[#A9DFD8]">
+                  {card.step}
+                </span>
+                <p className="mt-1 flex items-center justify-between text-xs font-semibold text-white">
+                  <span>{card.title}</span>
+                  <ArrowRight className="h-3.5 w-3.5 text-[#87888C] transition group-hover:translate-x-0.5 group-hover:text-[#A9DFD8]" />
+                </p>
+                <p className="mt-1 text-[11px] leading-relaxed text-[#87888C]">
+                  {card.desc}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Row 1: Today's Mastery (8 cols) + Pattern Levels Bar Chart (4 cols) */}
       <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="rounded-2xl border border-[#2C2D3A]/80 bg-[#21222D] p-5 lg:col-span-8">

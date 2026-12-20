@@ -264,7 +264,7 @@ return prev`,
     if not node:
         return 0
     return 1 + max(dfs(node.left), dfs(node.right))`,
-    orderIndex: 7,
+    orderIndex: 8,
   },
   {
     slug: "graphs-traversal",
@@ -307,7 +307,7 @@ while q:
         indegree[v] -= 1
         if indegree[v] == 0:
             q.append(v)`,
-    orderIndex: 8,
+    orderIndex: 9,
   },
   {
     slug: "dynamic-programming",
@@ -342,7 +342,7 @@ for x in range(1, n + 1):
     for choice in choices:
         if x >= choice:
             dp[x] = min(dp[x], dp[x - choice] + 1)`,
-    orderIndex: 9,
+    orderIndex: 10,
   },
   {
     slug: "intervals-greedy",
@@ -379,7 +379,7 @@ for start, end in intervals:
         merged.append([start, end])
     else:
         merged[-1][1] = max(merged[-1][1], end)`,
-    orderIndex: 10,
+    orderIndex: 11,
   },
   {
     slug: "heaps-priority-queue",
@@ -409,14 +409,14 @@ for num in nums:
     if len(min_heap) > k:
         heapq.heappop(min_heap)
 return min_heap[0]`,
-    orderIndex: 11,
+    orderIndex: 12,
   },
   {
     slug: "backtracking-recursion",
-    name: "Backtracking & Decision Trees",
+    name: "Recursion & Backtracking",
     category: "Recursion & Search",
     description:
-      "Systematically explore combinatorial decision trees by choosing a branch, recursing deeper, and undoing the choice cleanly upon return.",
+      "Master recursion trees and systematic backtracking by choosing a branch, recursing deeper, and undoing the choice cleanly upon return.",
     mentalModel:
       "Draw the decision tree first. Every node is a partial state: (1) check base/goal case, (2) iterate valid choices with pruning, (3) choose -> recurse -> unchoose.",
     whenToUse:
@@ -443,7 +443,7 @@ return min_heap[0]`,
         path.append(nums[i])
         backtrack(i + 1, path, res, nums)
         path.pop()`,
-    orderIndex: 12,
+    orderIndex: 7,
   },
   {
     slug: "dp-2d-advanced",
