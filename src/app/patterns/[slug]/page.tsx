@@ -30,7 +30,7 @@ export default async function PatternDetailPage({
     notFound();
   }
 
-  if (pattern.track === "lld" && !isSystemDesignEnabled()) {
+  if (pattern.track !== "dsa" && !isSystemDesignEnabled()) {
     redirect("/design");
   }
 

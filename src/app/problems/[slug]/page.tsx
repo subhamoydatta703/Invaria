@@ -100,7 +100,7 @@ export default async function ProblemPage({
     notFound();
   }
 
-  if (problem.pattern.track === "lld" && !isSystemDesignEnabled()) {
+  if (problem.pattern.track !== "dsa" && !isSystemDesignEnabled()) {
     redirect("/design");
   }
 

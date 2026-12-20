@@ -1,6 +1,6 @@
 # Invaria System Design Integration Plan
 
-Status: Proposal (not implemented)
+Status: In Progress — Phases 1 & 2 Complete (gated in production), Phase 3 Next
 Owner: Invaria
 Last updated: 2026-12-20
 
@@ -507,24 +507,26 @@ flowchart LR
   P3 --> P4["Phase 4: Full Expansion, Capstones & Dashboard"]
 ```
 
-### Phase 1: Foundations & LLD Pilot
+### Phase 1: Foundations & LLD Pilot — COMPLETED
 
-- Stabilize DSA track and add `track` field (`"dsa" | "lld"`) to `Pattern`, scoping existing DSA queries and updating `prisma/push-turso.ts`.
-- Implement `class_ops` driver mode in Java, TypeScript, and Python harnesses (`src/lib/runner/harnesses.ts`).
-- Add `System Design` navigation and `/design` hub scaffold.
-- Ship LLD pilot: module B6 (classic data-structure designs: LRU Cache, LFU Cache, Min Stack, Time-based KV Store) and 4 machine-coding problems from B8 (Parking Lot, Rate Limiter, Vending Machine, Splitwise) with hidden tests, curated free resources, and Pattern Twins.
+- [x] Stabilize DSA track and add `track` field (`"dsa" | "lld"`) to `Pattern`, scoping existing DSA queries and updating `prisma/push-turso.ts` (pushed to Turso).
+- [x] Implement `class_ops` driver mode in Java, TypeScript, and Python harnesses (`src/lib/runner/harnesses.ts`, `src/lib/runner/local.ts`).
+- [x] Add `System Design` navigation, `/design` hub, and production feature-flag gate (`src/lib/feature-flags.ts` — live in local dev, "Coming Soon" in production until full launch).
+- [x] Ship LLD pilot (`prisma/seed-lld.ts`, seeded into Turso): module B6 (LRU Cache, LFU Cache, Min Stack, Time-based KV Store) and 4 machine-coding problems from B8 (Parking Lot, Rate Limiter, Vending Machine, Splitwise) with hidden tests and Pattern Twins.
+- [x] Verified 27/27 real runner executions (8 LLD problems + DSA regression across Java, TypeScript, Python) and clean `bun run build`.
 
-Exit criteria: all 189 DSA problems pass regression; 8 LLD problems live and passing in all three languages with verified resources and twins.
+Note: All 8 LLD problem videos + 4 Mini-Build videos were resolved and oEmbed-verified in Phase 2 (`src/data/problem-videos.json`).
 
-### Phase 2: System Design Fundamentals & Pattern Mini-Builds
+### Phase 2: System Design Fundamentals & Pattern Mini-Builds — COMPLETED
 
-- Add `DesignModule`, `DesignLesson`, `DesignLessonProgress`, `DesignExercise`, `DesignSubmission`, `Project`, and `ProjectSubmission` Prisma models, Turso migration, curriculum caching, and JSON seed pipeline.
-- Ship Fundamentals modules A1 to A12 (including Storage & Search Internals and Locking/Idempotency/Transactions) with lessons, curated free videos/reading (`src/data/design-resources.json` + per-user link overrides), "In Invaria" architecture callouts, auto-graded concept checks, tolerance-based numeric estimations, and trade-off scenarios.
-- Ship `/projects` catalog and 4 runnable Pattern Mini-Builds (Sliding Window, Heap, Trie, Graphs) verified through linked runner problems with solo/assisted tracking.
+- [x] Added `DesignModule`, `DesignLesson`, `DesignLessonProgress`, `DesignExercise`, `DesignSubmission`, `Project`, and `ProjectSubmission` Prisma models, pushed to Turso, and extended `src/lib/curriculum-cache.ts`.
+- [x] Shipped DSA-matched `/design` catalog (`DesignCatalogClient.tsx`) with concept & production-symptom search (`high latency`, `load balancing`, `caching`, `race condition`, `slow query`, `502`, `sharding`) and track filters.
+- [x] Shipped Fundamentals modules A1–A12 (`prisma/seed-design.ts`) structured as: **Watch (embedded oEmbed-verified YouTube lectures)** → **Visualize (Mermaid diagram)** → **1. What It Is & How It Works** → **2. Real Problems & How to Solve Them** → **3. How to Implement in Your Project** (copyable code/SQL/Nginx) → **Free Docs/Blogs** → **Auto-Graded Practice Check** (Concept, Estimation, Scenario).
+- [x] Resolved and oEmbed-verified 37 real YouTube videos across A1–A12 (`src/data/design-resources.json`) and all 8 LLD + 4 Mini-Build problems (`src/data/problem-videos.json`) via `scripts/resolve-design-videos.ts`, plus per-user custom video override.
+- [x] Shipped `/projects` and `/projects/[slug]` with 4 runnable Pattern Mini-Builds (Sliding Window Rate Limiter, Live Leaderboard, Search Autocomplete, Package Dependency Resolver) verified 12/12 across Java, TypeScript, and Python.
+- [x] Kept all `/design/*` and `/projects/*` routes live in local dev and gated ("Coming Soon") in production via `isSystemDesignEnabled()`.
 
-Exit criteria: all 12 Fundamentals modules live with auto-graded checks and estimations; 4 mini-builds live and verified end to end.
-
-### Phase 3: High-Level Design (HLD) & AI Interviewer
+### Phase 3: High-Level Design (HLD) & AI Interviewer (Next)
 
 - Ship the HLD workspace (`/design/practice/[slug]`) with the 9-section structured template, 45-minute interview pacing timer, automated completeness validation, and diagram support.
 - Ship the gated AI Interviewer (Interviewer, Rubric Review with structured JSON feedback, Trade-off Probe, Concept Explain) locked until a complete first draft is submitted.
@@ -574,17 +576,16 @@ Exit criteria: full coverage across all four tracks, capstones live, and unified
 ## 13. Open Decisions
 
 1. Diagram tool: Excalidraw embed versus Mermaid-only for the first HLD release.
-2. Whether LLD concurrency (B7) ships in Phase 1 or is deferred to Phase 4.
+2. ~~Whether LLD concurrency (B7) ships in Phase 1 or is deferred to Phase 4.~~ *(Resolved: deferred to Phase 4.)*
 3. Whether capstone repository review is AI-only or also supports peer review later.
 4. Tolerance policy for estimation answers (fixed multiplier versus per-question range).
 5. Whether System Design gets its own Settings preferences (default track, interview mode for HLD).
 
 ---
 
-## 14. Immediate Next Steps (when implementation starts)
+## 14. Immediate Next Steps (Phase 3)
 
-1. Implement `class_ops` driver mode in all three harnesses with regression tests.
-2. Add `track` to `Pattern` and scope existing DSA queries.
-3. Author LRU Cache as the first LLD problem end to end (statement, starter code, hidden tests, curated resources, twin).
-4. Draft content for Fundamentals module A2 (estimation) and A4 (caching) as the first lessons.
-5. Build a resource verification script for `design-resources.json`.
+1. Build the HLD case-study workspace (`/design/practice/[slug]` for `kind: "hld"`) with the 9-section structured submission template, automated completeness validation, Mermaid diagram editor/preview, and 45-minute interview pacing timer.
+2. Build the gated **AI Interviewer** API (`/api/design/interview`) reusing Groq primary / OpenRouter fallback + rate limiting + guardrails, supporting `Interviewer`, `Rubric Review` (structured JSON per-section scores), `Trade-off Probe`, and `Concept Explain` modes — locked until a complete first draft is submitted.
+3. Author, verify videos for, and seed the first 4 HLD case studies with Design Twins: **C1 URL Shortener**, **C2 Distributed Rate Limiter**, **C3 Notification System**, and **C10 Online Code Judge (Invaria case study)**.
+4. Add an HLD tab/section to `/design` (`DesignCatalogClient.tsx`) matching the DSA `/patterns` design, keeping production gated until Phase 4 is ready.

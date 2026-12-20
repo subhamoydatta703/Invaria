@@ -943,5 +943,65 @@
     "videoId": "c2vrwa_gbOE",
     "title": "01 Matrix (LeetCode 542) | Solution using BFS and Dynamic Programming | 2 sweeps simplified",
     "channel": "Nikhil Lohia"
+  },
+  "lld-lru-cache": {
+    "videoId": "7ABFKPK2hD4",
+    "title": "LRU Cache - Twitch Interview Question - Leetcode 146",
+    "channel": "NeetCode"
+  },
+  "lld-lfu-cache": {
+    "videoId": "bLEIHn-DgoA",
+    "title": "LFU Cache - Leetcode 460 - Python",
+    "channel": "NeetCodeIO"
+  },
+  "lld-min-stack": {
+    "videoId": "qkLl7nAwDPo",
+    "title": "Design Min Stack - Amazon Interview Question - Leetcode 155 - Python",
+    "channel": "NeetCode"
+  },
+  "lld-time-based-kv-store": {
+    "videoId": "fu2cD_6E8Hw",
+    "title": "Time Based Key-Value Store - Leetcode 981 - Python",
+    "channel": "NeetCode"
+  },
+  "lld-parking-lot": {
+    "videoId": "NU16qSPUmus",
+    "title": "🚗  Parking Lot Design | System Design + LLD + Full Code Implementation",
+    "channel": "codeWithAryan"
+  },
+  "lld-rate-limiter": {
+    "videoId": "YXkOdWBwqaA",
+    "title": "Rate Limiter System Design: Token Bucket, Leaky Bucket, Scaling",
+    "channel": "ByteByteGo"
+  },
+  "lld-vending-machine": {
+    "videoId": "D0kDMUgo27c",
+    "title": "System Design Mock Interview: Design a Vending Machine",
+    "channel": "Aced (formerly Exponent)"
+  },
+  "lld-splitwise": {
+    "videoId": "6UeDb7ORVPI",
+    "title": "22. Splitwise Simplify Debt Algorithm | LLD of Splitwise | Optimal Account Balancing | LLD Splitwise",
+    "channel": "Concept && Coding - by Shrayansh"
+  },
+  "project-sliding-window-limiter": {
+    "videoId": "YXkOdWBwqaA",
+    "title": "Rate Limiter System Design: Token Bucket, Leaky Bucket, Scaling",
+    "channel": "ByteByteGo"
+  },
+  "project-leaderboard": {
+    "videoId": "UerkzwZ_zSY",
+    "title": "Designing a Realtime Gaming Leaderboard - Horizontally Scalable and Highly Available",
+    "channel": "Arpit Bhayani"
+  },
+  "project-autocomplete": {
+    "videoId": "us0qySiUsGU",
+    "title": "System design : Design Autocomplete or Typeahead Suggestions for Google search",
+    "channel": "Tushar Roy - Coding Made Simple"
+  },
+  "project-dep-resolver": {
+    "videoId": "73sneFXuTEg",
+    "title": "G-22. Kahn's Algorithm | Topological Sort Algorithm | BFS",
+    "channel": "take U forward"
   }
 }

@@ -7,6 +7,7 @@ import { Show, UserButton } from "@clerk/nextjs";
 import {
   ArrowUpRight,
   Blocks,
+  FolderKanban,
   Layers,
   LayoutDashboard,
   Moon,
@@ -25,6 +26,7 @@ const NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/patterns", label: "Patterns", icon: Layers },
   { href: "/design", label: "System Design", icon: Blocks },
+  { href: "/projects", label: "Projects", icon: FolderKanban },
   { href: "/problems/new", label: "Import", icon: PlusCircle },
   { href: "/settings", label: "Preferences", icon: SlidersHorizontal },
 ];
@@ -152,7 +154,8 @@ export function AppShell({
                 {!collapsed && (
                   <span className="flex flex-1 items-center justify-between gap-2">
                     <span>{item.label}</span>
-                    {item.href === "/design" && !isSystemDesignEnabled() && (
+                    {(item.href === "/design" || item.href === "/projects") &&
+                      !isSystemDesignEnabled() && (
                       <span
                         className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase ${
                           active
