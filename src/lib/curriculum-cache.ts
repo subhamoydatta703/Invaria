@@ -126,7 +126,9 @@ export const getCachedPatternDetail = unstable_cache(
 
 export const DESIGN_CACHE_TAG = "design-curriculum";
 
-async function queryDesignModules(track: "fundamentals" | "hld" = "fundamentals") {
+async function queryDesignModules(
+  track: "fundamentals" | "hld" | "lld_foundations" = "fundamentals"
+) {
   return prisma.designModule.findMany({
     where: { track },
     orderBy: { orderIndex: "asc" },
@@ -171,7 +173,7 @@ const getCachedDesignModulesProd = unstable_cache(
 );
 
 export function getCachedDesignModules(
-  track: "fundamentals" | "hld" = "fundamentals"
+  track: "fundamentals" | "hld" | "lld_foundations" = "fundamentals"
 ) {
   if (process.env.NODE_ENV === "development") {
     return queryDesignModules(track);
@@ -225,24 +227,33 @@ export const getCachedDesignModuleDetail = unstable_cache(
   { revalidate: 300, tags: [DESIGN_CACHE_TAG] }
 );
 
-export const getCachedProjects = unstable_cache(
-  async () => {
-    return prisma.project.findMany({
-      orderBy: { orderIndex: "asc" },
-      select: {
-        id: true,
-        slug: true,
-        kind: true,
-        track: true,
-        linkedPatternSlug: true,
-        title: true,
-        description: true,
-        checklistJson: true,
-        problemSlug: true,
-        orderIndex: true,
-      },
-    });
-  },
-  ["projects-list-v1"],
+async function queryProjects() {
+  return prisma.project.findMany({
+    orderBy: { orderIndex: "asc" },
+    select: {
+      id: true,
+      slug: true,
+      kind: true,
+      track: true,
+      linkedPatternSlug: true,
+      title: true,
+      description: true,
+      checklistJson: true,
+      problemSlug: true,
+      orderIndex: true,
+    },
+  });
+}
+
+const getCachedProjectsProd = unstable_cache(
+  queryProjects,
+  ["projects-list-v2"],
   { revalidate: 300, tags: [DESIGN_CACHE_TAG] }
 );
+
+export function getCachedProjects() {
+  if (process.env.NODE_ENV === "development") {
+    return queryProjects();
+  }
+  return getCachedProjectsProd();
+}

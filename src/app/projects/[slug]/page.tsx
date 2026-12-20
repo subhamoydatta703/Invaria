@@ -55,6 +55,15 @@ export default async function ProjectDetailPage({
   const initialChecked = sub?.checklistJson
     ? (JSON.parse(sub.checklistJson) as number[])
     : [];
+  let initialAiReviewMd: string | null = null;
+  if (sub?.aiReviewJson) {
+    try {
+      const parsed = JSON.parse(sub.aiReviewJson) as { reviewMd?: string };
+      initialAiReviewMd = parsed.reviewMd ?? null;
+    } catch {
+      initialAiReviewMd = null;
+    }
+  }
 
   return (
     <main className="mx-auto max-w-3xl space-y-8 px-5 py-8 sm:px-8">
@@ -68,7 +77,8 @@ export default async function ProjectDetailPage({
         </Link>
 
         <p className="font-mono text-xs text-[#87888C]">
-          Mini-Build · {project.linkedPatternSlug || project.track}
+          {project.kind === "capstone" ? "Track Capstone" : "Mini-Build"} ·{" "}
+          {project.linkedPatternSlug || project.track}
         </p>
 
         <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
@@ -86,11 +96,14 @@ export default async function ProjectDetailPage({
 
       <ProjectChecklistClient
         projectSlug={project.slug}
+        projectKind={project.kind}
         checklist={checklist}
         initialChecked={initialChecked}
         problemSlug={project.problemSlug}
         runnerSolvedStatus={runnerSolvedStatus}
         referenceMd={project.referenceMd}
+        initialRepoUrl={sub?.repoUrl ?? null}
+        initialAiReviewMd={initialAiReviewMd}
       />
     </main>
   );

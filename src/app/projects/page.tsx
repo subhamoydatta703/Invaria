@@ -55,12 +55,12 @@ export default async function ProjectsCatalogPage() {
           Project-Based Learning
         </p>
         <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl">
-          Pattern Mini-Builds
+          Pattern Mini-Builds &amp; Track Capstones
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-[#87888C]">
-          Turn core DSA patterns into real stateful components. Each mini-build
-          runs in the code workspace against hidden tests in Java, TypeScript,
-          or Python.
+          Turn DSA &amp; System Design concepts into real software. Complete
+          runnable mini-builds verified by hidden tests, then ship full Track
+          Capstones with optional AI GitHub repository reviews.
         </p>
       </header>
 
@@ -97,7 +97,8 @@ export default async function ProjectsCatalogPage() {
                       {proj.title}
                     </h2>
                     <span className="font-mono text-[11px] text-[#87888C]">
-                      · {proj.linkedPatternSlug || proj.track}
+                      · {proj.kind === "capstone" ? "Capstone" : "Mini-Build"} ·{" "}
+                      {proj.linkedPatternSlug || proj.track}
                     </span>
                   </div>
                   <p className="mt-1 text-xs leading-relaxed text-[#87888C]">

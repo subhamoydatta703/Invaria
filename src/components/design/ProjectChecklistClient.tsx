@@ -3,29 +3,63 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ArrowRight, Check, Code2, Lock, Unlock } from "lucide-react";
-import { renderInlineMarkdown } from "./RichMarkdown";
+import { ArrowRight, Check, Code2, Github, Loader2, Lock, Sparkles, Unlock } from "lucide-react";
+import { RichMarkdown, renderInlineMarkdown } from "./RichMarkdown";
 
 interface ProjectChecklistClientProps {
   projectSlug: string;
+  projectKind?: string;
   checklist: string[];
   initialChecked: number[];
   problemSlug: string | null;
   runnerSolvedStatus: string;
   referenceMd: string;
+  initialRepoUrl?: string | null;
+  initialAiReviewMd?: string | null;
 }
 
 export function ProjectChecklistClient({
   projectSlug,
+  projectKind = "mini_build",
   checklist,
   initialChecked,
   problemSlug,
   runnerSolvedStatus,
   referenceMd,
+  initialRepoUrl = null,
+  initialAiReviewMd = null,
 }: ProjectChecklistClientProps) {
   const router = useRouter();
   const [checked, setChecked] = useState<number[]>(initialChecked);
   const [saving, setSaving] = useState(false);
+  const [repoUrl, setRepoUrl] = useState(initialRepoUrl ?? "");
+  const [reviewMd, setReviewMd] = useState<string | null>(initialAiReviewMd);
+  const [reviewing, setReviewing] = useState(false);
+  const [reviewError, setReviewError] = useState<string | null>(null);
+
+  const handleRepoReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!repoUrl.trim()) return;
+    setReviewing(true);
+    setReviewError(null);
+    try {
+      const res = await fetch("/api/projects/review", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ projectSlug, repoUrl: repoUrl.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || "Review failed.");
+      }
+      setReviewMd(data.reviewMd);
+      router.refresh();
+    } catch (err) {
+      setReviewError(err instanceof Error ? err.message : "Review failed.");
+    } finally {
+      setReviewing(false);
+    }
+  };
 
   const isRunnerSolved =
     runnerSolvedStatus === "solved_solo" ||
@@ -116,6 +150,58 @@ export function ProjectChecklistClient({
           })}
         </div>
       </section>
+
+      {/* Capstone Optional AI GitHub Repo Review */}
+      {projectKind === "capstone" && (
+        <section className="space-y-4 rounded-2xl border border-[#2C2D3A] bg-[#21222D] p-5">
+          <div>
+            <p className="flex items-center gap-2 text-sm font-semibold text-white">
+              <Github className="h-4 w-4 text-[#A9DFD8]" />
+              Optional AI Architecture Review (Public GitHub Repo)
+            </p>
+            <p className="mt-1 text-xs text-[#87888C]">
+              Paste your public GitHub repository URL. Invaria inspects your
+              repo structure and README against the capstone requirements
+              checklist and returns Staff-Engineer feedback.
+            </p>
+          </div>
+
+          <form onSubmit={handleRepoReview} className="flex flex-col gap-2 sm:flex-row">
+            <input
+              type="url"
+              value={repoUrl}
+              onChange={(e) => setRepoUrl(e.target.value)}
+              placeholder="https://github.com/username/my-capstone-repo"
+              className="flex-1 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs text-zinc-100 placeholder:text-zinc-600 outline-none focus:border-emerald-500/70"
+            />
+            <button
+              type="submit"
+              disabled={reviewing || !repoUrl.trim()}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg bg-[#A9DFD8] px-4 py-2 text-xs font-semibold text-[#171821] transition hover:opacity-90 disabled:opacity-50"
+            >
+              {reviewing ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Sparkles className="h-3.5 w-3.5" />
+              )}
+              {reviewing ? "Reviewing Repo..." : "Run AI Repo Review"}
+            </button>
+          </form>
+
+          {reviewError && (
+            <p className="text-xs text-rose-400">{reviewError}</p>
+          )}
+
+          {reviewMd && (
+            <div className="rounded-xl border border-[#2C2D3A] bg-[#171821] p-4">
+              <p className="mb-2 font-mono text-[11px] text-emerald-400">
+                STAFF-ENGINEER REPOSITORY REVIEW
+              </p>
+              <RichMarkdown content={reviewMd} />
+            </div>
+          )}
+        </section>
+      )}
 
       {/* Production Scaling Reference */}
       <section className="space-y-2 border-l-2 border-zinc-600 pl-4">

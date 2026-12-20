@@ -65,7 +65,7 @@ export interface DesignHldRow {
 
 const TRACK_TABS = [
   { id: "all", label: "All Tracks" },
-  { id: "fundamentals", label: "Fundamentals (A1–A12)" },
+  { id: "fundamentals", label: "Fundamentals (A1–A13)" },
   { id: "lld", label: "Low-Level Design (LLD)" },
   { id: "hld", label: "High-Level Design (HLD)" },
   { id: "projects", label: "Pattern Mini-Builds" },
@@ -83,11 +83,13 @@ const QUICK_SYMPTOMS = [
 
 export function DesignCatalogClient({
   fundamentals,
+  lldFoundations = [],
   lldModules,
   hldCaseStudies,
   projects,
 }: {
   fundamentals: DesignFundamentalRow[];
+  lldFoundations?: DesignFundamentalRow[];
   lldModules: DesignLldModuleCard[];
   hldCaseStudies: DesignHldRow[];
   projects: DesignProjectRow[];
@@ -110,6 +112,18 @@ export function DesignCatalogClient({
         m.symptoms.some((s) => s.toLowerCase().includes(q))
     );
   }, [fundamentals, track, q]);
+
+  const filteredLldFoundations = useMemo(() => {
+    if (track !== "all" && track !== "lld") return [];
+    if (!q) return lldFoundations;
+    return lldFoundations.filter(
+      (m) =>
+        m.code.toLowerCase().includes(q) ||
+        m.name.toLowerCase().includes(q) ||
+        m.description.toLowerCase().includes(q) ||
+        m.coreTradeoff.toLowerCase().includes(q)
+    );
+  }, [lldFoundations, track, q]);
 
   const filteredLld = useMemo(() => {
     if (track !== "all" && track !== "lld") return [];
@@ -156,6 +170,7 @@ export function DesignCatalogClient({
   const completedFundamentals = fundamentals.filter((m) => m.completed).length;
   const totalMatches =
     filteredFundamentals.length +
+    filteredLldFoundations.length +
     filteredLld.reduce((s, m) => s + m.problems.length, 0) +
     filteredHld.length +
     filteredProjects.length;
@@ -168,7 +183,7 @@ export function DesignCatalogClient({
           {
             step: "STEP 01",
             id: "fundamentals" as const,
-            title: "Fundamentals (A1–A12)",
+            title: "Fundamentals (A1–A13)",
             desc: "Learn networking, caching, DBs, sharding, queues & locking with videos, diagrams & code.",
           },
           {
@@ -355,6 +370,58 @@ export function DesignCatalogClient({
 
                 <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-zinc-400">
                   Open Playbook
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Section 2A: LLD Foundations (OOP, SOLID, Design Patterns & Concurrency) */}
+      {filteredLldFoundations.length > 0 && (
+        <section className="rounded-2xl bg-[#21222D] p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-xs text-emerald-400">#02</span>
+                <span className="rounded bg-zinc-800 px-2 py-0.5 text-[10px] text-zinc-400 uppercase">
+                  Low-Level Design · OOP, SOLID, Patterns &amp; Concurrency
+                </span>
+              </div>
+              <h2 className="mt-1 text-lg font-semibold text-zinc-100">
+                LLD Foundations &amp; Design Patterns (B1–B5, B7)
+              </h2>
+              <p className="mt-1 max-w-2xl text-xs text-zinc-400">
+                Learn OOP composition, SOLID principles, Creational / Structural
+                / Behavioral design patterns, and thread-safe concurrency with
+                videos, UML diagrams, and code before tackling machine coding.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 divide-y divide-zinc-800/70 rounded-lg border border-zinc-800/80 bg-zinc-950/60">
+            {filteredLldFoundations.map((mod) => (
+              <Link
+                key={mod.id}
+                href={`/design/${mod.slug}`}
+                className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs transition hover:bg-zinc-900/80"
+              >
+                <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+                  {mod.completed ? (
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                  ) : mod.started ? (
+                    <Sparkles className="h-4 w-4 shrink-0 text-amber-400" />
+                  ) : (
+                    <Circle className="h-4 w-4 shrink-0 text-zinc-600" />
+                  )}
+                  <span className="w-7 font-mono text-[11px] text-zinc-500">
+                    {mod.code}
+                  </span>
+                  <span className="font-medium text-zinc-200">{mod.name}</span>
+                </div>
+                <span className="inline-flex shrink-0 items-center gap-1 text-[11px] font-medium text-zinc-400">
+                  Study Playbook
                   <ArrowRight className="h-3.5 w-3.5" />
                 </span>
               </Link>

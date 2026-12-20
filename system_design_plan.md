@@ -1,6 +1,6 @@
 # Invaria System Design Integration Plan
 
-Status: In Progress — Phases 1, 2 & 3 Complete (gated in production), Phase 4 Next
+Status: Complete — All 4 Phases Shipped (gated behind "Coming Soon" in production until launch)
 Owner: Invaria
 Last updated: 2026-12-20
 
@@ -533,14 +533,12 @@ Note: All 8 LLD problem videos + 4 Mini-Build videos were resolved and oEmbed-ve
 - [x] Authored, seeded into Turso (`prisma/seed-hld.ts`), and verified 8 oEmbed YouTube lectures (`src/data/design-resources.json`) for the first 4 HLD case studies with Design Twins: **C1 URL Shortener**, **C2 Distributed Rate Limiter**, **C3 Notification System**, and **C10 Online Code Judge (Invaria architecture case study)**.
 - [x] Wired High-Level Design (HLD) and a clickable **4-Step Learning Path** into `/design` (`DesignCatalogClient.tsx`), auto-collapsed sidebar on `/design/practice/*` (`AppShell.tsx`), bypassed `unstable_cache` for design modules in local dev (`curriculum-cache.ts`), and kept production gated behind "Coming Soon" via `isSystemDesignEnabled()`.
 
-### Phase 4: Full Track Expansion, Capstones & Dashboard Integration (Next)
+### Phase 4: Full Track Expansion, Capstones & Dashboard Integration — COMPLETED
 
-- Expand LLD with B1 to B5 (OOP, SOLID, design patterns) and B7 (concurrency in Java and Python).
-- Expand HLD with C4 to C9 and C11 to C12 (Chat, News Feed, Video Streaming, Ride Matching, Search Autocomplete, Distributed KV Store, Ticket Booking, Distributed Task Scheduler) and add mini-builds for remaining DSA patterns.
-- Ship 2 to 3 track Capstones with requirement checklists and optional AI GitHub repository review.
-- Upgrade Dashboard with separate mastery gauges (DSA Solo, LLD Solo, HLD Readiness), unified activity heatmap, and "Next up" mini-build recommendations.
-
-Exit criteria: full coverage across all four tracks, capstones live, and unified dashboard integration complete.
+- [x] Expanded Fundamentals with **A13: Microservices, API Gateway & Object Storage (S3/R2)** (`prisma/seed-design.ts`) and expanded LLD with 6 Java-first foundation playbooks (`prisma/seed-lld-foundations.ts`): **B1 Java OOP & UML Relationships**, **B2 SOLID Principles (Before → After Java Code)**, **B3 Creational Patterns**, **B4 Structural Patterns**, **B5 Behavioral Patterns**, and **B7 Java Concurrency & Thread Safety** — each with oEmbed-verified YouTube videos, UML/sequence Mermaid diagrams, production fixes, complete Java code, and auto-graded checks.
+- [x] Expanded HLD with all remaining 8 case studies (`prisma/seed-hld-expanded.ts`): **C4 Real-Time Chat**, **C5 News Feed**, **C6 Video Streaming**, **C7 Ride Matching**, **C8 Search Autocomplete**, **C9 Distributed KV Store**, **C11 Ticket Booking**, and **C12 Distributed Task Scheduler** — bringing HLD to full 12/12 coverage (`C1`–`C12`) and total verified video coverage to **31 modules / 68 oEmbed-verified YouTube videos** (`src/data/design-resources.json`).
+- [x] Shipped 3 Track Capstones (`prisma/seed-projects.ts`: In-Memory KV Store, Production URL Shortener, Real-Time Chat) with persisted requirement checklists and optional **AI GitHub Repository Review** (`/api/projects/review`, public GitHub API only, rate-limited, sanitized).
+- [x] Integrated **System Design & Projects Readiness** metrics into the Dashboard (`src/app/page.tsx`, gated behind `isSystemDesignEnabled()` so production remains cleanly behind "Coming Soon" until ready to ungate).
 
 ---
 
@@ -582,9 +580,7 @@ Exit criteria: full coverage across all four tracks, capstones live, and unified
 
 ---
 
-## 14. Immediate Next Steps (Phase 4)
+## 14. Launch Checklist (Ready When You Are)
 
-1. Expand LLD with B1–B5 (OOP, SOLID, design patterns) and B7 (concurrency in Java & Python).
-2. Expand HLD with C4–C9 and C11–C12 (Chat, News Feed, Video Streaming, Ride Matching, Search Autocomplete, Distributed KV Store, Ticket Booking, Distributed Task Scheduler) and add mini-builds for remaining DSA patterns.
-3. Ship 2–3 track Capstones on `/projects` with requirement checklists and optional AI GitHub repository review.
-4. Upgrade the Dashboard with separate mastery gauges (DSA Solo, LLD Solo, HLD Readiness), unified activity heatmap, and "Next up" mini-build recommendations, then remove the production "Coming Soon" gate when ready to launch.
+1. Test all 4 tracks locally at `http://localhost:3000/design`, `http://localhost:3000/projects`, and the Dashboard (`http://localhost:3000`).
+2. When ready to open System Design & Projects to production users, flip `isSystemDesignEnabled()` in `src/lib/feature-flags.ts` (or set `NEXT_PUBLIC_ENABLE_SYSTEM_DESIGN=true` in Vercel Environment Variables).
