@@ -107,3 +107,13 @@ export interface ExecutionResult {
   totalRuntimeMs: number;
   results: TestCaseResult[];
 }
+
+export interface AdjacentProblemLink {
+  slug: string;
+  title: string;
+  difficulty: string;
+  leetcodeNumber: number | null;
+  patternSlug: string;
+  patternName: string;
+  isDifferentPattern: boolean;
+}
