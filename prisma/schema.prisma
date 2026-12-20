@@ -10,6 +10,7 @@ generator client {
 model Pattern {
   id              String    @id @default(cuid())
   slug            String    @unique
+  track           String    @default("dsa") // "dsa" | "lld"
   name            String
   category        String
   description     String
@@ -25,6 +26,7 @@ model Pattern {
   problems        Problem[]
 
   @@index([orderIndex])
+  @@index([track, orderIndex])
 }
 
 model Problem {

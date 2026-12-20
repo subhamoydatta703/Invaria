@@ -9,6 +9,7 @@ import { CATALOG_PART_3 } from "./seed-catalog-3";
 import { CATALOG_PART_4 } from "./seed-catalog-4";
 import { CATALOG_PART_5 } from "./seed-catalog-5";
 import { CATALOG_PART_6 } from "./seed-catalog-6";
+import { LLD_PATTERNS, LLD_PROBLEMS } from "./seed-lld";
 import { PATTERNS } from "./seed-patterns";
 
 const envLocalPath = path.resolve(process.cwd(), ".env.local");
@@ -44,10 +45,16 @@ async function main() {
 
   const patternIdBySlug = new Map<string, string>();
 
-  for (const p of PATTERNS) {
+  const allPatterns = [
+    ...PATTERNS.map((p) => ({ ...p, track: "dsa" as const })),
+    ...LLD_PATTERNS,
+  ];
+
+  for (const p of allPatterns) {
     const record = await prisma.pattern.upsert({
       where: { slug: p.slug },
       update: {
+        track: p.track,
         name: p.name,
         category: p.category,
         description: p.description,
@@ -60,6 +67,7 @@ async function main() {
       },
       create: {
         slug: p.slug,
+        track: p.track,
         name: p.name,
         category: p.category,
         description: p.description,
@@ -81,6 +89,7 @@ async function main() {
     ...CATALOG_PART_4,
     ...CATALOG_PART_5,
     ...CATALOG_PART_6,
+    ...LLD_PROBLEMS,
   ];
 
   for (const prob of allProblems) {

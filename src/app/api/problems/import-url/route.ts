@@ -145,6 +145,7 @@ export async function POST(req: Request) {
     }
 
     const patterns = await prisma.pattern.findMany({
+      where: { track: "dsa" },
       orderBy: { orderIndex: "asc" },
       select: { id: true, slug: true, name: true },
     });

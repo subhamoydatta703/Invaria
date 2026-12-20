@@ -98,21 +98,74 @@ export function buildJavaFiles(
 }
 `;
 
-  // Ensure Solution class doesn't declare a package
+  // Ensure Solution/target class doesn't declare a package
   const sanitizedSolution = userCode.replace(/^\s*package\s+[\w.]+;\s*$/gm, "");
+  const isClassOps = driverMeta.mode === "class_ops";
+  const targetClassName = isClassOps
+    ? driverMeta.className || "Solution"
+    : "Solution";
 
   const testBlocks = testCases
     .map((tc, idx) => {
-      const argExprs = driverMeta.params.map((p, pIdx) =>
-        toJavaLiteral(tc.args[pIdx], p.type)
-      );
-      const callExpr = `sol.${driverMeta.functionName}(${argExprs.join(", ")})`;
-      const resultSerialize =
-        driverMeta.returnType === "ListNode"
-          ? `__listToJson(res)`
-          : driverMeta.returnType === "TreeNode"
-            ? `__treeToJson(res)`
-            : `__toJson(res)`;
+      let execBody: string;
+
+      if (isClassOps) {
+        const ops = tc.operations ?? [];
+        const ctorTypes = driverMeta.constructorParams ?? [];
+        const ctorRawArgs = Array.isArray(tc.args[0])
+          ? (tc.args[0] as unknown[])
+          : [];
+        const ctorExprs = ctorTypes.map((t, i) => toJavaLiteral(ctorRawArgs[i], t));
+
+        const opLines: string[] = [
+          `                StringBuilder __resArr = new StringBuilder("[null");`,
+          `                ${targetClassName} __inst = new ${targetClassName}(${ctorExprs.join(", ")});`,
+        ];
+
+        for (let opIdx = 1; opIdx < ops.length; opIdx++) {
+          const opName = ops[opIdx];
+          const spec = driverMeta.methods?.[opName];
+          if (!spec) {
+            throw new Error(`Unknown method "${opName}" in driverMeta.methods`);
+          }
+          const rawArgs = Array.isArray(tc.args[opIdx])
+            ? (tc.args[opIdx] as unknown[])
+            : [];
+          const argExprs = spec.params.map((t, pIdx) =>
+            toJavaLiteral(rawArgs[pIdx], t)
+          );
+          if (spec.returnType === "void") {
+            opLines.push(`                __inst.${opName}(${argExprs.join(", ")});`);
+            opLines.push(`                __resArr.append(",null");`);
+          } else {
+            const ser =
+              spec.returnType === "ListNode"
+                ? `__listToJson(__r${opIdx})`
+                : spec.returnType === "TreeNode"
+                  ? `__treeToJson(__r${opIdx})`
+                  : `__toJson(__r${opIdx})`;
+            opLines.push(
+              `                Object __r${opIdx} = __inst.${opName}(${argExprs.join(", ")});`
+            );
+            opLines.push(`                __resArr.append(",").append(${ser});`);
+          }
+        }
+        opLines.push(`                __resArr.append("]");`);
+        opLines.push(`                actualJson = __resArr.toString();`);
+        execBody = opLines.join("\n");
+      } else {
+        const argExprs = driverMeta.params.map((p, pIdx) =>
+          toJavaLiteral(tc.args[pIdx], p.type)
+        );
+        const callExpr = `sol.${driverMeta.functionName}(${argExprs.join(", ")})`;
+        const resultSerialize =
+          driverMeta.returnType === "ListNode"
+            ? `__listToJson(res)`
+            : driverMeta.returnType === "TreeNode"
+              ? `__treeToJson(res)`
+              : `__toJson(res)`;
+        execBody = `                Solution sol = new Solution();\n                Object res = ${callExpr};\n                actualJson = ${resultSerialize};`;
+      }
 
       return `        {
             java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
@@ -122,9 +175,7 @@ export function buildJavaFiles(
             String actualJson = "null";
             String errorMsg = null;
             try {
-                Solution sol = new Solution();
-                Object res = ${callExpr};
-                actualJson = ${resultSerialize};
+${execBody}
             } catch (Throwable t) {
                 errorMsg = t.getClass().getSimpleName() + (t.getMessage() != null ? ": " + t.getMessage() : "");
             } finally {
@@ -327,7 +378,7 @@ ${testBlocks}
   return {
     "ListNode.java": listNodeJava,
     "TreeNode.java": treeNodeJava,
-    "Solution.java": sanitizedSolution,
+    [`${targetClassName}.java`]: sanitizedSolution,
     "Main.java": mainJava,
   };
 }
@@ -456,9 +507,22 @@ function serializeResult(val: unknown, type: string): unknown {
   return val;
 }
 
-const fn = (sol as Record<string, unknown>)[driverMeta.functionName];
-if (typeof fn !== "function") {
-  throw new Error(\`Exported function "\${driverMeta.functionName}" not found.\`);
+const isClassOps = driverMeta.mode === "class_ops";
+let fn: ((...a: unknown[]) => unknown) | null = null;
+let TargetClass: (new (...a: unknown[]) => Record<string, (...a: unknown[]) => unknown>) | null = null;
+
+if (isClassOps) {
+  const cls = (sol as Record<string, unknown>)[driverMeta.className];
+  if (typeof cls !== "function") {
+    throw new Error(\`Exported class "\${driverMeta.className}" not found.\`);
+  }
+  TargetClass = cls as new (...a: unknown[]) => Record<string, (...a: unknown[]) => unknown>;
+} else {
+  const f = (sol as Record<string, unknown>)[driverMeta.functionName];
+  if (typeof f !== "function") {
+    throw new Error(\`Exported function "\${driverMeta.functionName}" not found.\`);
+  }
+  fn = f as (...a: unknown[]) => unknown;
 }
 
 const results = [];
@@ -469,15 +533,43 @@ for (const tc of testCases) {
     logs.push(a.map((x) => (typeof x === "string" ? x : JSON.stringify(x))).join(" "));
   };
 
-  const args = driverMeta.params.map((p: { type: string }, idx: number) =>
-    deserializeArg(tc.args[idx], p.type)
-  );
-  const start = performance.now();
   let actual: unknown = null;
   let error: string | null = null;
+  const start = performance.now();
   try {
-    const raw = (fn as (...a: unknown[]) => unknown)(...args);
-    actual = serializeResult(raw, driverMeta.returnType);
+    if (isClassOps && TargetClass) {
+      const ops: string[] = tc.operations ?? [];
+      const ctorTypes: string[] = driverMeta.constructorParams ?? [];
+      const ctorRaw = Array.isArray(tc.args[0]) ? tc.args[0] : [];
+      const ctorArgs = ctorTypes.map((t: string, i: number) => deserializeArg(ctorRaw[i], t));
+      const inst = new TargetClass(...ctorArgs);
+      const outputs: unknown[] = [null];
+      for (let i = 1; i < ops.length; i++) {
+        const opName = ops[i];
+        const spec = driverMeta.methods?.[opName];
+        const method = inst[opName];
+        if (typeof method !== "function") {
+          throw new Error(\`Method "\${opName}" not found on \${driverMeta.className}.\`);
+        }
+        const rawArgs = Array.isArray(tc.args[i]) ? tc.args[i] : [];
+        const callArgs = (spec?.params ?? []).map((t: string, pIdx: number) =>
+          deserializeArg(rawArgs[pIdx], t)
+        );
+        const rawOut = method.apply(inst, callArgs);
+        if (!spec || spec.returnType === "void" || rawOut === undefined) {
+          outputs.push(null);
+        } else {
+          outputs.push(serializeResult(rawOut, spec.returnType));
+        }
+      }
+      actual = outputs;
+    } else if (fn) {
+      const args = driverMeta.params.map((p: { type: string }, idx: number) =>
+        deserializeArg(tc.args[idx], p.type)
+      );
+      const raw = fn(...args);
+      actual = serializeResult(raw, driverMeta.returnType);
+    }
   } catch (err) {
     error = err instanceof Error ? \`\${err.name}: \${err.message}\` : String(err);
   } finally {
@@ -546,10 +638,19 @@ with open("tests.json", "r", encoding="utf-8") as f:
 
 test_cases = payload["testCases"]
 driver_meta = payload["driverMeta"]
-fn_name = driver_meta.get("pythonFunctionName") or driver_meta["functionName"]
-fn = getattr(solution, fn_name, None)
-if fn is None:
-    raise RuntimeError(f'Function "{fn_name}" not found in solution.py')
+is_class_ops = driver_meta.get("mode") == "class_ops"
+fn = None
+target_cls = None
+if is_class_ops:
+    cls_name = driver_meta.get("className") or "Solution"
+    target_cls = getattr(solution, cls_name, None)
+    if target_cls is None:
+        raise RuntimeError(f'Class "{cls_name}" not found in solution.py')
+else:
+    fn_name = driver_meta.get("pythonFunctionName") or driver_meta["functionName"]
+    fn = getattr(solution, fn_name, None)
+    if fn is None:
+        raise RuntimeError(f'Function "{fn_name}" not found in solution.py')
 
 def build_list(vals):
     dummy = ListNode(0)
@@ -633,15 +734,41 @@ def serialize_result(val, rtype):
 
 results = []
 for tc in test_cases:
-    args = [deserialize_arg(tc["args"][i], p["type"]) for i, p in enumerate(driver_meta["params"])]
     buf = io.StringIO()
     start = time.perf_counter()
     actual = None
     error = None
     try:
         with contextlib.redirect_stdout(buf):
-            raw = fn(*args)
-            actual = serialize_result(raw, driver_meta["returnType"])
+            if is_class_ops:
+                ops = tc.get("operations", [])
+                ctor_types = driver_meta.get("constructorParams", [])
+                ctor_raw = tc["args"][0] if tc["args"] else []
+                ctor_args = [deserialize_arg(ctor_raw[i], t) for i, t in enumerate(ctor_types)]
+                inst = target_cls(*ctor_args)
+                outputs = [None]
+                methods_meta = driver_meta.get("methods", {})
+                for i in range(1, len(ops)):
+                    op_name = ops[i]
+                    spec = methods_meta.get(op_name, {})
+                    py_name = spec.get("pythonName") or op_name
+                    method = getattr(inst, py_name, None) or getattr(inst, op_name, None)
+                    if method is None:
+                        raise RuntimeError(f'Method "{py_name}" not found on {driver_meta.get("className")}')
+                    raw_args = tc["args"][i] if i < len(tc["args"]) else []
+                    param_types = spec.get("params", [])
+                    call_args = [deserialize_arg(raw_args[j], t) for j, t in enumerate(param_types)]
+                    raw_out = method(*call_args)
+                    ret_type = spec.get("returnType", "void")
+                    if ret_type == "void" or raw_out is None:
+                        outputs.append(None)
+                    else:
+                        outputs.append(serialize_result(raw_out, ret_type))
+                actual = outputs
+            else:
+                args = [deserialize_arg(tc["args"][i], p["type"]) for i, p in enumerate(driver_meta["params"])]
+                raw = fn(*args)
+                actual = serialize_result(raw, driver_meta["returnType"])
     except Exception as e:
         error = f"{type(e).__name__}: {e}"
     elapsed_ms = max(0.0, round((time.perf_counter() - start) * 1000.0, 3))

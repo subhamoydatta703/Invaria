@@ -1,7 +1,8 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ProblemWorkspace } from "@/components/workspace/ProblemWorkspace";
 import { getAuthContext } from "@/lib/auth";
 import { getCachedCurriculumSummary } from "@/lib/curriculum-cache";
+import { isSystemDesignEnabled } from "@/lib/feature-flags";
 import { prisma } from "@/lib/prisma";
 import type {
   ExampleItem,
@@ -43,6 +44,7 @@ export default async function ProblemPage({
         pattern: {
           select: {
             slug: true,
+            track: true,
             name: true,
             mentalModel: true,
           },
@@ -96,6 +98,10 @@ export default async function ProblemPage({
 
   if (!problem) {
     notFound();
+  }
+
+  if (problem.pattern.track === "lld" && !isSystemDesignEnabled()) {
+    redirect("/design");
   }
 
   const prog = problem.progress[0];
