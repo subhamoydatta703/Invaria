@@ -874,4 +874,95 @@ WHERE id = $3 AND status = 'AVAILABLE' AND version = $2;
         "**Recommended:** Enforce the invariant **atomically in the database** via optimistic locking (`UPDATE seats SET status='HELD', version=version+1 WHERE id=? AND status='AVAILABLE' AND version=?`) or pessimistic row locking (`SELECT ... FOR UPDATE`), paired with a TTL-based seat hold expiry.",
     },
   },
+  {
+    slug: "a13-microservices-api-gateway-storage",
+    track: "fundamentals",
+    code: "A13",
+    name: "Microservices, API Gateway & Object Storage (S3)",
+    description:
+      "Know when to stay a Modular Monolith vs. split into Microservices, how an API Gateway handles routing/auth/rate limiting, and why Object Storage (S3/R2) beats databases for files & media.",
+    coreTradeoff:
+      "Modular Monolith (simple deploys, ACID transactions, zero network hops) vs. Microservices (independent scaling & team autonomy, distributed failure & network complexity)",
+    invariaNote:
+      "Invaria is intentionally a Modular Monolith on Vercel with exactly ONE extracted service (the Render Docker code runner) — extracted only because untrusted code execution has completely different CPU, RAM, and security isolation needs.",
+    orderIndex: 13,
+    lesson: {
+      slug: "a13-microservices-gateway-storage-lesson",
+      title: "Monolith vs. Microservices, API Gateway & Object Storage",
+      diagramMermaid: `flowchart LR
+  Client["Web / Mobile Client"] --> GW["API Gateway (Auth, TLS, Rate Limit, Routing)"]
+  GW -->|/orders| OrderSvc["Order Service"]
+  GW -->|/users| UserSvc["User Service"]
+  GW -->|/media| MediaSvc["Media Service (Pre-Signed URLs)"]
+  Client -.->|Direct Upload/Download| S3[("Object Storage (S3 / R2) + CDN")]`,
+      contentMd: `### 1. What It Is & How It Works
+- **Modular Monolith vs. Microservices:**
+  - Start with a **Modular Monolith** (clean module boundaries inside one repo/deployable) when your team is small (< 20–30 engineers). You get instant local debugging, zero network latency between modules, and real ACID DB transactions.
+  - Extract a **Microservice** ONLY when a component has **genuinely different scaling, hardware, security, or deployment needs** (e.g., FFmpeg video transcoding, untrusted code execution, ML inference, or independent 50-engineer teams stepping on each other).
+- **API Gateway (Single Front Door):** Sits in front of backend services and centralizes cross-cutting concerns once: **TLS termination, JWT/OAuth verification, rate limiting, request routing (\`/orders/* → OrderService\`), response aggregation (BFF), and observability headers**.
+- **Object Storage (Amazon S3 / Cloudflare R2 / GCS) vs. Block & File Storage:**
+  - **Object Storage (S3/R2):** Stores immutable blobs (images, PDFs, videos, backups) addressed by a flat key (\`avatars/u123.png\`) with **11 nines (99.999999999%) durability**, virtually unlimited scale, and ~$0.015–$0.023/GB/month. Always pair with **pre-signed URLs** + a **CDN**.
+  - **Block Storage (AWS EBS):** Fast raw disk attached to a single VM/database.
+  - **File Storage (NFS / EFS):** Shared hierarchical filesystem across servers.
+
+### 2. Real Problems & How to Solve Them
+- **Problem — Premature Microservices (Distributed Monolith):** A 4-person startup splits into 12 services that all call each other synchronously. Now a single feature requires 5 PRs and 1 slow service cascades timeouts across all 12. **Fix:** Keep tightly coupled domain logic in one Modular Monolith; split only on clear scaling/isolation boundaries, and communicate across services asynchronously via events where possible.
+- **Problem — Storing Images/Videos as \`BYTEA\` Blobs Inside PostgreSQL:** Your DB balloons to 500 GB, backups take hours, and RAM buffer cache gets evicted by image bytes. **Fix:** Store only the **object key/URL** in Postgres and upload binary files directly from the browser to **S3/R2 via pre-signed URLs**.
+
+### 3. How to Implement in Your Project (Pre-Signed S3 Upload + Clean API Gateway Proxy)
+\`\`\`nginx
+# API Gateway (Nginx) — centralized TLS, rate limit, and path routing
+limit_req_zone $binary_remote_addr zone=api_limit:10m rate=20r/s;
+
+server {
+  listen 443 ssl http2;
+  location /api/orders/ {
+    limit_req zone=api_limit burst=40 nodelay;
+    proxy_pass http://order_service_upstream;
+  }
+  location /api/media/ {
+    proxy_pass http://media_service_upstream; # Returns S3 pre-signed URLs, never proxies 500MB files!
+  }
+}
+\`\`\``,
+    },
+    exercise: {
+      slug: "a13-microservices-storage-check",
+      title: "Architecture & Storage Trade-Off Check",
+      kind: "scenario",
+      promptMd:
+        "A 6-engineer SaaS startup is building an e-commerce backend where users upload high-res product images (up to 15 MB each). A developer proposes splitting into 10 microservices on Day 1 and storing product images inside PostgreSQL `BYTEA` columns.",
+      payload: {
+        kind: "scenario",
+        question: "What is the strongest engineering architecture for this team?",
+        options: [
+          {
+            id: "a",
+            label:
+              "Start with a Modular Monolith behind an API Gateway, and upload images directly to Object Storage (S3/R2) via pre-signed URLs served through a CDN",
+            rationale:
+              "Avoids distributed-monolith overhead for a 6-person team while keeping PostgreSQL lean and serving media cheaply from S3 + CDN.",
+          },
+          {
+            id: "b",
+            label:
+              "Split into 10 microservices immediately and store all 15 MB images in PostgreSQL BYTEA columns",
+            rationale:
+              "Combines premature operational complexity with DB bloat and expensive RAM/backup degradation.",
+          },
+          {
+            id: "c",
+            label:
+              "Save uploaded images to the local disk of a single web server container",
+            rationale:
+              "Local container disks are ephemeral (lost on redeploy) and break horizontal scaling across multiple web instances.",
+          },
+        ],
+        recommendedOptionId: "a",
+        minJustificationChars: 20,
+      },
+      referenceMd:
+        "**Recommended:** Keep the core app as a **Modular Monolith** until scaling or team boundaries demand extraction, and store binary media in **Object Storage (S3/R2)** with pre-signed uploads + CDN delivery — storing only the metadata/URL in PostgreSQL.",
+    },
+  },
 ];

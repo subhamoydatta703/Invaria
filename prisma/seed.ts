@@ -11,7 +11,9 @@ import { CATALOG_PART_5 } from "./seed-catalog-5";
 import { CATALOG_PART_6 } from "./seed-catalog-6";
 import { FUNDAMENTALS_MODULES } from "./seed-design";
 import { HLD_CASE_STUDIES } from "./seed-hld";
+import { HLD_CASE_STUDIES_EXPANDED } from "./seed-hld-expanded";
 import { LLD_PATTERNS, LLD_PROBLEMS } from "./seed-lld";
+import { LLD_FOUNDATION_MODULES } from "./seed-lld-foundations";
 import { PATTERNS } from "./seed-patterns";
 import {
   MINI_BUILD_PROBLEMS,
@@ -153,8 +155,8 @@ async function main() {
     });
   }
 
-  // Seed System Design Fundamentals (A1-A12)
-  for (const mod of FUNDAMENTALS_MODULES) {
+  // Seed System Design Fundamentals (A1-A12) + LLD Foundations (B1-B5, B7)
+  for (const mod of [...FUNDAMENTALS_MODULES, ...LLD_FOUNDATION_MODULES]) {
     const modRecord = await prisma.designModule.upsert({
       where: { slug: mod.slug },
       update: {
@@ -223,8 +225,8 @@ async function main() {
     });
   }
 
-  // Seed High-Level Design Case Studies (C1, C2, C3, C10)
-  for (const cs of HLD_CASE_STUDIES) {
+  // Seed High-Level Design Case Studies (C1-C12)
+  for (const cs of [...HLD_CASE_STUDIES, ...HLD_CASE_STUDIES_EXPANDED]) {
     const modRecord = await prisma.designModule.upsert({
       where: { slug: cs.slug },
       update: {

@@ -14,7 +14,7 @@ export interface ProjectSeed {
   description: string;
   specMd: string;
   checklist: string[];
-  problemSlug: string;
+  problemSlug: string | null;
   referenceMd: string;
   orderIndex: number;
 }
@@ -711,5 +711,91 @@ Your goal is to implement \`DependencyResolver\` and pass all hidden tests:
     referenceMd:
       "Real package managers layer semantic version constraint solving (SAT/PubGrub) on top of this exact DAG topological sort + cycle detection core.",
     orderIndex: 4,
+  },
+  {
+    slug: "capstone-in-memory-kv-store",
+    kind: "capstone",
+    track: "lld",
+    linkedPatternSlug: "classic-data-structure-designs",
+    title: "Capstone: In-Memory KV Store (TTL + LRU + Snapshots)",
+    description:
+      "Build your own Redis-inspired in-memory key-value engine with O(1) LRU eviction, per-key TTL expiration, Write-Ahead Logging (WAL), and snapshot recovery.",
+    specMd: `### Capstone Specification (DSA + LLD Track)
+Combine Hash Maps, Doubly Linked Lists, Min-Heaps, and OOP/Concurrency design to build a real local key-value engine in **Java, TypeScript, Go, or Python**.
+
+### Core Architecture Requirements
+1. **O(1) Core Operations:** \`SET key value [EX seconds]\`, \`GET key\`, \`DEL key\`, \`TTL key\`.
+2. **Bounded Memory with LRU Eviction:** Configurable \`maxKeys\` capacity evicting the least-recently-used key in O(1) when full.
+3. **Dual Expiration Strategy:** Lazy expiration on \`GET\` plus a periodic active background sweep (sampling expired keys like Redis).
+4. **Durability (WAL / Snapshot):** Append mutations to an Append-Only File (AOF/WAL) and replay on startup so committed keys survive restarts.
+5. **Thread Safety & Tests:** Protect shared state cleanly and include an automated test suite verifying eviction, expiry, and crash recovery.`,
+    checklist: [
+      "Implement O(1) GET / SET / DEL with HashMap + Doubly Linked List LRU eviction",
+      "Support per-key TTL with both lazy expiry on read and active background cleanup",
+      "Persist mutations to a Write-Ahead Log (AOF) and replay cleanly on restart",
+      "Add thread-safety (locks/mutex) and a concurrent read/write stress test",
+      "Push to a public GitHub repo with architecture README and benchmarks",
+    ],
+    problemSlug: null,
+    referenceMd:
+      "Real Redis uses a single-threaded event loop (eliminating lock contention), probabilistic 20-key active TTL sampling every 100ms, copy-on-write `fork()` RDB snapshots, and AOF log compaction (`BGREWRITEAOF`).",
+    orderIndex: 5,
+  },
+  {
+    slug: "capstone-url-shortener-prod",
+    kind: "capstone",
+    track: "hld",
+    linkedPatternSlug: "c1-url-shortener",
+    title: "Capstone: Production URL Shortener (Free-Tier Stack)",
+    description:
+      "Build and deploy an end-to-end URL shortener with Base62 key generation, Redis cache-aside + negative caching, rate limiting, and async click analytics.",
+    specMd: `### Capstone Specification (HLD Track)
+Take **C1 (URL Shortener)** and **C2 (Rate Limiter)** from whiteboard to live production using **100% free tiers** (e.g., Next.js/Vercel + Render/Railway + Turso/Neon Postgres + Upstash Redis).
+
+### Core Architecture Requirements
+1. **Collision-Free Short Codes:** Base62-encoded numeric IDs (range allocator or Snowflake) — zero collision retries.
+2. **Sub-20ms Redirect Path:** Check Redis cache first, fall back to DB, and apply short-TTL negative caching (\`__404__\`) to stop 404 bot storms.
+3. **Abuse Protection:** Enforce per-IP sliding-window or token-bucket rate limiting on \`POST /api/shorten\` returning HTTP \`429\` + \`Retry-After\`.
+4. **Decoupled Click Analytics:** Record click counts asynchronously without blocking the \`302\` redirect response.
+5. **Observability & Docs:** Include a Mermaid architecture diagram, load-test numbers (k6 / autocannon), and trade-off notes in your \`README.md\`.`,
+    checklist: [
+      "Implement collision-free Base62 short code generation + custom alias support",
+      "Add Redis cache-aside with negative caching for 404 protection",
+      "Enforce per-IP rate limiting on link creation with HTTP 429 headers",
+      "Decouple click analytics from the redirect critical path",
+      "Deploy on free tiers and publish README with architecture diagram + load test results",
+    ],
+    problemSlug: null,
+    referenceMd:
+      "At global scale, add an in-process L1 LRU cache (30s TTL) for viral hot keys, shard the primary URL table by `HASH(short_code)`, and stream click events through Kafka into ClickHouse rollups.",
+    orderIndex: 6,
+  },
+  {
+    slug: "capstone-realtime-chat",
+    kind: "capstone",
+    track: "hld",
+    linkedPatternSlug: "c4-chat-system",
+    title: "Capstone: Real-Time Chat with WebSockets & Presence",
+    description:
+      "Build a multi-room real-time chat app with persistent WebSockets, Redis Pub/Sub fan-out, cursor-paginated message history, and heartbeat presence.",
+    specMd: `### Capstone Specification (HLD Track)
+Bring **C4 (Real-Time Chat)** to life as a working full-stack application supporting multiple rooms, live online presence, and reconnect sync.
+
+### Core Architecture Requirements
+1. **Persistent WebSocket Server:** Authenticate connections, join/leave rooms, and broadcast messages in real time.
+2. **Horizontal Scaling via Redis Pub/Sub:** Route messages across multiple server instances using Redis Pub/Sub instead of in-memory room maps alone.
+3. **Ordered Durable History:** Persist messages with monotonic/Snowflake IDs and load older history with **cursor pagination** (\`before_id\`), never \`OFFSET\`.
+4. **Heartbeat Presence & Reconnect Jitter:** Maintain online status via 30s heartbeats + 45s Redis TTL, and reconnect clients with exponential backoff + jitter.`,
+    checklist: [
+      "Build WebSocket server supporting 1-on-1 and multi-user chat rooms",
+      "Wire Redis Pub/Sub so two server instances can deliver messages across sockets",
+      "Persist ordered messages and implement cursor-based history pagination",
+      "Implement heartbeat presence with Redis TTL and client reconnect jitter",
+      "Publish public GitHub repo with setup instructions and architecture diagram",
+    ],
+    problemSlug: null,
+    referenceMd:
+      "Production messaging platforms (WhatsApp, Discord) isolate stateful WebSocket gateways from stateless message services, partition message history by `(channel_id, message_id DESC)` in ScyllaDB/Cassandra, and fall back to APNs/FCM push notifications for offline users.",
+    orderIndex: 7,
   },
 ];

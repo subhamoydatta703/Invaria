@@ -12,6 +12,12 @@
         "channel": "Hussein Nasser",
         "searchQuery": "ByteByteGo REST GraphQL gRPC WebSockets",
         "videoId": "qqRYkcta6IE"
+      },
+      {
+        "title": "Top 6 Most Popular API Architecture Styles (REST, gRPC, GraphQL, WebSockets)",
+        "channel": "ByteByteGo",
+        "searchQuery": "REST vs GraphQL vs gRPC vs WebSockets ByteByteGo",
+        "videoId": "4vLxWqE94l4"
       }
     ],
     "reading": [
@@ -96,6 +102,12 @@
         "channel": "Gaurav Sen",
         "searchQuery": "ByteByteGo caching strategies",
         "videoId": "U3RkDLtS7uY"
+      },
+      {
+        "title": "What Is A CDN? How Does It Work?",
+        "channel": "ByteByteGo",
+        "searchQuery": "What is a CDN Content Delivery Network ByteByteGo",
+        "videoId": "RI9np1LWzqw"
       }
     ],
     "reading": [
@@ -232,10 +244,16 @@
         "videoId": "YXkOdWBwqaA"
       },
       {
-        "title": "Design a Distributed Rate Limiter w/ a Ex-Meta Staff Engineer: System Design Breakdown",
-        "channel": "Hello Interview",
-        "searchQuery": "ByteByteGo rate limiter",
-        "videoId": "MIJFyUPG4Z4"
+        "title": "Circuit Breaker Pattern Explained: Timeouts, Retries and Fallbacks",
+        "channel": "System Design Lab",
+        "searchQuery": "Circuit Breaker Pattern Timeouts Retries",
+        "videoId": "rvKKj7JU92g"
+      },
+      {
+        "title": "Exponential Backoff and Jitter, Explained (AWS Retries)",
+        "channel": "Manoj Fernando",
+        "searchQuery": "Exponential Backoff and Jitter Explained",
+        "videoId": "igUE4q93DtY"
       }
     ],
     "reading": [
@@ -450,6 +468,383 @@
         "title": "AWS Firecracker — Lightweight MicroVMs for Serverless",
         "url": "https://firecracker-microvm.github.io/",
         "source": "AWS Open Source"
+      }
+    ]
+  },
+  "b1-oop-foundations": {
+    "videos": [
+      {
+        "videoId": "46T2wD3IuhM",
+        "title": "Java OOP Principles: Inheritance, Polymorphism, Encapsulation & Abstraction",
+        "channel": "Kunal Kushwaha",
+        "searchQuery": "Java OOPs concepts Encapsulation Abstraction Inheritance Polymorphism"
+      },
+      {
+        "videoId": "j84w5VM9GT8",
+        "title": "Basics of LLD | UML Diagram | Association vs Aggregation vs Composition",
+        "channel": "Keerti Purswani",
+        "searchQuery": "Association Aggregation Composition in Java LLD"
+      }
+    ],
+    "reading": [
+      {
+        "title": "Oracle Java Tutorials — Object-Oriented Programming Concepts",
+        "url": "https://docs.oracle.com/javase/tutorial/java/concepts/",
+        "source": "Oracle Docs"
+      },
+      {
+        "title": "Awesome Low-Level Design (GitHub)",
+        "url": "https://github.com/ashishps1/awesome-low-level-design",
+        "source": "GitHub"
+      }
+    ]
+  },
+  "b2-solid-principles": {
+    "videos": [
+      {
+        "videoId": "-UjjfzJ574w",
+        "title": "SOLID Principles in Java & Approach to Low-Level Design Interviews",
+        "channel": "Concept && Coding - by Shrayansh",
+        "searchQuery": "SOLID principles in Java Concept and Coding"
+      },
+      {
+        "videoId": "g2-hC8P_BKI",
+        "title": "SOLID Principles Full Course in Java | SRP, OCP, LSP, ISP, DIP Explained",
+        "channel": "The Curious Coder",
+        "searchQuery": "SOLID principles Java with code examples"
+      }
+    ],
+    "reading": [
+      {
+        "title": "DigitalOcean — SOLID Design Principles Explained",
+        "url": "https://www.digitalocean.com/community/conceptual-articles/s-o-l-i-d-the-first-five-principles-of-object-oriented-design",
+        "source": "DigitalOcean"
+      }
+    ]
+  },
+  "b3-creational-patterns": {
+    "videos": [
+      {
+        "videoId": "OuNOyFg942M",
+        "title": "All Creational Design Patterns | Singleton, Factory, Abstract Factory, Builder",
+        "channel": "Concept && Coding - by Shrayansh",
+        "searchQuery": "Creational design patterns Concept and Coding"
+      },
+      {
+        "videoId": "TKtxIHt2GsM",
+        "title": "Java Creational Design Patterns: Factory, Builder, Singleton & Prototype",
+        "channel": "Coding with Aman",
+        "searchQuery": "Factory Builder Singleton design patterns"
+      }
+    ],
+    "reading": [
+      {
+        "title": "Refactoring.Guru — Creational Design Patterns",
+        "url": "https://refactoring.guru/design-patterns/creational-patterns",
+        "source": "Refactoring.Guru"
+      }
+    ]
+  },
+  "b4-structural-patterns": {
+    "videos": [
+      {
+        "videoId": "WxGtmIBZszk",
+        "title": "All Structural Design Patterns | Decorator, Proxy, Adapter, Bridge, Facade",
+        "channel": "Concept && Coding - by Shrayansh",
+        "searchQuery": "Structural design patterns Concept and Coding"
+      },
+      {
+        "videoId": "sr8nMEII2r0",
+        "title": "Structural Design Patterns in Java | Adapter, Decorator, Proxy",
+        "channel": "The Curious Coder",
+        "searchQuery": "Adapter Decorator Proxy design patterns"
+      }
+    ],
+    "reading": [
+      {
+        "title": "Refactoring.Guru — Structural Design Patterns",
+        "url": "https://refactoring.guru/design-patterns/structural-patterns",
+        "source": "Refactoring.Guru"
+      }
+    ]
+  },
+  "b5-behavioral-patterns": {
+    "videos": [
+      {
+        "videoId": "DBDnUkTobaE",
+        "title": "All Behavioral Design Patterns | Strategy, Observer, State, Command",
+        "channel": "Concept && Coding - by Shrayansh",
+        "searchQuery": "Behavioral design patterns Concept and Coding"
+      },
+      {
+        "videoId": "-oLDJ2dbadA",
+        "title": "The Observer Pattern Explained and Implemented in Java",
+        "channel": "Geekific",
+        "searchQuery": "Observer pattern explained Java"
+      }
+    ],
+    "reading": [
+      {
+        "title": "Refactoring.Guru — Behavioral Design Patterns",
+        "url": "https://refactoring.guru/design-patterns/behavioral-patterns",
+        "source": "Refactoring.Guru"
+      }
+    ]
+  },
+  "b7-concurrency-basics": {
+    "videos": [
+      {
+        "videoId": "iwJt6hqWfTE",
+        "title": "Mutex vs Semaphore Explained | Concurrency in a Nutshell",
+        "channel": "Nutshell",
+        "searchQuery": "Mutex vs Semaphore concurrency"
+      },
+      {
+        "videoId": "UOr9kMCCa5g",
+        "title": "Java Concurrency Interview: Implement Producer Consumer Pattern",
+        "channel": "Defog Tech",
+        "searchQuery": "Producer Consumer Blocking Queue Java Concurrency"
+      },
+      {
+        "videoId": "ZUWs2U71vvk",
+        "title": "Thread Pools in Java | ThreadPoolExecutor Framework",
+        "channel": "Concept && Coding - by Shrayansh",
+        "searchQuery": "Java ThreadPoolExecutor Concept and Coding"
+      }
+    ],
+    "reading": [
+      {
+        "title": "Oracle Java Concurrency Tutorial",
+        "url": "https://docs.oracle.com/javase/tutorial/essential/concurrency/",
+        "source": "Oracle Docs"
+      }
+    ]
+  },
+  "c4-chat-system": {
+    "videos": [
+      {
+        "videoId": "vvhC64hQZMk",
+        "title": "WhatsApp System Design: Chat Messaging Systems for Interviews",
+        "channel": "Gaurav Sen",
+        "searchQuery": "Design WhatsApp Chat System Design"
+      },
+      {
+        "videoId": "okrR1KXNLtA",
+        "title": "FAANG System Design Interview: Design A Chat System (WhatsApp, Discord, Slack)",
+        "channel": "ByteByteGo",
+        "searchQuery": "Chat system design ByteByteGo"
+      }
+    ],
+    "reading": [
+      {
+        "title": "Hello Interview — Design WhatsApp",
+        "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/whatsapp",
+        "source": "Hello Interview"
+      },
+      {
+        "title": "Discord Engineering — How Discord Stores Trillions of Messages",
+        "url": "https://discord.com/blog/how-discord-stores-trillions-of-messages",
+        "source": "Discord Engineering"
+      }
+    ]
+  },
+  "c5-news-feed": {
+    "videos": [
+      {
+        "videoId": "Qj4-GruzyDU",
+        "title": "Design FB News Feed System Design Interview",
+        "channel": "Hello Interview",
+        "searchQuery": "Design News Feed System Design"
+      },
+      {
+        "videoId": "QmX2NPkJTKg",
+        "title": "Designing Instagram: System Design of News Feed",
+        "channel": "Gaurav Sen",
+        "searchQuery": "Design Instagram News Feed Gaurav Sen"
+      }
+    ],
+    "reading": [
+      {
+        "title": "Hello Interview — Design News Feed",
+        "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/fb-news-feed",
+        "source": "Hello Interview"
+      }
+    ]
+  },
+  "c6-video-streaming": {
+    "videos": [
+      {
+        "videoId": "IUrQ5_g3XKs",
+        "title": "System Design Interview: Design YouTube",
+        "channel": "Hello Interview",
+        "searchQuery": "Design YouTube System Design"
+      },
+      {
+        "videoId": "7AMRfNKwuYo",
+        "title": "How Does a Video Streaming Platform Work? (YouTube, Twitch)",
+        "channel": "ByteByteGo",
+        "searchQuery": "Video streaming platform HLS DASH ByteByteGo"
+      }
+    ],
+    "reading": [
+      {
+        "title": "Hello Interview — Design YouTube",
+        "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/youtube",
+        "source": "Hello Interview"
+      }
+    ]
+  },
+  "c7-ride-matching": {
+    "videos": [
+      {
+        "videoId": "lsKU38RKQSo",
+        "title": "Design Uber — System Design Interview Breakdown",
+        "channel": "Hello Interview",
+        "searchQuery": "Design Uber System Design"
+      },
+      {
+        "videoId": "M4lR_Va97cQ",
+        "title": "Design A Location Based Service (Quadtree, Geohash)",
+        "channel": "ByteByteGo",
+        "searchQuery": "Location based service geospatial ByteByteGo"
+      }
+    ],
+    "reading": [
+      {
+        "title": "Hello Interview — Design Uber",
+        "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/uber",
+        "source": "Hello Interview"
+      },
+      {
+        "title": "Uber Engineering — H3 Hexagonal Hierarchical Spatial Index",
+        "url": "https://www.uber.com/blog/h3/",
+        "source": "Uber Engineering"
+      }
+    ]
+  },
+  "c8-search-autocomplete": {
+    "videos": [
+      {
+        "videoId": "sX_fdTs3Nl8",
+        "title": "Design Search Autocomplete (Typeahead) System Design",
+        "channel": "Explore",
+        "searchQuery": "Design Search Autocomplete Typeahead"
+      },
+      {
+        "videoId": "MCKX3n4-UR4",
+        "title": "Typeahead Suggestion + Google Search Bar System Design",
+        "channel": "Jordan has no life",
+        "searchQuery": "Typeahead suggestion system design"
+      }
+    ],
+    "reading": [
+      {
+        "title": "System Design Primer — Design Typeahead Suggestion",
+        "url": "https://github.com/donnemartin/system-design-primer#design-a-search-autocomplete-system",
+        "source": "System Design Primer"
+      }
+    ]
+  },
+  "c9-distributed-kv": {
+    "videos": [
+      {
+        "videoId": "Ni9jol2HoxY",
+        "title": "System Design: Distributed Key-Value Store Explained (Dynamo, Cassandra)",
+        "channel": "Geekypad",
+        "searchQuery": "Distributed Key Value Store Dynamo Cassandra"
+      },
+      {
+        "videoId": "UF9Iqmg94tk",
+        "title": "Consistent Hashing | Algorithms You Should Know",
+        "channel": "ByteByteGo",
+        "searchQuery": "Consistent hashing ByteByteGo"
+      }
+    ],
+    "reading": [
+      {
+        "title": "Amazon Dynamo Paper (2007) — Highly Available Key-Value Store",
+        "url": "https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf",
+        "source": "AWS Paper"
+      }
+    ]
+  },
+  "c11-ticket-booking": {
+    "videos": [
+      {
+        "videoId": "fhdPyoO6aXI",
+        "title": "System Design Interview: Design Ticketmaster",
+        "channel": "Hello Interview",
+        "searchQuery": "Design Ticketmaster System Design"
+      },
+      {
+        "videoId": "Dgk5leIvzbk",
+        "title": "Design Ticketmaster: Waiting Rooms & Seat Locks",
+        "channel": "Coding County",
+        "searchQuery": "Ticketmaster seat locking distributed lock"
+      }
+    ],
+    "reading": [
+      {
+        "title": "Hello Interview — Design Ticketmaster",
+        "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/ticketmaster",
+        "source": "Hello Interview"
+      }
+    ]
+  },
+  "c12-task-scheduler": {
+    "videos": [
+      {
+        "videoId": "hLvB2haod5w",
+        "title": "Design Distributed Job Scheduler (Airflow, Temporal, Celery)",
+        "channel": "InterviewWithBunny",
+        "searchQuery": "Design Distributed Job Scheduler"
+      },
+      {
+        "videoId": "pzDwYHRzEnk",
+        "title": "Distributed Job Scheduler — System Design Interview",
+        "channel": "Jordan has no life",
+        "searchQuery": "Distributed Job Scheduler Jordan has no life"
+      }
+    ],
+    "reading": [
+      {
+        "title": "Hello Interview — Design a Distributed Job Scheduler",
+        "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/job-scheduler",
+        "source": "Hello Interview"
+      }
+    ]
+  },
+  "a13-microservices-api-gateway-storage": {
+    "videos": [
+      {
+        "videoId": "lTAcCNbJ7KE",
+        "title": "What Are Microservices Really All About? (And When Not To Use It)",
+        "channel": "ByteByteGo",
+        "searchQuery": "Monolith vs Microservices ByteByteGo"
+      },
+      {
+        "videoId": "6ULyxuHKxg8",
+        "title": "What is API Gateway?",
+        "channel": "ByteByteGo",
+        "searchQuery": "API Gateway System Design ByteByteGo"
+      },
+      {
+        "videoId": "sswLpKeAoxs",
+        "title": "Block vs Object vs File Storage | Cloud Storage Types Explained",
+        "channel": "Learn with Whiteboard",
+        "searchQuery": "Object Storage S3 vs Block Storage vs File Storage"
+      }
+    ],
+    "reading": [
+      {
+        "title": "Martin Fowler — Microservices Guide",
+        "url": "https://martinfowler.com/microservices/",
+        "source": "Martin Fowler"
+      },
+      {
+        "title": "Hello Interview — API Gateway Core Concept",
+        "url": "https://www.hellointerview.com/learn/system-design/core-concepts/api-gateway",
+        "source": "Hello Interview"
       }
     ]
   }

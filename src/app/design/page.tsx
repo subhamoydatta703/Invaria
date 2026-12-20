@@ -25,6 +25,7 @@ const MODULE_SYMPTOMS: Record<string, string[]> = {
   "a10-observability-and-security": ["p99 latency", "debugging prod", "API security"],
   "a11-storage-and-search-internals": ["write bottleneck", "slow search", "disk I/O"],
   "a12-locking-idempotency-transactions": ["race condition", "double booking", "duplicate payment"],
+  "a13-microservices-api-gateway-storage": ["microservices", "API gateway", "S3 object storage"],
 };
 
 export default async function SystemDesignHubPage() {
@@ -68,20 +69,31 @@ export default async function SystemDesignHubPage() {
     );
   }
 
-  const [{ userId }, fundamentalsRaw, hldRaw, lldRaw, projectsRaw] =
-    await Promise.all([
-      getAuthContext(),
-      getCachedDesignModules("fundamentals"),
-      getCachedDesignModules("hld"),
-      getCachedLldCurriculumSummary(),
-      getCachedProjects(),
-    ]);
+  const [
+    { userId },
+    fundamentalsRaw,
+    lldFoundationsRaw,
+    hldRaw,
+    lldRaw,
+    projectsRaw,
+  ] = await Promise.all([
+    getAuthContext(),
+    getCachedDesignModules("fundamentals"),
+    getCachedDesignModules("lld_foundations"),
+    getCachedDesignModules("hld"),
+    getCachedLldCurriculumSummary(),
+    getCachedProjects(),
+  ]);
   const activeUserId = userId ?? "local-dev-user";
 
   const lldProblemIds = lldRaw.flatMap((m) => m.problems.map((p) => p.id));
-  const lessonIds = fundamentalsRaw.flatMap((m) => m.lessons.map((l) => l.id));
+  const lessonIds = [
+    ...fundamentalsRaw.flatMap((m) => m.lessons.map((l) => l.id)),
+    ...lldFoundationsRaw.flatMap((m) => m.lessons.map((l) => l.id)),
+  ];
   const exerciseIds = [
     ...fundamentalsRaw.flatMap((m) => m.exercises.map((e) => e.id)),
+    ...lldFoundationsRaw.flatMap((m) => m.exercises.map((e) => e.id)),
     ...hldRaw.flatMap((m) => m.exercises.map((e) => e.id)),
   ];
   const projectSlugs = projectsRaw
@@ -159,6 +171,26 @@ export default async function SystemDesignHubPage() {
     };
   });
 
+  const lldFoundations = lldFoundationsRaw.map((m) => {
+    const lessonDone =
+      m.lessons.length > 0 &&
+      m.lessons.every((l) => completedLessons.has(l.id));
+    const exDone =
+      m.exercises.length > 0 &&
+      m.exercises.every((e) => passedExercises.has(e.id));
+    return {
+      id: m.id,
+      slug: m.slug,
+      code: m.code,
+      name: m.name,
+      description: m.description,
+      coreTradeoff: m.coreTradeoff,
+      symptoms: [],
+      completed: lessonDone && exDone,
+      started: lessonDone || exDone,
+    };
+  });
+
   const lldModules = lldRaw.map((m) => ({
     id: m.id,
     slug: m.slug,
@@ -218,13 +250,15 @@ export default async function SystemDesignHubPage() {
           System Design Curriculum
         </h1>
         <p className="mt-1 text-sm text-[#87888C]">
-          12 practical playbooks · 8 runnable LLD problems · 4 HLD case studies
-          with AI Interviewer · 4 Pattern Mini-Builds.
+          13 Fundamentals playbooks · 6 Java OOP/SOLID/Patterns/Concurrency
+          playbooks + 8 runnable LLD problems · 12 HLD case studies with AI
+          Interviewer · 7 Mini-Builds &amp; Capstones.
         </p>
       </div>
 
       <DesignCatalogClient
         fundamentals={fundamentals}
+        lldFoundations={lldFoundations}
         lldModules={lldModules}
         hldCaseStudies={hldCaseStudies}
         projects={projects}

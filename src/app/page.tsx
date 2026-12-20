@@ -15,7 +15,13 @@ import {
   SoloMasteryGauge,
 } from "@/components/dashboard/DashboardCharts";
 import { getAuthContext } from "@/lib/auth";
-import { getCachedCurriculumSummary } from "@/lib/curriculum-cache";
+import {
+  getCachedCurriculumSummary,
+  getCachedDesignModules,
+  getCachedLldCurriculumSummary,
+  getCachedProjects,
+} from "@/lib/curriculum-cache";
+import { isSystemDesignEnabled } from "@/lib/feature-flags";
 import { prisma } from "@/lib/prisma";
 import DashboardLoading from "./loading";
 
@@ -193,6 +199,97 @@ async function DashboardContent() {
   }));
 
   const topPatterns = patterns.slice(0, 6);
+
+  // Optional System Design Readiness metrics (shown only when feature flag is enabled)
+  const sdEnabled = isSystemDesignEnabled();
+  let sdSummary: {
+    fundamentalsDone: number;
+    fundamentalsTotal: number;
+    lldSolo: number;
+    lldTotal: number;
+    hldReviewed: number;
+    hldTotal: number;
+    projectsDone: number;
+    projectsTotal: number;
+  } | null = null;
+
+  if (sdEnabled) {
+    const [
+      fundMods,
+      lldFoundMods,
+      hldMods,
+      lldPats,
+      projList,
+      lessonProgs,
+      designSubs,
+      projSubs,
+    ] = await Promise.all([
+      getCachedDesignModules("fundamentals"),
+      getCachedDesignModules("lld_foundations"),
+      getCachedDesignModules("hld"),
+      getCachedLldCurriculumSummary(),
+      getCachedProjects(),
+      prisma.designLessonProgress.findMany({
+        where: { userId: activeUserId, completed: true },
+        select: { lessonId: true },
+      }),
+      prisma.designSubmission.findMany({
+        where: { userId: activeUserId },
+        select: { exerciseId: true, status: true, score: true },
+      }),
+      prisma.projectSubmission.findMany({
+        where: { userId: activeUserId },
+        select: { projectId: true, status: true },
+      }),
+    ]);
+
+    const doneLessonSet = new Set(lessonProgs.map((l) => l.lessonId));
+    const allPlaybooks = [...fundMods, ...lldFoundMods];
+    const fundamentalsDone = allPlaybooks.filter(
+      (m) =>
+        m.lessons.length > 0 && m.lessons.every((l) => doneLessonSet.has(l.id))
+    ).length;
+
+    const lldProbs = lldPats.flatMap((p) => p.problems);
+    const lldSolo = lldProbs.filter(
+      (p) => progressByProblemId.get(p.id)?.status === "solved_solo"
+    ).length;
+
+    const hldExIds = new Set(
+      hldMods.flatMap((m) => m.exercises.map((e) => e.id))
+    );
+    const reviewedHldSet = new Set(
+      designSubs
+        .filter(
+          (s) =>
+            hldExIds.has(s.exerciseId) &&
+            (s.status === "reviewed_solo" ||
+              s.status === "reviewed_assisted" ||
+              s.status === "submitted")
+        )
+        .map((s) => s.exerciseId)
+    );
+
+    const doneProjSet = new Set(
+      projSubs
+        .filter(
+          (s) =>
+            s.status === "completed_solo" || s.status === "completed_assisted"
+        )
+        .map((s) => s.projectId)
+    );
+
+    sdSummary = {
+      fundamentalsDone,
+      fundamentalsTotal: allPlaybooks.length,
+      lldSolo,
+      lldTotal: lldProbs.length,
+      hldReviewed: reviewedHldSet.size,
+      hldTotal: hldMods.length,
+      projectsDone: doneProjSet.size,
+      projectsTotal: projList.length,
+    };
+  }
 
   return (
     <main className="mx-auto max-w-[1400px] space-y-5 p-4 sm:p-6">
@@ -401,6 +498,65 @@ async function DashboardContent() {
           <ActivityHeatmap activities={activities} />
         </div>
       </section>
+
+      {/* System Design Readiness (visible when System Design track is enabled) */}
+      {sdSummary && (
+        <section className="rounded-2xl bg-[#21222D] p-5">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-semibold text-white">
+                System Design &amp; Projects Readiness
+              </h2>
+              <p className="text-xs text-[#87888C]">
+                Track progress across Fundamentals, OOP/LLD, HLD Case Studies,
+                and Capstones.
+              </p>
+            </div>
+            <Link
+              href="/design"
+              className="rounded-lg bg-[#A9DFD8]/15 px-3 py-1.5 text-xs font-semibold text-[#A9DFD8] transition hover:bg-[#A9DFD8]/25"
+            >
+              Open System Design →
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {[
+              {
+                label: "Playbooks (A1–A12, B1–B7)",
+                val: `${sdSummary.fundamentalsDone}/${sdSummary.fundamentalsTotal}`,
+                href: "/design",
+              },
+              {
+                label: "LLD Solo Verified",
+                val: `${sdSummary.lldSolo}/${sdSummary.lldTotal}`,
+                href: "/design",
+              },
+              {
+                label: "HLD Designs Submitted",
+                val: `${sdSummary.hldReviewed}/${sdSummary.hldTotal}`,
+                href: "/design",
+              },
+              {
+                label: "Mini-Builds & Capstones",
+                val: `${sdSummary.projectsDone}/${sdSummary.projectsTotal}`,
+                href: "/projects",
+              },
+            ].map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="rounded-xl border border-[#2C2D3A] bg-[#171821] p-3.5 transition hover:border-[#A9DFD8]/40"
+              >
+                <p className="text-[11px] text-[#87888C]">{item.label}</p>
+                <p className="mt-1 font-mono text-lg font-bold text-white tabular-nums">
+                  {item.val}
+                </p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Step 10 Verification Queue Banner */}
       {verificationQueue.length > 0 && (
