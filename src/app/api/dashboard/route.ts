@@ -22,6 +22,7 @@ export async function GET(req: Request) {
 
     const [patterns, activities, recentAttempts] = await Promise.all([
       prisma.pattern.findMany({
+        where: { track: "dsa" },
         orderBy: { orderIndex: "asc" },
         include: {
           problems: {

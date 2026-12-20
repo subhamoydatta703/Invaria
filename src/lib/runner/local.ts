@@ -128,6 +128,9 @@ export class LocalCodeRunner implements CodeRunner {
           )
         );
 
+        const javaSourceFiles = Object.keys(files).filter((f) =>
+          f.endsWith(".java")
+        );
         const compileTimeoutMs = Math.max(timeoutMs, 25_000);
         const compileRes = await runProcess(
           javacBin,
@@ -137,10 +140,7 @@ export class LocalCodeRunner implements CodeRunner {
             "-J-XX:MaxMetaspaceSize=96m",
             "-J-XX:TieredStopAtLevel=1",
             "-J-XX:+UseSerialGC",
-            "ListNode.java",
-            "TreeNode.java",
-            "Solution.java",
-            "Main.java",
+            ...javaSourceFiles,
           ],
           tempDir,
           compileTimeoutMs
@@ -263,7 +263,11 @@ export class LocalCodeRunner implements CodeRunner {
           label: tc.label || `Case ${idx + 1}`,
           isHidden: Boolean(tc.isHidden),
           passed,
-          inputDisplay: formatInputDisplay(tc.args, request.driverMeta),
+          inputDisplay: formatInputDisplay(
+            tc.args,
+            request.driverMeta,
+            tc.operations
+          ),
           expected: tc.expected,
           actual: row?.actual ?? null,
           stdout: row?.stdout?.trim() || undefined,

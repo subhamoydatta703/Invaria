@@ -71,7 +71,19 @@ function deepEqual(a: unknown, b: unknown): boolean {
   return false;
 }
 
-export function formatInputDisplay(args: unknown[], driverMeta: DriverMeta): string {
+export function formatInputDisplay(
+  args: unknown[],
+  driverMeta: DriverMeta,
+  operations?: string[]
+): string {
+  if (driverMeta.mode === "class_ops" && Array.isArray(operations)) {
+    return operations
+      .map((op, i) => {
+        const callArgs = Array.isArray(args[i]) ? (args[i] as unknown[]) : [];
+        return `${op}(${callArgs.map((a) => JSON.stringify(a)).join(", ")})`;
+      })
+      .join(" → ");
+  }
   return driverMeta.params
     .map((param, idx) => `${param.name} = ${JSON.stringify(args[idx])}`)
     .join(", ");

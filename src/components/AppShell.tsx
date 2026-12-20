@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { Show, UserButton } from "@clerk/nextjs";
 import {
   ArrowUpRight,
+  Blocks,
   Layers,
   LayoutDashboard,
   Moon,
@@ -16,12 +17,14 @@ import {
   SlidersHorizontal,
   Sun,
 } from "lucide-react";
+import { isSystemDesignEnabled } from "@/lib/feature-flags";
 import { InvariaLogo } from "./InvariaLogo";
 import { StudyDock } from "./StudyDock";
 
 const NAV_ITEMS = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/patterns", label: "Patterns", icon: Layers },
+  { href: "/design", label: "System Design", icon: Blocks },
   { href: "/problems/new", label: "Import", icon: PlusCircle },
   { href: "/settings", label: "Preferences", icon: SlidersHorizontal },
 ];
@@ -146,7 +149,22 @@ export function AppShell({
                 }`}
               >
                 <Icon className="h-4 w-4 shrink-0" />
-                {!collapsed && <span>{item.label}</span>}
+                {!collapsed && (
+                  <span className="flex flex-1 items-center justify-between gap-2">
+                    <span>{item.label}</span>
+                    {item.href === "/design" && !isSystemDesignEnabled() && (
+                      <span
+                        className={`rounded px-1.5 py-0.5 font-mono text-[9px] font-semibold uppercase ${
+                          active
+                            ? "bg-[#171821]/20 text-[#171821]"
+                            : "border border-[#2C2D3A] bg-[#21222D] text-[#A9DFD8]"
+                        }`}
+                      >
+                        Soon
+                      </span>
+                    )}
+                  </span>
+                )}
                 {active && collapsed && (
                   <span className="absolute top-2 right-0 bottom-2 w-1 rounded-l-full bg-[#A9DFD8]" />
                 )}

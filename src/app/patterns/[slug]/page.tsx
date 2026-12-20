@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, Compass, Lightbulb } from "lucide-react";
 import { PatternLadderClient } from "@/components/PatternLadderClient";
 import { PatternTemplateTabs } from "@/components/PatternTemplateTabs";
 import { getAuthContext } from "@/lib/auth";
 import { getCachedPatternDetail } from "@/lib/curriculum-cache";
+import { isSystemDesignEnabled } from "@/lib/feature-flags";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -29,6 +30,10 @@ export default async function PatternDetailPage({
     notFound();
   }
 
+  if (pattern.track === "lld" && !isSystemDesignEnabled()) {
+    redirect("/design");
+  }
+
   const statusByProblemId = new Map(
     progressRows.map((row) => [row.problemId, row.status])
   );
@@ -37,11 +42,11 @@ export default async function PatternDetailPage({
     <main className="mx-auto max-w-5xl space-y-6 px-4 py-8 sm:px-6">
       <div>
         <Link
-          href="/patterns"
+          href={pattern.track === "lld" ? "/design" : "/patterns"}
           className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-200"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Patterns
+          {pattern.track === "lld" ? "Back to System Design" : "Back to Patterns"}
         </Link>
 
         <div className="mt-3 flex flex-wrap items-center gap-2">

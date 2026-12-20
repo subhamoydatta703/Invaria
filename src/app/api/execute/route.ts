@@ -261,6 +261,7 @@ export async function POST(req: Request) {
 
     revalidatePath("/");
     revalidatePath("/patterns");
+    revalidatePath("/design");
     revalidatePath(`/patterns/${problem.pattern.slug}`);
     revalidatePath(`/problems/${problem.slug}`);
 

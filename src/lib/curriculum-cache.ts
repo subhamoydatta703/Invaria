@@ -6,10 +6,12 @@ export const CURRICULUM_CACHE_TAG = "curriculum";
 export const getCachedCurriculumSummary = unstable_cache(
   async () => {
     return prisma.pattern.findMany({
+      where: { track: "dsa" },
       orderBy: { orderIndex: "asc" },
       select: {
         id: true,
         slug: true,
+        track: true,
         name: true,
         category: true,
         description: true,
@@ -32,18 +34,55 @@ export const getCachedCurriculumSummary = unstable_cache(
       },
     });
   },
-  ["curriculum-summary-v1"],
+  ["curriculum-summary-v2"],
+  { revalidate: 300, tags: [CURRICULUM_CACHE_TAG] }
+);
+
+export const getCachedLldCurriculumSummary = unstable_cache(
+  async () => {
+    return prisma.pattern.findMany({
+      where: { track: "lld" },
+      orderBy: { orderIndex: "asc" },
+      select: {
+        id: true,
+        slug: true,
+        track: true,
+        name: true,
+        category: true,
+        description: true,
+        mentalModel: true,
+        orderIndex: true,
+        problems: {
+          orderBy: { orderInPattern: "asc" },
+          select: {
+            id: true,
+            slug: true,
+            title: true,
+            difficulty: true,
+            subPattern: true,
+            leetcodeNumber: true,
+            timeComplexity: true,
+            spaceComplexity: true,
+            orderInPattern: true,
+            twinProblemSlug: true,
+          },
+        },
+      },
+    });
+  },
+  ["lld-curriculum-summary-v1"],
   { revalidate: 300, tags: [CURRICULUM_CACHE_TAG] }
 );
 
 export const getCachedPatternList = unstable_cache(
   async () => {
     return prisma.pattern.findMany({
+      where: { track: "dsa" },
       orderBy: { orderIndex: "asc" },
       select: { slug: true, name: true },
     });
   },
-  ["pattern-list-v1"],
+  ["pattern-list-v2"],
   { revalidate: 300, tags: [CURRICULUM_CACHE_TAG] }
 );
 
@@ -54,6 +93,7 @@ export const getCachedPatternDetail = unstable_cache(
       select: {
         id: true,
         slug: true,
+        track: true,
         name: true,
         category: true,
         description: true,
@@ -80,6 +120,6 @@ export const getCachedPatternDetail = unstable_cache(
       },
     });
   },
-  ["pattern-detail-v1"],
+  ["pattern-detail-v2"],
   { revalidate: 300, tags: [CURRICULUM_CACHE_TAG] }
 );

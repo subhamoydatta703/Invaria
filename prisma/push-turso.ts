@@ -39,20 +39,43 @@ async function main() {
     .replace(/CREATE INDEX "/g, 'CREATE INDEX IF NOT EXISTS "');
 
   const client = createClient({ url: url!, authToken });
+
+  // Ensure incremental columns exist on already-created tables BEFORE running index DDL
+  const existingTablesRes = await client.execute(
+    `SELECT name FROM sqlite_master WHERE type='table';`
+  );
+  const existingTables = new Set(
+    existingTablesRes.rows.map((r) => String(r.name))
+  );
+
+  if (existingTables.has("Pattern")) {
+    const patternCols = await client.execute(`PRAGMA table_info("Pattern");`);
+    const hasTrack = patternCols.rows.some((row) => row.name === "track");
+    if (!hasTrack) {
+      console.log('Adding missing column "Pattern"."track"...');
+      await client.execute(
+        `ALTER TABLE "Pattern" ADD COLUMN "track" TEXT NOT NULL DEFAULT 'dsa';`
+      );
+    }
+  }
+
+  if (existingTables.has("ProblemProgress")) {
+    const progressCols = await client.execute(
+      `PRAGMA table_info("ProblemProgress");`
+    );
+    const hasCustomVideoUrl = progressCols.rows.some(
+      (row) => row.name === "customVideoUrl"
+    );
+    if (!hasCustomVideoUrl) {
+      console.log('Adding missing column "ProblemProgress"."customVideoUrl"...');
+      await client.execute(
+        `ALTER TABLE "ProblemProgress" ADD COLUMN "customVideoUrl" TEXT;`
+      );
+    }
+  }
+
   console.log("Applying schema & indexes to Turso...");
   await client.executeMultiple(idempotentSql);
-
-  // Ensure incremental columns exist on already-created tables
-  const progressCols = await client.execute(`PRAGMA table_info("ProblemProgress");`);
-  const hasCustomVideoUrl = progressCols.rows.some(
-    (row) => row.name === "customVideoUrl"
-  );
-  if (!hasCustomVideoUrl) {
-    console.log('Adding missing column "ProblemProgress"."customVideoUrl"...');
-    await client.execute(
-      `ALTER TABLE "ProblemProgress" ADD COLUMN "customVideoUrl" TEXT;`
-    );
-  }
 
   client.close();
   console.log("Turso schema & indexes are now in sync!");

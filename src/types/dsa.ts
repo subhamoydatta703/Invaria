@@ -53,18 +53,31 @@ export interface DriverParam {
   type: DriverParamType;
 }
 
+export type DriverMode = "function" | "class_ops";
+
+export interface DriverMethodSpec {
+  pythonName?: string;
+  params: DriverParamType[];
+  returnType: DriverParamType | "void";
+}
+
 export interface DriverMeta {
+  mode?: DriverMode; // default "function"
   functionName: string;
   pythonFunctionName?: string;
   params: DriverParam[];
   returnType: DriverParamType;
   compareMode?: ResultComparisonMode;
+  className?: string;
+  constructorParams?: DriverParamType[];
+  methods?: Record<string, DriverMethodSpec>;
 }
 
 export interface TestCase {
   id: string;
   args: unknown[];
   expected: unknown;
+  operations?: string[];
   isHidden?: boolean;
   label?: string;
 }
