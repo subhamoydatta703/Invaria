@@ -7,6 +7,7 @@ import {
 } from "@/lib/curriculum-cache";
 import { isSystemDesignEnabled } from "@/lib/feature-flags";
 import { prisma } from "@/lib/prisma";
+import { scheduleServerRunnerWarmup } from "@/lib/runner/warmup-worker";
 import type {
   AdjacentProblemLink,
   ExampleItem,
@@ -23,6 +24,7 @@ export default async function ProblemPage({
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  scheduleServerRunnerWarmup();
   const [{ slug }, { userId }] = await Promise.all([params, getAuthContext()]);
   const activeUserId = userId ?? "local-dev-user";
 
