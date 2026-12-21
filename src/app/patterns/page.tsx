@@ -5,6 +5,7 @@ import { getAuthContext } from "@/lib/auth";
 import { getCachedCurriculumSummary } from "@/lib/curriculum-cache";
 import { DSA_FOUNDATION_MODULES } from "@/lib/dsa-foundations";
 import { prisma } from "@/lib/prisma";
+import { scheduleServerRunnerWarmup } from "@/lib/runner/warmup-worker";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +14,7 @@ export default async function PatternsIndexPage({
 }: {
   searchParams: Promise<{ q?: string }>;
 }) {
+  scheduleServerRunnerWarmup();
   const [{ userId }, sp] = await Promise.all([getAuthContext(), searchParams]);
   const activeUserId = userId ?? "local-dev-user";
 

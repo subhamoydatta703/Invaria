@@ -69,57 +69,74 @@ export function AppShell({
     }
   }, [isWorkspacePage]);
 
-  // Proactively wake up the remote Render Docker code runner as soon as the user
-  // opens Invaria (including /sign-in), immediately upon completing authentication,
+  // Proactively wake up the remote Docker code runner as soon as the user opens
+  // Invaria (including /sign-in), immediately upon completing authentication,
   // when returning to the tab, and keep it warm while active (Render sleeps after ~15m).
+  // Runs a bounded 2-minute wake loop so cold boots always finish without giving up early.
   const wasAuthPageRef = useRef(isAuthPage);
-  const warmupBusyRef = useRef(false);
+  const wakeLoopActiveRef = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
-    let followUpTimer: number | null = null;
+    let retryTimer: number | null = null;
 
-    const triggerWarmup = async (allowFollowUp: boolean) => {
-      if (cancelled || warmupBusyRef.current) return;
+    const clearRetry = () => {
+      if (retryTimer !== null) {
+        window.clearTimeout(retryTimer);
+        retryTimer = null;
+      }
+    };
+
+    const runBoundedWakeLoop = async (deadlineMs: number) => {
+      if (cancelled || wakeLoopActiveRef.current) return;
       if (document.visibilityState !== "visible") return;
-      warmupBusyRef.current = true;
+      wakeLoopActiveRef.current = true;
+      let warmed = false;
       try {
         const res = await fetch("/api/runner/warmup", {
           method: "POST",
           cache: "no-store",
         });
-        if (!res.ok) return;
-        const data = (await res.json()) as { warmed?: boolean };
-        // If Render needed >48s to finish cold booting, trigger one follow-up wakeup
-        if (allowFollowUp && !cancelled && data.warmed === false) {
-          followUpTimer = window.setTimeout(() => {
-            void triggerWarmup(false);
-          }, 3_000);
+        if (res.ok) {
+          const data = (await res.json()) as { warmed?: boolean };
+          warmed = data.warmed === true;
         }
       } catch {
-        // Silent background warmup — never disturb UI
+        // Silent background warmup — retry within the 2-minute wake window
       } finally {
-        warmupBusyRef.current = false;
+        wakeLoopActiveRef.current = false;
+      }
+
+      if (!warmed && !cancelled && Date.now() < deadlineMs) {
+        clearRetry();
+        retryTimer = window.setTimeout(() => {
+          void runBoundedWakeLoop(deadlineMs);
+        }, 3_000);
       }
     };
 
-    void triggerWarmup(true);
+    const startWakeWindow = () => {
+      clearRetry();
+      void runBoundedWakeLoop(Date.now() + 120_000);
+    };
+
+    startWakeWindow();
 
     const intervalId = window.setInterval(() => {
-      void triggerWarmup(false);
+      void runBoundedWakeLoop(Date.now() + 45_000);
     }, 6 * 60_000);
 
     const onVisibility = () => {
       if (document.visibilityState === "visible") {
-        void triggerWarmup(true);
+        startWakeWindow();
       }
     };
     document.addEventListener("visibilitychange", onVisibility);
 
     return () => {
       cancelled = true;
+      clearRetry();
       window.clearInterval(intervalId);
-      if (followUpTimer !== null) window.clearTimeout(followUpTimer);
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, []);

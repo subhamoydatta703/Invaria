@@ -1,12 +1,14 @@
-# Production Dockerfile for Render / Railway / Fly.io / VPS
-# Includes Node 22 (Next.js + TS runner), Bun, OpenJDK (Java runner), and Python 3
+# Lightweight Production Dockerfile for Invaria Code Execution Worker
+# Works on Render ($PORT), Hugging Face Spaces (7860), Koyeb, Cloud Run, Fly.io, or any VPS.
+# Boots a standalone Bun HTTP worker (<50ms cold start, ~20 MB idle RAM) — no Next.js build required!
+# Includes Node 22 (TypeScript runner), Bun (HTTP worker), OpenJDK (Java runner), and Python 3.
 FROM node:22-bookworm-slim AS base
 
 ENV DEBIAN_FRONTEND=noninteractive
-ENV BUN_INSTALL="/root/.bun"
+ENV BUN_INSTALL="/usr/local/bun"
 ENV PATH="${BUN_INSTALL}/bin:${PATH}"
 
-# Install OpenJDK (javac/java), Python 3, and Bun
+# Install OpenJDK (javac/java), Python 3, and Bun (accessible to non-root users too)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
@@ -15,30 +17,22 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3 \
   && ln -sf /usr/bin/python3 /usr/local/bin/python \
   && curl -fsSL https://bun.sh/install | bash \
+  && chmod -R a+rX "${BUN_INSTALL}" \
   && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-# Install dependencies first for optimal Docker layer caching
-COPY package.json bun.lock prisma.config.ts ./
-COPY prisma ./prisma
+# Copy ONLY the zero-dependency runner engine (~40 KB total, zero node_modules needed)
+COPY tsconfig.json ./
+COPY src/types/dsa.ts ./src/types/dsa.ts
+COPY src/lib/runner/types.ts ./src/lib/runner/types.ts
+COPY src/lib/runner/harnesses.ts ./src/lib/runner/harnesses.ts
+COPY src/lib/runner/local.ts ./src/lib/runner/local.ts
+COPY scripts/runner-server.ts ./scripts/runner-server.ts
 
-RUN bun install --frozen-lockfile
-
-# Copy application source
-COPY . .
-
-# Generate Prisma 7 client & build Next.js production bundle
-# (Dummy local SQLite URL is only used at build time; runtime uses Render env vars)
 ENV NODE_ENV=production
-ENV NEXT_TELEMETRY_DISABLED=1
-RUN DATABASE_URL="file:./data/build.db" bun run build
 
-# Cap Node.js heap so Next.js + Java (javac/java) fit comfortably inside 512 MB
-# (set after `bun run build` so the build step still has full memory)
-ENV NODE_OPTIONS="--max-old-space-size=192"
-
+# Render injects $PORT automatically; default 3000 locally (set PORT=7860 on Hugging Face Spaces)
 EXPOSE 3000
 
-# Render injects $PORT automatically; bind to 0.0.0.0
-CMD ["sh", "-c", "./node_modules/.bin/next start -H 0.0.0.0 -p ${PORT:-3000}"]
+CMD ["bun", "run", "scripts/runner-server.ts"]

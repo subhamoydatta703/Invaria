@@ -24,6 +24,7 @@ import {
 } from "@/lib/curriculum-cache";
 import { isSystemDesignEnabled } from "@/lib/feature-flags";
 import { prisma } from "@/lib/prisma";
+import { scheduleServerRunnerWarmup } from "@/lib/runner/warmup-worker";
 import DashboardLoading from "./loading";
 
 export const dynamic = "force-dynamic";
@@ -55,6 +56,7 @@ const ROW_ACCENTS = [
 ];
 
 export default function DashboardPage() {
+  scheduleServerRunnerWarmup();
   return (
     <Suspense fallback={<DashboardLoading />}>
       <DashboardContent />
