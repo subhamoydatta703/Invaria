@@ -76,7 +76,7 @@ async function readJsonBody(req: Request): Promise<unknown> {
 const server = Bun.serve({
   hostname: HOST,
   port: PORT,
-  async fetch(req) {
+  async fetch(req: Request) {
     const method = req.method.toUpperCase();
     const url = new URL(req.url);
     const pathname = url.pathname;
