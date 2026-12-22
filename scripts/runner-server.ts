@@ -1,5 +1,4 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import http from "node:http";
 import { LocalCodeRunner } from "../src/lib/runner/local";
 import type { DriverMeta, Language, TestCase } from "../src/types/dsa";
 
@@ -46,163 +45,143 @@ function verifyRunnerSecret(provided: string | null, expected: string): boolean 
   return timingSafeEqual(a, b);
 }
 
-function sendJson(
-  res: http.ServerResponse,
-  status: number,
-  payload: unknown
-): void {
-  const body = JSON.stringify(payload);
-  res.writeHead(status, {
-    "Content-Type": "application/json; charset=utf-8",
-    "Cache-Control": "no-store",
-    "Content-Length": Buffer.byteLength(body),
-  });
-  res.end(body);
-}
-
-function readJsonBody(req: http.IncomingMessage): Promise<unknown> {
-  return new Promise((resolve, reject) => {
-    const chunks: Buffer[] = [];
-    let size = 0;
-    let settled = false;
-
-    req.on("data", (chunk: Buffer) => {
-      if (settled) return;
-      size += chunk.length;
-      if (size > MAX_BODY_BYTES) {
-        settled = true;
-        reject(new Error("BODY_TOO_LARGE"));
-        req.destroy();
-        return;
-      }
-      chunks.push(chunk);
-    });
-
-    req.on("end", () => {
-      if (settled) return;
-      settled = true;
-      try {
-        const text = Buffer.concat(chunks).toString("utf8");
-        resolve(text ? JSON.parse(text) : {});
-      } catch {
-        reject(new Error("INVALID_JSON"));
-      }
-    });
-
-    req.on("error", (err) => {
-      if (settled) return;
-      settled = true;
-      reject(err);
-    });
+function jsonResponse(status: number, payload: unknown): Response {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+    },
   });
 }
 
-const server = http.createServer(async (req, res) => {
-  const method = (req.method || "GET").toUpperCase();
-  const url = new URL(req.url || "/", `http://localhost:${PORT}`);
-  const pathname = url.pathname;
-
-  // Lightweight health / warmup endpoint (zero DB, zero auth, <1ms response)
-  if (
-    method === "GET" &&
-    (pathname === "/" ||
-      pathname === "/health" ||
-      pathname === "/api/system/status")
-  ) {
-    sendJson(res, 200, { ok: true, mode: "standalone-runner" });
-    return;
+async function readJsonBody(req: Request): Promise<unknown> {
+  const contentLength = Number(req.headers.get("content-length") || "0");
+  if (contentLength > MAX_BODY_BYTES) {
+    throw new Error("BODY_TOO_LARGE");
   }
 
-  // Protected server-to-server code execution endpoint
-  if (method === "POST" && pathname === "/api/runner/execute") {
-    const expectedSecret = process.env.REMOTE_RUNNER_SECRET?.trim();
-    if (!expectedSecret) {
-      sendJson(res, 503, { error: "Remote runner endpoint is not enabled." });
-      return;
-    }
+  const text = await req.text();
+  if (Buffer.byteLength(text, "utf8") > MAX_BODY_BYTES) {
+    throw new Error("BODY_TOO_LARGE");
+  }
 
-    const rawHeader = req.headers["x-runner-secret"];
-    const providedSecret = Array.isArray(rawHeader)
-      ? rawHeader[0] ?? null
-      : rawHeader ?? null;
+  try {
+    return text ? JSON.parse(text) : {};
+  } catch {
+    throw new Error("INVALID_JSON");
+  }
+}
 
-    if (!verifyRunnerSecret(providedSecret, expectedSecret)) {
-      sendJson(res, 401, { error: "Unauthorized" });
-      return;
-    }
+const server = Bun.serve({
+  hostname: HOST,
+  port: PORT,
+  async fetch(req) {
+    const method = req.method.toUpperCase();
+    const url = new URL(req.url);
+    const pathname = url.pathname;
 
-    try {
-      const body = (await readJsonBody(req)) as {
-        language?: Language;
-        code?: string;
-        testCases?: TestCase[];
-        driverMeta?: DriverMeta;
-        timeoutMs?: number;
-      };
-
-      const { language, code, testCases, driverMeta, timeoutMs } = body;
-
-      if (
-        !language ||
-        !["java", "typescript", "python"].includes(language) ||
-        typeof code !== "string" ||
-        !Array.isArray(testCases) ||
-        !driverMeta
-      ) {
-        sendJson(res, 400, { error: "Invalid execution payload." });
-        return;
-      }
-
-      if (code.length > 100_000 || testCases.length > 100) {
-        sendJson(res, 413, { error: "Execution payload exceeds size limits." });
-        return;
-      }
-
-      const result = await withExecutionLock(() =>
-        runner.execute({
-          language,
-          code,
-          testCases,
-          driverMeta,
-          timeoutMs:
-            typeof timeoutMs === "number"
-              ? Math.min(Math.max(timeoutMs, 1000), 15_000)
-              : undefined,
-        })
-      );
-
-      sendJson(res, 200, result);
-    } catch (err) {
-      if (err instanceof Error && err.message === "BODY_TOO_LARGE") {
-        sendJson(res, 413, { error: "Execution payload exceeds size limits." });
-        return;
-      }
-      if (err instanceof Error && err.message === "INVALID_JSON") {
-        sendJson(res, 400, { error: "Invalid JSON payload." });
-        return;
-      }
-      if (err instanceof Error && err.message === "RUNNER_BUSY") {
-        sendJson(res, 429, {
-          error: "Code runner is busy — please try again in a few seconds.",
+    // Lightweight health / warmup endpoint (zero DB, zero auth, <1ms response)
+    if (
+      (method === "GET" || method === "HEAD") &&
+      (pathname === "/" ||
+        pathname === "/health" ||
+        pathname === "/api/system/status")
+    ) {
+      if (method === "HEAD") {
+        return new Response(null, {
+          status: 200,
+          headers: { "Cache-Control": "no-store" },
         });
-        return;
       }
-      console.error("Standalone runner execution error:", err);
-      sendJson(res, 500, { error: "Code execution failed." });
+      return jsonResponse(200, { ok: true, mode: "standalone-runner" });
     }
-    return;
-  }
 
-  sendJson(res, 404, { error: "Not found" });
+    // Protected server-to-server code execution endpoint
+    if (method === "POST" && pathname === "/api/runner/execute") {
+      const expectedSecret = process.env.REMOTE_RUNNER_SECRET?.trim();
+      if (!expectedSecret) {
+        return jsonResponse(503, {
+          error: "Remote runner endpoint is not enabled.",
+        });
+      }
+
+      const providedSecret = req.headers.get("x-runner-secret");
+      if (!verifyRunnerSecret(providedSecret, expectedSecret)) {
+        return jsonResponse(401, { error: "Unauthorized" });
+      }
+
+      try {
+        const body = (await readJsonBody(req)) as {
+          language?: Language;
+          code?: string;
+          testCases?: TestCase[];
+          driverMeta?: DriverMeta;
+          timeoutMs?: number;
+        };
+
+        const { language, code, testCases, driverMeta, timeoutMs } = body;
+
+        if (
+          !language ||
+          !["java", "typescript", "python"].includes(language) ||
+          typeof code !== "string" ||
+          !Array.isArray(testCases) ||
+          !driverMeta
+        ) {
+          return jsonResponse(400, { error: "Invalid execution payload." });
+        }
+
+        if (code.length > 100_000 || testCases.length > 100) {
+          return jsonResponse(413, {
+            error: "Execution payload exceeds size limits.",
+          });
+        }
+
+        const result = await withExecutionLock(() =>
+          runner.execute({
+            language,
+            code,
+            testCases,
+            driverMeta,
+            timeoutMs:
+              typeof timeoutMs === "number"
+                ? Math.min(Math.max(timeoutMs, 1000), 15_000)
+                : undefined,
+          })
+        );
+
+        return jsonResponse(200, result);
+      } catch (err) {
+        if (err instanceof Error && err.message === "BODY_TOO_LARGE") {
+          return jsonResponse(413, {
+            error: "Execution payload exceeds size limits.",
+          });
+        }
+        if (err instanceof Error && err.message === "INVALID_JSON") {
+          return jsonResponse(400, { error: "Invalid JSON payload." });
+        }
+        if (err instanceof Error && err.message === "RUNNER_BUSY") {
+          return jsonResponse(429, {
+            error: "Code runner is busy — please try again in a few seconds.",
+          });
+        }
+        console.error("Standalone runner execution error:", err);
+        return jsonResponse(500, { error: "Code execution failed." });
+      }
+    }
+
+    return jsonResponse(404, { error: "Not found" });
+  },
 });
 
-server.listen(PORT, HOST, () => {
-  console.log(`Invaria standalone code runner listening on ${HOST}:${PORT}`);
-});
+console.log(
+  `Invaria standalone code runner listening on http://${server.hostname}:${server.port}`
+);
 
 const shutdown = () => {
-  server.close(() => process.exit(0));
-  setTimeout(() => process.exit(0), 5_000).unref();
+  server.stop();
+  process.exit(0);
 };
 
 process.on("SIGTERM", shutdown);
