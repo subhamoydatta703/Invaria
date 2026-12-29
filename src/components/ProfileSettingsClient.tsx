@@ -141,6 +141,11 @@ export function ProfileSettingsClient({
         setError(data.error || "Could not save profile.");
         return;
       }
+      const avatarOrNameChanged =
+        avatarUrl !== (savedProfile?.avatarUrl ?? accountImageUrl) ||
+        displayName.trim() !==
+          (savedProfile?.displayName ?? accountDisplayName).trim();
+
       setSavedProfile(data.profile);
       setUsername(data.profile.username);
       if (typeof data.usernameChanges === "number") {
@@ -149,7 +154,11 @@ export function ProfileSettingsClient({
       setDisplayName(data.profile.displayName);
       setAvatarUrl(data.profile.avatarUrl);
       setSavedNotice(true);
-      window.setTimeout(() => setSavedNotice(false), 2500);
+      if (avatarOrNameChanged) {
+        window.setTimeout(() => window.location.reload(), 400);
+      } else {
+        window.setTimeout(() => setSavedNotice(false), 2500);
+      }
     } catch {
       setError("Network error while saving profile.");
     } finally {
@@ -167,7 +176,7 @@ export function ProfileSettingsClient({
           <p className="mt-0.5 text-xs text-[#87888C]">
             Pick a username to get your shareable{" "}
             <span className="font-mono text-[#A9DFD8]">
-              /invaria/profile/username
+              /profile/username
             </span>{" "}
             link. Anyone with the link can view your verified mastery stats —
             never your email, code, or private notes.
@@ -178,7 +187,7 @@ export function ProfileSettingsClient({
           <div className="flex flex-wrap items-center gap-2">
             <CopyProfileLinkButton username={savedProfile.username} compact />
             <Link
-              href={`/invaria/profile/${savedProfile.username}`}
+              href={`/profile/${savedProfile.username}`}
               className="inline-flex items-center gap-1.5 rounded-xl border border-[#2C2D3A] bg-[#171821] px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#A9DFD8]/45 hover:text-white"
             >
               Open Public Profile
@@ -261,7 +270,7 @@ export function ProfileSettingsClient({
               }`}
             >
               <span className="shrink-0 border-r border-[#2C2D3A] px-2.5 py-2 font-mono text-[11px] text-[#87888C]">
-                /invaria/profile/
+                /profile/
               </span>
               <input
                 id="profile-username"

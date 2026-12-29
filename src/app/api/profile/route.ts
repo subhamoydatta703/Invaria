@@ -1,8 +1,10 @@
+import { clerkClient } from "@clerk/nextjs/server";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import {
   getAuthenticatedAccountMeta,
   getAuthenticatedUserId,
+  isClerkConfigured,
 } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import {
@@ -87,7 +89,12 @@ export async function PUT(req: Request) {
     const [previous, taken, accountMeta] = await Promise.all([
       prisma.userProfile.findUnique({
         where: { userId },
-        select: { username: true, usernameChanges: true },
+        select: {
+          username: true,
+          usernameChanges: true,
+          displayName: true,
+          avatarUrl: true,
+        },
       }),
       prisma.userProfile.findUnique({
         where: { username: userCheck.username },
@@ -125,6 +132,52 @@ export async function PUT(req: Request) {
       : previous?.usernameChanges ?? 0;
 
     const displayName = rawDisplayName || accountMeta?.displayName || "";
+    let finalAvatarUrl = avatarCheck.value;
+
+    // Sync custom photo & display name to Clerk so the top-right UserButton badge matches
+    if (isClerkConfigured()) {
+      try {
+        const clerk = await clerkClient();
+        const avatarChanged = finalAvatarUrl !== (previous?.avatarUrl ?? "");
+
+        if (avatarChanged) {
+          if (finalAvatarUrl.startsWith("data:image/")) {
+            const match = finalAvatarUrl.match(
+              /^data:(image\/(?:png|jpeg|jpg|webp));base64,(.+)$/
+            );
+            if (match) {
+              const mime = match[1] === "image/jpg" ? "image/jpeg" : match[1];
+              const ext =
+                mime === "image/png"
+                  ? "png"
+                  : mime === "image/webp"
+                    ? "webp"
+                    : "jpg";
+              const bytes = Buffer.from(match[2], "base64");
+              const file = new File([bytes], `avatar.${ext}`, { type: mime });
+              const updatedUser = await clerk.users.updateUserProfileImage(
+                userId,
+                { file }
+              );
+              if (updatedUser?.imageUrl) {
+                finalAvatarUrl = updatedUser.imageUrl;
+              }
+            }
+          } else if (finalAvatarUrl === "") {
+            await clerk.users.deleteUserProfileImage(userId);
+          }
+        }
+
+        if (displayName && displayName !== (previous?.displayName ?? "")) {
+          const parts = displayName.split(/\s+/).filter(Boolean);
+          const firstName = parts[0] ?? displayName;
+          const lastName = parts.slice(1).join(" ");
+          await clerk.users.updateUser(userId, { firstName, lastName });
+        }
+      } catch (clerkErr) {
+        console.error("Non-fatal Clerk profile sync error:", clerkErr);
+      }
+    }
 
     // Overwriting `username` on the user's unique UserProfile row removes the old
     // username from Turso immediately and frees it for other users.
@@ -134,7 +187,7 @@ export async function PUT(req: Request) {
         username: userCheck.username,
         usernameChanges: nextUsernameChanges,
         displayName,
-        avatarUrl: avatarCheck.value,
+        avatarUrl: finalAvatarUrl,
         headline: "",
         bio,
         githubUrl: "",
@@ -147,7 +200,7 @@ export async function PUT(req: Request) {
         username: userCheck.username,
         usernameChanges: 0,
         displayName,
-        avatarUrl: avatarCheck.value,
+        avatarUrl: finalAvatarUrl,
         headline: "",
         bio,
         githubUrl: "",
@@ -166,9 +219,9 @@ export async function PUT(req: Request) {
     });
 
     if (previous?.username && previous.username !== saved.username) {
-      revalidatePath(`/invaria/profile/${previous.username}`);
+      revalidatePath(`/profile/${previous.username}`);
     }
-    revalidatePath(`/invaria/profile/${saved.username}`);
+    revalidatePath(`/profile/${saved.username}`);
     revalidatePath("/profile");
 
     return NextResponse.json({

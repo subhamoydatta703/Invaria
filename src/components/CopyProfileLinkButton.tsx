@@ -13,7 +13,7 @@ export function CopyProfileLinkButton({
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
-    const path = `/invaria/profile/${username}`;
+    const path = `/profile/${username}`;
     const url =
       typeof window !== "undefined" ? `${window.location.origin}${path}` : path;
     try {
