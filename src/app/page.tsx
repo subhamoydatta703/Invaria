@@ -247,11 +247,20 @@ async function DashboardContent() {
     ]);
 
     const doneLessonSet = new Set(lessonProgs.map((l) => l.lessonId));
+    const passedExerciseSet = new Set(
+      designSubs
+        .filter((s) => s.status === "reviewed_solo" || (s.score ?? 0) >= 100)
+        .map((s) => s.exerciseId)
+    );
     const allPlaybooks = [...fundMods, ...lldFoundMods];
-    const fundamentalsDone = allPlaybooks.filter(
-      (m) =>
-        m.lessons.length > 0 && m.lessons.every((l) => doneLessonSet.has(l.id))
-    ).length;
+    const fundamentalsDone = allPlaybooks.filter((m) => {
+      const lessonDone =
+        m.lessons.length > 0 && m.lessons.every((l) => doneLessonSet.has(l.id));
+      const exDone =
+        m.exercises.length > 0 &&
+        m.exercises.every((e) => passedExerciseSet.has(e.id));
+      return lessonDone || exDone;
+    }).length;
 
     const lldProbs = lldPats.flatMap((p) => p.problems);
     const lldSolo = lldProbs.filter(

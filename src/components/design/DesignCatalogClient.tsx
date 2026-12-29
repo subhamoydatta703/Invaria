@@ -345,7 +345,7 @@ export function DesignCatalogClient({
                   {mod.completed ? (
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
                   ) : mod.started ? (
-                    <Sparkles className="h-4 w-4 shrink-0 text-amber-400" />
+                    <Circle className="h-4 w-4 shrink-0 text-sky-400" />
                   ) : (
                     <Circle className="h-4 w-4 shrink-0 text-zinc-600" />
                   )}
@@ -411,7 +411,7 @@ export function DesignCatalogClient({
                   {mod.completed ? (
                     <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
                   ) : mod.started ? (
-                    <Sparkles className="h-4 w-4 shrink-0 text-amber-400" />
+                    <Circle className="h-4 w-4 shrink-0 text-sky-400" />
                   ) : (
                     <Circle className="h-4 w-4 shrink-0 text-zinc-600" />
                   )}
