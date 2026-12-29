@@ -9,7 +9,7 @@ function isAuthPath(pathname: string): boolean {
 function isPublicPath(pathname: string): boolean {
   return (
     isAuthPath(pathname) ||
-    pathname.startsWith("/invaria/profile/") ||
+    pathname.startsWith("/profile/") ||
     pathname === "/api/system/status" ||
     pathname === "/api/runner/execute" ||
     pathname === "/api/runner/warmup"

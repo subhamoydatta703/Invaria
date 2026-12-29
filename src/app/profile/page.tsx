@@ -53,7 +53,7 @@ export default async function ProfilePage() {
         <p className="mt-1 text-sm text-[#87888C]">
           Claim your shareable{" "}
           <span className="font-mono text-[#A9DFD8]">
-            /invaria/profile/username
+            /profile/username
           </span>{" "}
           link and inspect your verified mastery stats.
         </p>

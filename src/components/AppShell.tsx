@@ -44,7 +44,7 @@ export function AppShell({
 
   const isAuthPage =
     pathname.startsWith("/sign-in") || pathname.startsWith("/sign-up");
-  const isPublicProfilePage = pathname.startsWith("/invaria/profile/");
+  const isPublicProfilePage = pathname.startsWith("/profile/");
   const isWorkspacePage =
     (pathname.startsWith("/problems/") && pathname !== "/problems/new") ||
     pathname.startsWith("/design/practice/");
