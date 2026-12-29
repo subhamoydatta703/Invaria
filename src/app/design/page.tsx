@@ -166,7 +166,7 @@ export default async function SystemDesignHubPage() {
       description: m.description,
       coreTradeoff: m.coreTradeoff,
       symptoms: MODULE_SYMPTOMS[m.slug] ?? [],
-      completed: lessonDone && exDone,
+      completed: lessonDone || exDone,
       started: lessonDone || exDone,
     };
   });
@@ -186,7 +186,7 @@ export default async function SystemDesignHubPage() {
       description: m.description,
       coreTradeoff: m.coreTradeoff,
       symptoms: [],
-      completed: lessonDone && exDone,
+      completed: lessonDone || exDone,
       started: lessonDone || exDone,
     };
   });

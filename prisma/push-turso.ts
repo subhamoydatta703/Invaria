@@ -74,6 +74,26 @@ async function main() {
     }
   }
 
+  if (existingTables.has("UserProfile")) {
+    const profileCols = await client.execute(`PRAGMA table_info("UserProfile");`);
+    const hasAvatarUrl = profileCols.rows.some((row) => row.name === "avatarUrl");
+    if (!hasAvatarUrl) {
+      console.log('Adding missing column "UserProfile"."avatarUrl"...');
+      await client.execute(
+        `ALTER TABLE "UserProfile" ADD COLUMN "avatarUrl" TEXT NOT NULL DEFAULT '';`
+      );
+    }
+    const hasUsernameChanges = profileCols.rows.some(
+      (row) => row.name === "usernameChanges"
+    );
+    if (!hasUsernameChanges) {
+      console.log('Adding missing column "UserProfile"."usernameChanges"...');
+      await client.execute(
+        `ALTER TABLE "UserProfile" ADD COLUMN "usernameChanges" INTEGER NOT NULL DEFAULT 0;`
+      );
+    }
+  }
+
   console.log("Applying schema & indexes to Turso...");
   await client.executeMultiple(idempotentSql);
 

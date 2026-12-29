@@ -17,6 +17,7 @@ import {
   Search,
   SlidersHorizontal,
   Sun,
+  UserCircle2,
 } from "lucide-react";
 import { isSystemDesignEnabled } from "@/lib/feature-flags";
 import { InvariaLogo } from "./InvariaLogo";
@@ -43,6 +44,7 @@ export function AppShell({
 
   const isAuthPage =
     pathname.startsWith("/sign-in") || pathname.startsWith("/sign-up");
+  const isPublicProfilePage = pathname.startsWith("/invaria/profile/");
   const isWorkspacePage =
     (pathname.startsWith("/problems/") && pathname !== "/problems/new") ||
     pathname.startsWith("/design/practice/");
@@ -167,7 +169,7 @@ export function AppShell({
     }
   };
 
-  if (isAuthPage) {
+  if (isAuthPage || isPublicProfilePage) {
     return <div className="min-h-screen bg-[#171821]">{children}</div>;
   }
 
@@ -362,10 +364,18 @@ export function AppShell({
               )}
             </button>
 
-            {clerkEnabled && (
+            {clerkEnabled ? (
               <div className="flex h-9 items-center">
                 <Show when="signed-in">
-                  <UserButton />
+                  <UserButton>
+                    <UserButton.MenuItems>
+                      <UserButton.Link
+                        label="Invaria Profile"
+                        labelIcon={<UserCircle2 className="h-4 w-4" />}
+                        href="/profile"
+                      />
+                    </UserButton.MenuItems>
+                  </UserButton>
                 </Show>
                 <Show when="signed-out">
                   <Link
@@ -376,6 +386,15 @@ export function AppShell({
                   </Link>
                 </Show>
               </div>
+            ) : (
+              <Link
+                href="/profile"
+                title="Invaria Profile"
+                aria-label="Invaria Profile"
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#2C2D3A] bg-[#21222D] text-[#A9DFD8] transition hover:border-[#A9DFD8]/50"
+              >
+                <UserCircle2 className="h-4 w-4" />
+              </Link>
             )}
           </div>
         </header>

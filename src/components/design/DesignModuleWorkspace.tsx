@@ -214,6 +214,9 @@ export function DesignModuleWorkspace({
         feedback: data.feedback,
         referenceMd: data.referenceMd,
       });
+      if (data.passed) {
+        setLessonDone(true);
+      }
       router.refresh();
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : "Submission failed.");

@@ -57,7 +57,15 @@ export async function POST(req: Request) {
 
     const exercise = await prisma.designExercise.findUnique({
       where: { slug: body.exerciseSlug },
-      include: { module: { select: { slug: true } } },
+      include: {
+        module: {
+          select: {
+            id: true,
+            slug: true,
+            lessons: { select: { id: true } },
+          },
+        },
+      },
     });
 
     if (!exercise) {
@@ -193,6 +201,18 @@ export async function POST(req: Request) {
       },
     });
 
+    if (passed && exercise.module.lessons.length > 0) {
+      await Promise.all(
+        exercise.module.lessons.map((l) =>
+          prisma.designLessonProgress.upsert({
+            where: { userId_lessonId: { userId, lessonId: l.id } },
+            update: { completed: true },
+            create: { userId, lessonId: l.id, completed: true },
+          })
+        )
+      );
+    }
+
     const today = getLocalDateKey();
     await prisma.dailyActivity.upsert({
       where: { userId_date: { userId, date: today } },
@@ -206,6 +226,8 @@ export async function POST(req: Request) {
       },
     });
 
+    revalidatePath("/");
+    revalidatePath("/profile");
     revalidatePath("/design");
     revalidatePath(`/design/${exercise.module.slug}`);
     revalidatePath(`/design/practice/${exercise.slug}`);

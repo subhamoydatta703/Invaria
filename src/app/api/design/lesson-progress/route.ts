@@ -77,6 +77,8 @@ export async function POST(req: Request) {
       },
     });
 
+    revalidatePath("/");
+    revalidatePath("/profile");
     revalidatePath("/design");
     revalidatePath(`/design/${lesson.module.slug}`);
     revalidatePath(`/design/lessons/${lesson.slug}`);
