@@ -7,6 +7,7 @@ import type {
   StarterCodeMap,
   TestCase,
 } from "../src/types/dsa";
+import { generateCppStarterCode } from "../src/lib/cpp-starter";
 import { DSA_CLARIFICATIONS } from "./clarifications";
 
 export interface CatalogProblem {
@@ -212,6 +213,7 @@ class Solution {
         return ${jDef};
     }
 }`,
+    cpp: generateCppStarterCode(meta),
     typescript: `export function ${meta.functionName}(${tsParams}): ${tsType(meta.returnType)} {
   // Write your solution here
   return ${tsDefault(meta.returnType)};

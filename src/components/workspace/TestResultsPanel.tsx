@@ -58,12 +58,14 @@ function ExecutionProgressView({
   const langLabel =
     language === "java"
       ? "Java"
-      : language === "typescript"
-        ? "TypeScript"
-        : "Python";
+      : language === "cpp"
+        ? "C++"
+        : language === "typescript"
+          ? "TypeScript"
+          : "Python";
 
   const stages = [
-    language === "java" ? "Compile" : "Prepare",
+    language === "java" || language === "cpp" ? "Compile" : "Prepare",
     isSubmit ? "Run full suite" : "Run test cases",
     isSubmit ? "Record submission" : "Check outputs",
   ];

@@ -249,6 +249,7 @@ export function DsaFoundationsClient({
           </div>
           <PatternTemplateTabs
             templateJava={active.codeJava}
+            templateCpp={active.codeCpp}
             templateTs={active.codeTs}
             templatePython={active.codePython}
           />

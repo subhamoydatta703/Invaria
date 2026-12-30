@@ -3,6 +3,7 @@ import path from "node:path";
 import dotenv from "dotenv";
 import { PrismaLibSql } from "@prisma/adapter-libsql";
 import { PrismaClient } from "../src/generated/prisma/client";
+import { generateCppStarterCode } from "../src/lib/cpp-starter";
 import { CATALOG_PART_1 } from "./seed-catalog-1";
 import { CATALOG_PART_2 } from "./seed-catalog-2";
 import { CATALOG_PART_3 } from "./seed-catalog-3";
@@ -109,6 +110,11 @@ async function main() {
       throw new Error(`Pattern not found for slug: ${prob.patternSlug}`);
     }
 
+    const fullStarterCode = {
+      ...prob.starterCode,
+      cpp: prob.starterCode.cpp ?? generateCppStarterCode(prob.driverMeta),
+    };
+
     await prisma.problem.upsert({
       where: { slug: prob.slug },
       update: {
@@ -123,7 +129,7 @@ async function main() {
         constraintsJson: JSON.stringify(prob.constraints),
         examplesJson: JSON.stringify(prob.examples),
         hintsJson: JSON.stringify(prob.hints),
-        starterCodeJson: JSON.stringify(prob.starterCode),
+        starterCodeJson: JSON.stringify(fullStarterCode),
         testCasesJson: JSON.stringify(prob.testCases),
         driverMetaJson: JSON.stringify(prob.driverMeta),
         timeComplexity: prob.timeComplexity,
@@ -144,7 +150,7 @@ async function main() {
         constraintsJson: JSON.stringify(prob.constraints),
         examplesJson: JSON.stringify(prob.examples),
         hintsJson: JSON.stringify(prob.hints),
-        starterCodeJson: JSON.stringify(prob.starterCode),
+        starterCodeJson: JSON.stringify(fullStarterCode),
         testCasesJson: JSON.stringify(prob.testCases),
         driverMetaJson: JSON.stringify(prob.driverMeta),
         timeComplexity: prob.timeComplexity,

@@ -32,7 +32,7 @@ const HIGHLIGHTS = [
   {
     icon: Code2,
     accent: "text-[#20AEF3] bg-[#20AEF3]/10 border-[#20AEF3]/20",
-    title: "Java, TypeScript & Python Runner",
+    title: "Java, C++, TypeScript & Python Runner",
     description:
       "Write, compile, and test DSA, LLD classes, and Pattern Mini-Builds against visible and hidden test cases.",
   },

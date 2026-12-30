@@ -268,7 +268,7 @@ export function AppShell({
             <div className="rounded-xl border border-[#2C2D3A]/70 bg-[#21222D] px-3.5 py-2.5 text-[11px] text-[#87888C]">
               <p className="font-semibold text-white">16 Patterns · 189 Reps</p>
               <p className="mt-0.5 font-mono text-[10px] text-[#A9DFD8]">
-                Java · TypeScript · Python
+                Java · C++ · TypeScript · Python
               </p>
               <div className="mt-2.5 border-t border-[#2C2D3A]/70 pt-2">
                 <a

@@ -6,30 +6,39 @@ import type { Language } from "@/types/dsa";
 
 interface PatternTemplateTabsProps {
   templateJava: string;
+  templateCpp?: string;
   templateTs: string;
   templatePython: string;
 }
 
 const LANG_LABELS: Record<Language, string> = {
   java: "Java",
+  cpp: "C++",
   typescript: "TypeScript",
   python: "Python",
 };
 
 export function PatternTemplateTabs({
   templateJava,
+  templateCpp,
   templateTs,
   templatePython,
 }: PatternTemplateTabsProps) {
   const [lang, setLang] = useState<Language>("java");
   const [copied, setCopied] = useState(false);
 
+  const availableLangs: Language[] = templateCpp
+    ? ["java", "cpp", "typescript", "python"]
+    : ["java", "typescript", "python"];
+
   const code =
     lang === "java"
       ? templateJava
-      : lang === "typescript"
-        ? templateTs
-        : templatePython;
+      : lang === "cpp"
+        ? templateCpp ?? templateJava
+        : lang === "typescript"
+          ? templateTs
+          : templatePython;
 
   const handleCopy = async () => {
     await navigator.clipboard.writeText(code);
@@ -41,7 +50,7 @@ export function PatternTemplateTabs({
     <div className="overflow-hidden rounded-2xl border border-[#2C2D3A] bg-[#21222D]">
       <div className="flex items-center justify-between border-b border-[#2C2D3A] px-4 py-2.5">
         <div className="flex items-center gap-1">
-          {(["java", "typescript", "python"] as Language[]).map((l) => (
+          {availableLangs.map((l) => (
             <button
               key={l}
               type="button"

@@ -67,9 +67,11 @@ export function SubmissionSuccessModal({
   const langLabel =
     language === "java"
       ? "Java"
-      : language === "typescript"
-        ? "TypeScript"
-        : "Python";
+      : language === "cpp"
+        ? "C++"
+        : language === "typescript"
+          ? "TypeScript"
+          : "Python";
 
   return (
     <div
