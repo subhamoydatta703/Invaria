@@ -43,9 +43,9 @@ export async function POST(req: Request) {
       );
     }
 
-    if (!["java", "typescript", "python"].includes(language)) {
+    if (!["java", "cpp", "typescript", "python"].includes(language)) {
       return NextResponse.json(
-        { error: "Unsupported language. Use java, typescript, or python." },
+        { error: "Unsupported language. Use java, cpp, typescript, or python." },
         { status: 400 }
       );
     }

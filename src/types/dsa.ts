@@ -1,4 +1,4 @@
-export type Language = "java" | "typescript" | "python";
+export type Language = "java" | "cpp" | "typescript" | "python";
 
 export type Difficulty = "Basic" | "Easy" | "Medium" | "Hard";
 
@@ -25,6 +25,7 @@ export interface HintItem {
 
 export interface StarterCodeMap {
   java: string;
+  cpp?: string;
   typescript: string;
   python: string;
 }

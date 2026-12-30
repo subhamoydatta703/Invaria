@@ -182,7 +182,7 @@ export interface PublicProfileStats {
     total: number;
   }>;
   languageBreakdown: Array<{
-    language: "java" | "typescript" | "python";
+    language: "java" | "cpp" | "typescript" | "python";
     label: string;
     count: number;
   }>;
@@ -318,8 +318,9 @@ export async function getPublicProfileStats(
     Hard: { solved: 0, solo: 0, total: 0 },
   };
 
-  const langCounts: Record<"java" | "typescript" | "python", number> = {
+  const langCounts: Record<"java" | "cpp" | "typescript" | "python", number> = {
     java: 0,
+    cpp: 0,
     typescript: 0,
     python: 0,
   };
@@ -362,7 +363,12 @@ export async function getPublicProfileStats(
         }
 
         const lang = prog?.bestLanguage;
-        if (lang === "java" || lang === "typescript" || lang === "python") {
+        if (
+          lang === "java" ||
+          lang === "cpp" ||
+          lang === "typescript" ||
+          lang === "python"
+        ) {
           langCounts[lang]++;
         }
 
@@ -516,6 +522,7 @@ export async function getPublicProfileStats(
     ),
     languageBreakdown: [
       { language: "java", label: "Java", count: langCounts.java },
+      { language: "cpp", label: "C++", count: langCounts.cpp },
       {
         language: "typescript",
         label: "TypeScript",

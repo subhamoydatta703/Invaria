@@ -791,3 +791,366 @@ print("${RESULT_END_MARKER}")
     "runner.py": runnerPy,
   };
 }
+
+// ==================== C++20 HARNESS ====================
+
+function escapeCppString(str: string): string {
+  return (
+    '"' +
+    str
+      .replace(/\\/g, "\\\\")
+      .replace(/"/g, '\\"')
+      .replace(/\n/g, "\\n")
+      .replace(/\r/g, "\\r")
+      .replace(/\t/g, "\\t") +
+    '"'
+  );
+}
+
+function toCppLiteral(val: unknown, type: DriverParamType): string {
+  switch (type) {
+    case "int":
+      return String(Math.trunc(Number(val)));
+    case "boolean":
+      return val ? "true" : "false";
+    case "string":
+      return `std::string(${escapeCppString(String(val ?? ""))})`;
+    case "int[]": {
+      const arr = Array.isArray(val) ? val : [];
+      return `std::vector<int>{${arr.map((n) => Math.trunc(Number(n))).join(", ")}}`;
+    }
+    case "string[]": {
+      const arr = Array.isArray(val) ? val : [];
+      return `std::vector<std::string>{${arr.map((s) => escapeCppString(String(s))).join(", ")}}`;
+    }
+    case "char[]": {
+      const arr = Array.isArray(val) ? val : [];
+      return `std::vector<char>{${arr
+        .map((c) => `'${String(c).replace(/\\/g, "\\\\").replace(/'/g, "\\'")}'`)
+        .join(", ")}}`;
+    }
+    case "int[][]": {
+      const rows = Array.isArray(val) ? val : [];
+      return `std::vector<std::vector<int>>{${rows
+        .map((r) => toCppLiteral(r, "int[]"))
+        .join(", ")}}`;
+    }
+    case "char[][]": {
+      const rows = Array.isArray(val) ? val : [];
+      return `std::vector<std::vector<char>>{${rows
+        .map((r) => toCppLiteral(r, "char[]"))
+        .join(", ")}}`;
+    }
+    case "string[][]": {
+      const rows = Array.isArray(val) ? val : [];
+      return `std::vector<std::vector<std::string>>{${rows
+        .map((r) => toCppLiteral(r, "string[]"))
+        .join(", ")}}`;
+    }
+    case "ListNode": {
+      const arr = Array.isArray(val) ? val : [];
+      return `__buildList(std::vector<int>{${arr.map((n) => Math.trunc(Number(n))).join(", ")}})`;
+    }
+    case "ListNodeCycle": {
+      const obj = (val ?? { values: [], pos: -1 }) as {
+        values?: number[];
+        pos?: number;
+      };
+      const arr = Array.isArray(obj.values) ? obj.values : [];
+      const pos = typeof obj.pos === "number" ? Math.trunc(obj.pos) : -1;
+      return `__buildCycleList(std::vector<int>{${arr.map((n) => Math.trunc(Number(n))).join(", ")}}, ${pos})`;
+    }
+    case "TreeNode": {
+      const arr = Array.isArray(val) ? val : [];
+      const items = arr.map((v) =>
+        v === null || v === undefined
+          ? "std::nullopt"
+          : `std::optional<int>(${Math.trunc(Number(v))})`
+      );
+      return `__buildTree(std::vector<std::optional<int>>{${items.join(", ")}})`;
+    }
+  }
+}
+
+export function buildCppFiles(
+  userCode: string,
+  testCases: TestCase[],
+  driverMeta: DriverMeta
+): Record<string, string> {
+  const isClassOps = driverMeta.mode === "class_ops";
+  const targetClassName = isClassOps
+    ? driverMeta.className || "Solution"
+    : "Solution";
+
+  const testBlocks = testCases
+    .map((tc, idx) => {
+      let execBody: string;
+
+      if (isClassOps) {
+        const ops = tc.operations ?? [];
+        const ctorTypes = driverMeta.constructorParams ?? [];
+        const ctorRawArgs = Array.isArray(tc.args[0])
+          ? (tc.args[0] as unknown[])
+          : [];
+        const ctorExprs = ctorTypes.map((t, i) =>
+          toCppLiteral(ctorRawArgs[i], t)
+        );
+
+        const opLines: string[] = [
+          `                std::string __out = "[";`,
+          `                ${targetClassName} __inst{${ctorExprs.join(", ")}};`,
+          `                __out += "null";`,
+        ];
+
+        for (let i = 1; i < ops.length; i++) {
+          const opName = ops[i];
+          const spec = driverMeta.methods?.[opName];
+          if (!spec) {
+            opLines.push(`                __out += ",null";`);
+            continue;
+          }
+          const rawArgs = Array.isArray(tc.args[i])
+            ? (tc.args[i] as unknown[])
+            : [];
+          const argDecls = spec.params.map(
+            (t, j) => `auto __op_${i}_${j} = ${toCppLiteral(rawArgs[j], t)};`
+          );
+          const argNames = spec.params.map((_, j) => `__op_${i}_${j}`).join(", ");
+          for (const decl of argDecls) {
+            opLines.push(`                ${decl}`);
+          }
+          if (spec.returnType === "void") {
+            opLines.push(`                __inst.${opName}(${argNames});`);
+            opLines.push(`                __out += ",null";`);
+          } else {
+            opLines.push(
+              `                auto __opRes_${i} = __inst.${opName}(${argNames});`
+            );
+            opLines.push(
+              `                __out += "," + __toJson(__opRes_${i});`
+            );
+          }
+        }
+        opLines.push(`                __out += "]";`);
+        opLines.push(`                actualJson = __out;`);
+        execBody = opLines.join("\n");
+      } else {
+        const argDecls = driverMeta.params
+          .map(
+            (p, pIdx) =>
+              `                auto __a${pIdx} = ${toCppLiteral(tc.args[pIdx], p.type)};`
+          )
+          .join("\n");
+        const argNames = driverMeta.params
+          .map((_, pIdx) => `__a${pIdx}`)
+          .join(", ");
+        execBody = `${argDecls}
+                Solution __sol;
+                auto __res = __sol.${driverMeta.functionName}(${argNames});
+                actualJson = __toJson(__res);`;
+      }
+
+      return `        {
+            std::ostringstream __cap;
+            auto* __oldBuf = std::cout.rdbuf(__cap.rdbuf());
+            std::string actualJson = "null";
+            std::string errMsg = "";
+            auto __t0 = std::chrono::steady_clock::now();
+            try {
+${execBody}
+            } catch (const std::exception& __ex) {
+                errMsg = __ex.what();
+            } catch (...) {
+                errMsg = "Unknown C++ runtime exception";
+            }
+            auto __t1 = std::chrono::steady_clock::now();
+            std::cout.rdbuf(__oldBuf);
+            double __ms = std::chrono::duration<double, std::milli>(__t1 - __t0).count();
+            std::ostringstream __row;
+            __row << "{"
+                  << "\\"id\\":" << __quote(${escapeCppString(tc.id)}) << ","
+                  << "\\"actual\\":" << actualJson << ","
+                  << "\\"stdout\\":" << __quote(__cap.str()) << ","
+                  << "\\"error\\":" << (errMsg.empty() ? "null" : __quote(errMsg)) << ","
+                  << "\\"runtimeMs\\":" << std::fixed << std::setprecision(3) << __ms
+                  << "}";
+            __rows.push_back(__row.str());
+            (void)${idx};
+        }`;
+    })
+    .join("\n");
+
+  const mainCpp = `#include <bits/stdc++.h>
+using namespace std;
+
+struct ListNode {
+    int val;
+    ListNode* next;
+    ListNode() : val(0), next(nullptr) {}
+    ListNode(int x) : val(x), next(nullptr) {}
+    ListNode(int x, ListNode* n) : val(x), next(n) {}
+};
+
+struct TreeNode {
+    int val;
+    TreeNode* left;
+    TreeNode* right;
+    TreeNode() : val(0), left(nullptr), right(nullptr) {}
+    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}
+    TreeNode(int x, TreeNode* l, TreeNode* r) : val(x), left(l), right(r) {}
+};
+
+// ---- User Solution ----
+${userCode}
+// ---- End User Solution ----
+
+namespace {
+
+ListNode* __buildList(const std::vector<int>& vals) {
+    ListNode dummy(0);
+    ListNode* cur = &dummy;
+    for (int v : vals) {
+        cur->next = new ListNode(v);
+        cur = cur->next;
+    }
+    return dummy.next;
+}
+
+ListNode* __buildCycleList(const std::vector<int>& vals, int pos) {
+    if (vals.empty()) return nullptr;
+    std::vector<ListNode*> nodes;
+    nodes.reserve(vals.size());
+    for (int v : vals) nodes.push_back(new ListNode(v));
+    for (size_t i = 0; i + 1 < nodes.size(); i++) nodes[i]->next = nodes[i + 1];
+    if (pos >= 0 && static_cast<size_t>(pos) < nodes.size()) {
+        nodes.back()->next = nodes[static_cast<size_t>(pos)];
+    }
+    return nodes[0];
+}
+
+TreeNode* __buildTree(const std::vector<std::optional<int>>& vals) {
+    if (vals.empty() || !vals[0].has_value()) return nullptr;
+    TreeNode* root = new TreeNode(*vals[0]);
+    std::queue<TreeNode*> q;
+    q.push(root);
+    size_t i = 1;
+    while (!q.empty() && i < vals.size()) {
+        TreeNode* node = q.front();
+        q.pop();
+        if (i < vals.size() && vals[i].has_value()) {
+            node->left = new TreeNode(*vals[i]);
+            q.push(node->left);
+        }
+        i++;
+        if (i < vals.size() && vals[i].has_value()) {
+            node->right = new TreeNode(*vals[i]);
+            q.push(node->right);
+        }
+        i++;
+    }
+    return root;
+}
+
+std::string __quote(const std::string& s) {
+    std::string out = "\\"";
+    for (unsigned char c : s) {
+        switch (c) {
+            case '\\\\': out += "\\\\\\\\"; break;
+            case '"': out += "\\\\\\""; break;
+            case '\\n': out += "\\\\n"; break;
+            case '\\r': out += "\\\\r"; break;
+            case '\\t': out += "\\\\t"; break;
+            default:
+                if (c < 0x20) {
+                    char buf[8];
+                    std::snprintf(buf, sizeof(buf), "\\\\u%04x", static_cast<unsigned int>(c));
+                    out += buf;
+                } else {
+                    out += static_cast<char>(c);
+                }
+        }
+    }
+    out += "\\"";
+    return out;
+}
+
+std::string __toJson(bool v) { return v ? "true" : "false"; }
+std::string __toJson(int v) { return std::to_string(v); }
+std::string __toJson(long long v) { return std::to_string(v); }
+std::string __toJson(double v) {
+    std::ostringstream oss;
+    oss << v;
+    return oss.str();
+}
+std::string __toJson(char c) { return __quote(std::string(1, c)); }
+std::string __toJson(const std::string& s) { return __quote(s); }
+
+template <typename T>
+std::string __toJson(const std::vector<T>& arr) {
+    std::string out = "[";
+    for (size_t i = 0; i < arr.size(); i++) {
+        if (i > 0) out += ",";
+        out += __toJson(arr[i]);
+    }
+    out += "]";
+    return out;
+}
+
+std::string __toJson(ListNode* head) {
+    std::string out = "[";
+    int guard = 0;
+    while (head != nullptr && guard < 10000) {
+        if (guard > 0) out += ",";
+        out += std::to_string(head->val);
+        head = head->next;
+        guard++;
+    }
+    out += "]";
+    return out;
+}
+
+std::string __toJson(TreeNode* root) {
+    if (!root) return "[]";
+    std::vector<std::optional<int>> res;
+    std::queue<TreeNode*> q;
+    q.push(root);
+    while (!q.empty()) {
+        TreeNode* node = q.front();
+        q.pop();
+        if (!node) {
+            res.push_back(std::nullopt);
+        } else {
+            res.push_back(node->val);
+            q.push(node->left);
+            q.push(node->right);
+        }
+    }
+    while (!res.empty() && !res.back().has_value()) res.pop_back();
+    std::string out = "[";
+    for (size_t i = 0; i < res.size(); i++) {
+        if (i > 0) out += ",";
+        out += res[i].has_value() ? std::to_string(*res[i]) : "null";
+    }
+    out += "]";
+    return out;
+}
+
+} // namespace
+
+int main() {
+    std::vector<std::string> __rows;
+${testBlocks}
+    std::cout << "${RESULT_START_MARKER}\\n[";
+    for (size_t i = 0; i < __rows.size(); i++) {
+        if (i > 0) std::cout << ",";
+        std::cout << __rows[i];
+    }
+    std::cout << "]\\n${RESULT_END_MARKER}\\n";
+    return 0;
+}
+`;
+
+  return {
+    "main.cpp": mainCpp,
+  };
+}

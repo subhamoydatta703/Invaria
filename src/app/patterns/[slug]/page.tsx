@@ -12,6 +12,7 @@ import { PatternLadderClient } from "@/components/PatternLadderClient";
 import { PatternTemplateTabs } from "@/components/PatternTemplateTabs";
 import { getAuthContext } from "@/lib/auth";
 import { getCachedPatternDetail } from "@/lib/curriculum-cache";
+import { CPP_PATTERN_TEMPLATES } from "@/lib/cpp-templates";
 import { PATTERN_BEGINNER_PRIMERS } from "@/lib/dsa-foundations";
 import { isSystemDesignEnabled } from "@/lib/feature-flags";
 import { prisma } from "@/lib/prisma";
@@ -129,6 +130,7 @@ export default async function PatternDetailPage({
         </h2>
         <PatternTemplateTabs
           templateJava={pattern.templateJava}
+          templateCpp={CPP_PATTERN_TEMPLATES[pattern.slug]}
           templateTs={pattern.templateTs}
           templatePython={pattern.templatePython}
         />

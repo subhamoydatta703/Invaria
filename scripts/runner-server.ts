@@ -124,7 +124,7 @@ const server = Bun.serve({
 
         if (
           !language ||
-          !["java", "typescript", "python"].includes(language) ||
+          !["java", "cpp", "typescript", "python"].includes(language) ||
           typeof code !== "string" ||
           !Array.isArray(testCases) ||
           !driverMeta

@@ -777,7 +777,17 @@ export function registerInvariaSnippets(
     // Ignore if TS defaults are unavailable
   }
 
-  const langs: Language[] = ["java", "typescript", "python"];
+const CPP_STANDALONE: SnippetDef[] = [
+  { label: "umap", insertText: "unordered_map<${1:int}, ${2:int}> ${3:mp};", detail: "C++ unordered_map", kind: "snippet" },
+  { label: "uset", insertText: "unordered_set<${1:int}> ${2:st};", detail: "C++ unordered_set", kind: "snippet" },
+  { label: "vec", insertText: "vector<${1:int}> ${2:v}(${3:n}, ${4:0});", detail: "C++ vector", kind: "snippet" },
+  { label: "minheap", insertText: "priority_queue<${1:int}, vector<${1:int}>, greater<${1:int}>> ${2:pq};", detail: "C++ min-heap", kind: "snippet" },
+  { label: "maxheap", insertText: "priority_queue<${1:int}> ${2:pq};", detail: "C++ max-heap", kind: "snippet" },
+  { label: "sortall", insertText: "sort(${1:v}.begin(), ${1:v}.end());", detail: "Sort vector ascending", kind: "snippet" },
+  { label: "fori", insertText: "for (int ${1:i} = 0; ${1:i} < ${2:n}; ++${1:i}) {\n    $0\n}", detail: "Standard for loop", kind: "snippet" },
+];
+
+  const langs: Language[] = ["java", "cpp", "typescript", "python"];
 
   for (const lang of langs) {
     monaco.languages.registerCompletionItemProvider(lang, {
@@ -813,6 +823,8 @@ export function registerInvariaSnippets(
           const fullCode = model.getValue();
           if (lang === "java") {
             items = resolveJavaMembers(receiver, fullCode);
+          } else if (lang === "cpp") {
+            items = [];
           } else if (lang === "python") {
             items = resolvePythonMembers(receiver, fullCode);
           } else {
@@ -822,9 +834,11 @@ export function registerInvariaSnippets(
           items =
             lang === "java"
               ? JAVA_STANDALONE
-              : lang === "python"
-                ? PYTHON_STANDALONE
-                : TS_STANDALONE;
+              : lang === "cpp"
+                ? CPP_STANDALONE
+                : lang === "python"
+                  ? PYTHON_STANDALONE
+                  : TS_STANDALONE;
         }
 
         return {

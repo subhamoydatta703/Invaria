@@ -1,5 +1,6 @@
 import type { ExecutionResult, Language } from "@/types/dsa";
 import {
+  buildCppFiles,
   buildJavaFiles,
   buildPythonFiles,
   buildTypeScriptFiles,
@@ -15,6 +16,7 @@ import {
 
 const JUDGE0_LANGUAGE_IDS: Record<Language, number> = {
   java: 91, // Java (JDK 17+)
+  cpp: 54, // C++ (GCC 9.2.0+)
   typescript: 94, // TypeScript (5.x)
   python: 71, // Python (3.x)
 };
@@ -129,6 +131,13 @@ export class Judge0CodeRunner implements CodeRunner {
         request.driverMeta
       );
       sourceCode = buildSingleFileJava(files);
+    } else if (request.language === "cpp") {
+      const files = buildCppFiles(
+        request.code,
+        request.testCases,
+        request.driverMeta
+      );
+      sourceCode = files["main.cpp"];
     } else if (request.language === "python") {
       const files = buildPythonFiles(
         request.code,

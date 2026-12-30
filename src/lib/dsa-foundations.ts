@@ -10,6 +10,7 @@ export interface FoundationModule {
   contentMd: string;
   codeTitle: string;
   codeJava: string;
+  codeCpp: string;
   codeTs: string;
   codePython: string;
   commonMistakes: string[];
@@ -67,6 +68,20 @@ for (int i = 0; i < nums.length; i++) {
     int need = target - nums[i];
     if (seen.containsKey(need)) return new int[]{seen.get(need), i};
     seen.put(nums[i], i);
+}`,
+    codeCpp: `// O(n^2) brute force: checks every pair (too slow for n = 10^5)
+for (int i = 0; i < (int)nums.size(); ++i) {
+    for (int j = i + 1; j < (int)nums.size(); ++j) {
+        if (nums[i] + nums[j] == target) return {i, j};
+    }
+}
+
+// O(n) time, O(n) space: remember seen values in an unordered_map
+unordered_map<int, int> seen;
+for (int i = 0; i < (int)nums.size(); ++i) {
+    int need = target - nums[i];
+    if (seen.count(need)) return {seen[need], i};
+    seen[nums[i]] = i;
 }`,
     codeTs: `// O(n^2) brute force: checks every pair (too slow for n = 10^5)
 for (let i = 0; i < nums.length; i++) {
@@ -155,6 +170,27 @@ queue.offer(1); int front = queue.poll();
 // 5. Min-Heap (default) & Max-Heap
 PriorityQueue<Integer> minHeap = new PriorityQueue<>();
 PriorityQueue<Integer> maxHeap = new PriorityQueue<>(Collections.reverseOrder());`,
+    codeCpp: `// 1. Dynamic Array
+vector<int> list;
+list.push_back(10); int first = list[0];
+
+// 2. HashMap (frequency counting)
+unordered_map<char, int> freq;
+freq[ch]++;
+
+// 3. HashSet
+unordered_set<int> seen;
+seen.insert(5); bool has = seen.count(5) > 0;
+
+// 4. Stack (LIFO) & Queue (FIFO)
+stack<int> st;
+st.push(1); int top = st.top(); st.pop();
+queue<int> q;
+q.push(1); int front = q.front(); q.pop();
+
+// 5. Max-Heap (default in C++!) & Min-Heap
+priority_queue<int> maxHeap;
+priority_queue<int, vector<int>, greater<int>> minHeap;`,
     codeTs: `// 1. Dynamic Array
 const list: number[] = [];
 list.push(10); const first = list[0];
@@ -221,60 +257,99 @@ smallest = heapq.heappop(min_heap)`,
   {
     id: "arrays-strings-sorting",
     code: "F3",
-    title: "Arrays, Strings & Sorting Basics",
-    readTime: "4 min",
-    tagline: "Master contiguous memory, immutability, prefix sums, and sorting before Two Pointers.",
+    title: "Arrays, Strings & Sorting Algorithms",
+    readTime: "6 min",
+    tagline: "Master arrays, prefix sums, and the sorting algorithms asked in campus exams & interviews.",
     summary:
-      "Most interview problems begin with an array or string. Understanding how indices move, why strings are immutable, and how sorting unlocks O(n) scans makes Patterns #1–#5 click immediately.",
-    diagramTitle: "Prefix Sum Intuition (O(1) Range Sum Queries)",
-    diagramAscii: `nums   = [ 2,  4,  1,  5 ]
-prefix = [ 0,  2,  6,  7, 12 ]
-           ^               ^
-           idx 0           idx 4
+      "Most interview problems begin with an array or string. Understanding prefix sums, string immutability, and how Merge Sort, Quick Sort, Counting Sort, and built-in Timsort/Introsort work gives you both verbal interview depth and O(n log n) intuition.",
+    diagramTitle: "Sorting Algorithms Cheat Table (Campus Exams & Interviews)",
+    diagramAscii: `Algorithm        Best         Average      Worst        Space     Stable?   When to Use
+-------------------------------------------------------------------------------------------------
+Merge Sort       O(n log n)   O(n log n)   O(n log n)   O(n)      Yes       Guaranteed worst-case, linked lists, inversions
+Quick Sort       O(n log n)   O(n log n)   O(n^2)       O(log n)  No        Fastest in-place avg; Quickselect for Kth elem
+Heap Sort        O(n log n)   O(n log n)   O(n log n)   O(1)      No        Strict O(1) space + guaranteed O(n log n)
+Counting Sort    O(n + k)     O(n + k)     O(n + k)     O(k)      Yes       Small integer range k (e.g. 0..255 or letters)
+Insertion Sort   O(n)         O(n^2)       O(n^2)       O(1)      Yes       Nearly-sorted or tiny arrays (used inside Timsort)
 
-Sum of subarray [1..3] = nums[1] + nums[2] + nums[3] = 4 + 1 + 5 = 10
-Using prefix array     = prefix[4] - prefix[1]       = 12 - 2    = 10  (O(1)!)`,
-    contentMd: `Four tiny building blocks show up everywhere in array and string problems:
+Prefix Sum (O(1) Range Queries):
+  nums   = [ 2,  4,  1,  5 ]  ->  prefix = [ 0, 2, 6, 7, 12 ]
+  sum(1..3) = prefix[4] - prefix[1] = 12 - 2 = 10`,
+    contentMd: `**Array & String Fundamentals:**
+- **In-Place Write Pointer:** Instead of deleting from the middle of an array (\`O(n)\` shift), keep a \`write\` index and compact valid elements forward in one \`O(n)\` pass.
+- **String Immutability:** In Java, TypeScript, and Python, building a string inside a loop with \`res += ch\` is \`O(n^2)\`. Use \`StringBuilder\` (Java), array + \`join\` (TS/Python), or mutable \`std::string::push_back\` (C++).
+- **Fixed Alphabet Counts:** For lowercase English letters, \`count[c - 'a']\` (size 26) beats a HashMap.
 
-- **In-Place Write Pointer:** Instead of deleting from the middle of an array (which shifts elements in \`O(n)\`), keep a \`write\` index and overwrite valid elements forward in one \`O(n)\` pass.
-- **String Immutability:** In Java, TypeScript, and Python, strings cannot be edited in place. Building a string inside a loop with \`res += ch\` copies the whole string every time (\`O(n^2)\`). Use \`StringBuilder\` (Java) or an array/list of chars + \`join\` (TS/Python).
-- **Fixed Alphabet Counts:** When constraints say *"lowercase English letters"*, a 26-element array \`count[ch - 'a']\` is faster and cleaner than a HashMap.
-- **Sorting as a Preprocessing Step:** Sorting costs \`O(n log n)\` and immediately groups duplicates together, orders intervals by start time, and enables Two Pointers & Binary Search.`,
-    codeTitle: "In-Place Compaction & String Building",
-    codeJava: `// Safe O(n) string building
-StringBuilder sb = new StringBuilder();
-for (char c : s.toCharArray()) {
-    if (Character.isLetterOrDigit(c)) {
-        sb.append(Character.toLowerCase(c));
-    }
+**Sorting Algorithms You Must Know Verbally & Conceptually:**
+- **Merge Sort (Divide & Conquer):** Split array in half recursively, sort both halves, merge in \`O(n)\`. Always \`O(n log n)\` and **stable** (preserves order of equal elements), uses \`O(n)\` auxiliary space.
+- **Quick Sort (Partitioning):** Pick a pivot, partition smaller elements left and larger right, recurse. \`O(n log n)\` average and in-place, but \`O(n^2)\` worst-case if pivot is poorly chosen (mitigated with random pivot).
+- **Built-in Sorts:** Python & Java objects use **Timsort** (stable \`O(n log n)\`); C++ \`std::sort\` uses **Introsort** (Quick + Heap + Insertion, guaranteed \`O(n log n)\`, unstable — use \`std::stable_sort\` if stability matters).`,
+    codeTitle: "Merge Sort (Guaranteed O(n log n) Stable Sort) & Custom Sorting",
+    codeJava: `// Merge Sort: O(n log n) guaranteed, stable, O(n) space
+void mergeSort(int[] a, int l, int r) {
+    if (l >= r) return;
+    int m = l + (r - l) / 2;
+    mergeSort(a, l, m);
+    mergeSort(a, m + 1, r);
+    int[] tmp = new int[r - l + 1];
+    int i = l, j = m + 1, k = 0;
+    while (i <= m && j <= r) tmp[k++] = (a[i] <= a[j]) ? a[i++] : a[j++];
+    while (i <= m) tmp[k++] = a[i++];
+    while (j <= r) tmp[k++] = a[j++];
+    System.arraycopy(tmp, 0, a, l, tmp.length);
 }
 
-// 26-letter frequency array
-int[] count = new int[26];
-for (char c : word.toCharArray()) {
-    count[c - 'a']++;
-}`,
-    codeTs: `// Safe O(n) string building
-const chars: string[] = [];
-for (const c of s) {
-  if (/[a-zA-Z0-9]/.test(c)) {
-    chars.push(c.toLowerCase());
+// Built-in custom comparator (sort intervals by end time)
+Arrays.sort(intervals, (x, y) -> Integer.compare(x[1], y[1]));`,
+    codeCpp: `// Merge Sort: O(n log n) guaranteed, stable, O(n) space
+void mergeSort(vector<int>& a, int l, int r) {
+    if (l >= r) return;
+    int m = l + (r - l) / 2;
+    mergeSort(a, l, m);
+    mergeSort(a, m + 1, r);
+    vector<int> tmp;
+    int i = l, j = m + 1;
+    while (i <= m && j <= r) tmp.push_back(a[i] <= a[j] ? a[i++] : a[j++]);
+    while (i <= m) tmp.push_back(a[i++]);
+    while (j <= r) tmp.push_back(a[j++]);
+    for (int k = 0; k < (int)tmp.size(); ++k) a[l + k] = tmp[k];
+}
+
+// Built-in custom comparator (sort intervals by end time)
+sort(intervals.begin(), intervals.end(), [](const auto& x, const auto& y) {
+    return x[1] < y[1];
+});`,
+    codeTs: `// Merge Sort: O(n log n) guaranteed, stable, O(n) space
+function mergeSort(a: number[]): number[] {
+  if (a.length <= 1) return a;
+  const m = Math.floor(a.length / 2);
+  const left = mergeSort(a.slice(0, m));
+  const right = mergeSort(a.slice(m));
+  const out: number[] = [];
+  let i = 0, j = 0;
+  while (i < left.length && j < right.length) {
+    out.push(left[i] <= right[j] ? left[i++] : right[j++]);
   }
+  return out.concat(left.slice(i), right.slice(j));
 }
-const cleaned = chars.join("");
 
-// 26-letter frequency array
-const count = new Array<number>(26).fill(0);
-for (let i = 0; i < word.length; i++) {
-  count[word.charCodeAt(i) - 97]++;
-}`,
-    codePython: `# Safe O(n) string building
-cleaned = "".join(c.lower() for c in s if c.isalnum())
+// Built-in numeric comparator (always pass comparator in JS/TS!)
+intervals.sort((x, y) => x[1] - y[1]);`,
+    codePython: `# Merge Sort: O(n log n) guaranteed, stable, O(n) space
+def merge_sort(a: list[int]) -> list[int]:
+    if len(a) <= 1:
+        return a
+    m = len(a) // 2
+    left, right = merge_sort(a[:m]), merge_sort(a[m:])
+    out, i, j = [], 0, 0
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            out.append(left[i]); i += 1
+        else:
+            out.append(right[j]); j += 1
+    return out + left[i:] + right[j:]
 
-# 26-letter frequency array
-count = [0] * 26
-for c in word:
-    count[ord(c) - ord("a")] += 1`,
+# Built-in Timsort with custom key (sort intervals by end time)
+intervals.sort(key=lambda x: x[1])`,
     commonMistakes: [
       "Off-by-one errors on array bounds: the last valid index of an array of length `n` is `n - 1`, and a subarray `[l..r]` inclusive has length `r - l + 1`.",
       "Modifying a list while iterating over it by index — use a separate `write` pointer or build a new result list.",
@@ -342,6 +417,24 @@ void dfs(int idx, int[] nums, List<Integer> path, List<List<Integer>> out) {
     path.add(nums[idx]);                // Choose
     dfs(idx + 1, nums, path, out);      // Branch 2: take nums[idx]
     path.remove(path.size() - 1);       // Unchoose (backtrack)
+}`,
+    codeCpp: `// 1. Simple recursion: fast power x^n in O(log n)
+double fastPow(double x, long long n) {
+    if (n == 0) return 1.0;          // Base case
+    double half = fastPow(x, n / 2); // Smaller subproblem
+    return (n % 2 == 0) ? half * half : half * half * x;
+}
+
+// 2. Backtracking template: explore all subsets
+void dfs(int idx, vector<int>& nums, vector<int>& path, vector<vector<int>>& out) {
+    if (idx == (int)nums.size()) {
+        out.push_back(path);         // Copies vector by value in C++!
+        return;
+    }
+    dfs(idx + 1, nums, path, out);   // Branch 1: skip nums[idx]
+    path.push_back(nums[idx]);       // Choose
+    dfs(idx + 1, nums, path, out);   // Branch 2: take nums[idx]
+    path.pop_back();                 // Unchoose (backtrack)
 }`,
     codeTs: `// 1. Simple recursion: fast power x^n in O(log n)
 function fastPow(x: number, n: number): number {
@@ -436,6 +529,18 @@ int maxDepth(TreeNode root) {
     if (root == null) return 0;
     return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
 }`,
+    codeCpp: `// Linked List traversal with a dummy head
+ListNode dummy(0, head);
+ListNode* curr = &dummy;
+while (curr->next != nullptr) {
+    curr = curr->next;
+}
+
+// Binary Tree DFS (recursive height)
+int maxDepth(TreeNode* root) {
+    if (!root) return 0;
+    return 1 + max(maxDepth(root->left), maxDepth(root->right));
+}`,
     codeTs: `// Linked List traversal with a dummy head
 const dummy = new ListNode(0, head);
 let curr: ListNode | null = dummy;
@@ -529,6 +634,27 @@ while (!q.isEmpty()) {
         if (!visited[nei]) {
             visited[nei] = true;
             q.offer(nei);
+        }
+    }
+}`,
+    codeCpp: `// Build undirected adjacency list from edges
+vector<vector<int>> adj(n);
+for (auto& e : edges) {
+    adj[e[0]].push_back(e[1]);
+    adj[e[1]].push_back(e[0]);
+}
+
+// BFS shortest path from start
+queue<int> q;
+vector<bool> visited(n, false);
+q.push(start);
+visited[start] = true; // Mark visited ON ENQUEUE!
+while (!q.empty()) {
+    int node = q.front(); q.pop();
+    for (int nei : adj[node]) {
+        if (!visited[nei]) {
+            visited[nei] = true;
+            q.push(nei);
         }
     }
 }`,

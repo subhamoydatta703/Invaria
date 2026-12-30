@@ -119,6 +119,7 @@ type LeftTab = "problem" | "scratchpad" | "hints" | "ai" | "submissions";
 
 const MONACO_LANG: Record<Language, string> = {
   java: "java",
+  cpp: "cpp",
   typescript: "typescript",
   python: "python",
 };
@@ -168,6 +169,10 @@ export function ProblemWorkspace({
   const [language, setLanguage] = useState<Language>("java");
   const [codeByLang, setCodeByLang] = useState<Record<Language, string>>({
     java: initialProgress.savedCode.java || problem.starterCode.java,
+    cpp:
+      initialProgress.savedCode.cpp ||
+      problem.starterCode.cpp ||
+      "class Solution {\npublic:\n    // Write your C++ solution here\n};\n",
     typescript:
       initialProgress.savedCode.typescript || problem.starterCode.typescript,
     python: initialProgress.savedCode.python || problem.starterCode.python,
@@ -210,7 +215,10 @@ export function ProblemWorkspace({
         hintGuardMinutes?: number;
         editorMode?: "practice" | "interview";
       };
-      if (prefs.defaultLanguage && ["java", "typescript", "python"].includes(prefs.defaultLanguage)) {
+      if (
+        prefs.defaultLanguage &&
+        ["java", "cpp", "typescript", "python"].includes(prefs.defaultLanguage)
+      ) {
         setLanguage(prefs.defaultLanguage);
       }
       if (prefs.defaultTimerMinutes === 30 || prefs.defaultTimerMinutes === 45) {
@@ -1089,7 +1097,7 @@ export function ProblemWorkspace({
           {/* Editor Toolbar */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#2C2D3A] bg-[#21222D]/40 px-3 py-1.5">
             <div className="flex items-center gap-1">
-              {(["java", "typescript", "python"] as Language[]).map((lang) => (
+              {(["java", "cpp", "typescript", "python"] as Language[]).map((lang) => (
                 <button
                   key={lang}
                   type="button"
@@ -1102,9 +1110,11 @@ export function ProblemWorkspace({
                 >
                   {lang === "java"
                     ? "Java"
-                    : lang === "typescript"
-                      ? "TypeScript"
-                      : "Python"}
+                    : lang === "cpp"
+                      ? "C++"
+                      : lang === "typescript"
+                        ? "TypeScript"
+                        : "Python"}
                 </button>
               ))}
             </div>
@@ -1168,7 +1178,7 @@ export function ProblemWorkspace({
                 onClick={() =>
                   setCodeByLang((prev) => ({
                     ...prev,
-                    [language]: problem.starterCode[language],
+                    [language]: problem.starterCode[language] ?? "",
                   }))
                 }
                 title="Reset to starter template"

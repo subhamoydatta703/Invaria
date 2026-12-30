@@ -36,6 +36,6 @@ export async function GET(req: Request) {
   return NextResponse.json({
     codeExecutionReady,
     aiTutorReady,
-    supportedLanguages: ["java", "typescript", "python"],
+    supportedLanguages: ["java", "cpp", "typescript", "python"],
   });
 }

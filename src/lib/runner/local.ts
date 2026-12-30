@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import type { ExecutionResult, TestCaseResult } from "@/types/dsa";
 import {
+  buildCppFiles,
   buildJavaFiles,
   buildPythonFiles,
   buildTypeScriptFiles,
@@ -111,6 +112,7 @@ export class LocalCodeRunner implements CodeRunner {
 
       const javaBin = process.env.JAVA_BIN || "java";
       const javacBin = process.env.JAVAC_BIN || "javac";
+      const gppBin = process.env.GPP_BIN || "g++";
       const pythonBin = process.env.PYTHON_BIN || "python";
       const nodeBin = process.env.NODE_BIN || "node";
 
@@ -177,6 +179,48 @@ export class LocalCodeRunner implements CodeRunner {
           tempDir,
           timeoutMs
         );
+      } else if (request.language === "cpp") {
+        const files = buildCppFiles(
+          request.code,
+          request.testCases,
+          request.driverMeta
+        );
+        await Promise.all(
+          Object.entries(files).map(([name, content]) =>
+            fs.writeFile(path.join(tempDir, name), content, "utf8")
+          )
+        );
+
+        const compileTimeoutMs = Math.max(timeoutMs, 20_000);
+        const compileRes = await runProcess(
+          gppBin,
+          ["-std=c++20", "-O1", "-o", "main", "main.cpp"],
+          tempDir,
+          compileTimeoutMs
+        );
+
+        if (compileRes.timedOut || compileRes.code !== 0) {
+          return {
+            provider: "local",
+            language: "cpp",
+            compiled: false,
+            compileError: compileRes.timedOut
+              ? "C++ compilation timed out."
+              : compileRes.stderr.trim() || "C++ compilation failed.",
+            allPassed: false,
+            passedCount: 0,
+            totalCount: request.testCases.length,
+            totalRuntimeMs: 0,
+            results: [],
+          };
+        }
+
+        runRes = await runProcess(
+          path.join(tempDir, "main"),
+          [],
+          tempDir,
+          timeoutMs
+        );
       } else if (request.language === "typescript") {
         const files = buildTypeScriptFiles(
           request.code,
@@ -226,18 +270,18 @@ export class LocalCodeRunner implements CodeRunner {
 
       const rawRows = parseHarnessOutput(runRes.stdout);
       if (!rawRows) {
+        const isCompiledLang =
+          request.language === "java" || request.language === "cpp";
         return {
           provider: "local",
           language: request.language,
-          compiled: request.language === "java",
-          compileError:
-            request.language !== "java"
-              ? runRes.stderr.trim() || runRes.stdout.trim() || "Execution failed."
-              : undefined,
-          runtimeError:
-            request.language === "java"
-              ? runRes.stderr.trim() || runRes.stdout.trim() || "Runtime failure."
-              : undefined,
+          compiled: isCompiledLang,
+          compileError: !isCompiledLang
+            ? runRes.stderr.trim() || runRes.stdout.trim() || "Execution failed."
+            : undefined,
+          runtimeError: isCompiledLang
+            ? runRes.stderr.trim() || runRes.stdout.trim() || "Runtime failure."
+            : undefined,
           allPassed: false,
           passedCount: 0,
           totalCount: request.testCases.length,
@@ -330,6 +374,7 @@ export async function detectLocalRuntimes(): Promise<RuntimeStatus[]> {
       cmd: process.env.JAVA_BIN || "java",
       args: ["-Xmx64m", "-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC", "-version"],
     },
+    { name: "C++ (g++)", cmd: process.env.GPP_BIN || "g++", args: ["--version"] },
     { name: "Python", cmd: process.env.PYTHON_BIN || "python", args: ["--version"] },
     { name: "Node.js (TS)", cmd: process.env.NODE_BIN || "node", args: ["-v"] },
   ];
